@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Portal Sistem - Flowvyn™ OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('antrian_desain_theme') || 'dark';
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <style>
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) .modal-title { color: #0f172a; }
+        html:not(.dark) .text-slate-400 { color: #475569; }
+        html:not(.dark) input { background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+    </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="theme-color" content="#020617">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between transition-colors font-sans selection:bg-purple-500 selection:text-white">
+
+    <!-- TOPBAR -->
+    <header class="border-b border-slate-900 bg-slate-950/85 backdrop-blur-md px-6 py-4">
+        <div class="max-w-6xl mx-auto w-full flex justify-between items-center">
+            <a href="landing.html" class="flex items-center gap-2.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i> Kembali ke Halaman Tim
+            </a>
+            <a href="admin.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4"></i> Modul Admin
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN LOGIN -->
+    <main class="flex-1 flex flex-col items-center justify-center p-6 w-full">
+        <div class="w-full max-w-md bg-slate-900/60 surface-card border border-slate-800/80 rounded-3xl p-8 shadow-2xl backdrop-blur-xl space-y-6 text-center transition-all">
+
+            <div class="flex justify-center">
+                <div class="w-20 h-20 bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-3 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+                    <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Flowvyn™</p>
+                <h1 class="text-xl font-bold text-white modal-title mt-1">RUANG GRAFIS INDONESIA</h1>
+                <p class="text-xs text-slate-400 mt-1">Selamat Berkarya dan Selamat Beraktifitas</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4 text-left pt-2">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="loginUsername" required placeholder="Masukkan username..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                        <input type="password" id="loginPassword" required placeholder="Masukkan password..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-10 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500 transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
+                            <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMsg" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-800/50 p-2.5 rounded-xl text-center font-medium">
+                    Username atau Password salah! Silakan cek kembali atau atur di <a href="admin.html" class="underline font-bold">Modul Admin</a>.
+                </div>
+
+                <button type="submit" id="loginBtn" class="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-600/20 transition cursor-pointer flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> <span id="loginBtnText">Masuk ke Sistem</span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-5 text-center text-[11px] text-slate-500 border-t border-slate-900/80 w-full px-6">
+        &copy; Developer by Upperlimit Tech Industries
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        const DEFAULT_CREDS = { username: "admin", password: "123" };
+
+        function getCredentials() {
+            try {
+                const raw = localStorage.getItem('flowvyn_rgi_auth_creds');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.username !== undefined && parsed.password !== undefined) {
+                        return {
+                            username: String(parsed.username).trim(),
+                            password: String(parsed.password).trim()
+                        };
+                    }
+                }
+            } catch (e) {}
+            return { ...DEFAULT_CREDS };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.location.hash === '#admin-panel') {
+                window.location.href = 'admin.html';
+                return;
+            }
+            if (sessionStorage.getItem('rgi_is_logged') === 'true') {
+                window.location.href = 'Home.html';
+                return;
+            }
+
+            try {
+                db.ref('flowvyn_rgi_auth_config').on('value', (snap) => {
+                    if (snap.exists()) {
+                        const val = snap.val();
+                        if (
+                            val &&
+                            typeof val.username === 'string' &&
+                            typeof val.password === 'string' &&
+                            val.username.trim() !== '' &&
+                            val.password.trim() !== ''
+                        ) {
+                            localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify({
+                                username: val.username.trim(),
+                                password: val.password.trim()
+                            }));
+                        }
+                    }
+                });
+            } catch (e) {}
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('loginPassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const creds = getCredentials();
+            const userInput = document.getElementById('loginUsername').value.trim();
+            const passInput = document.getElementById('loginPassword').value.trim();
+            const errorMsg = document.getElementById('loginErrorMsg');
+            const loginBtn = document.getElementById('loginBtn');
+            const loginBtnText = document.getElementById('loginBtnText');
+
+            loginBtn.disabled = true;
+            loginBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            loginBtnText.innerText = 'Memverifikasi...';
+
+            setTimeout(() => {
+                const isUserMatch = userInput.toLowerCase() === creds.username.toLowerCase();
+                const isPassMatch = passInput === creds.password;
+
+                if (isUserMatch && isPassMatch) {
+                    errorMsg.classList.add('hidden');
+                    sessionStorage.setItem('rgi_is_logged', 'true');
+                    sessionStorage.setItem('rgi_user_name', userInput.toUpperCase());
+                    window.location.href = 'Home.html';
+                } else {
+                    errorMsg.classList.remove('hidden');
+                    loginBtn.disabled = false;
+                    loginBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    loginBtnText.innerText = 'Masuk ke Sistem';
+                }
+            }, 300);
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.error('SW gagal daftar:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

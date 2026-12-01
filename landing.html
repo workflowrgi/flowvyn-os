@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Grafis Indonesia (RGI Group) - Portal & Ruang Tim</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('antrian_desain_theme') || 'dark';
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <style>
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) .modal-title { color: #0f172a; }
+        html:not(.dark) .text-slate-300 { color: #334155; }
+        html:not(.dark) .text-slate-400 { color: #475569; }
+        html:not(.dark) #warmGreetingCard { background: #ecfdf5; border-color: #a7f3d0; }
+        html:not(.dark) #greetingTitle { color: #047857; }
+    </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="theme-color" content="#020617">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between transition-colors font-sans selection:bg-emerald-500 selection:text-white">
+
+    <!-- HEADER / TOPBAR -->
+    <header class="border-b border-slate-900 bg-slate-950/85 backdrop-blur-md sticky top-0 z-40 px-6 py-4">
+        <div class="max-w-6xl mx-auto w-full flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
+                    <img id="landingHeaderLogo" src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-white modal-title block">Ruang Grafis Indonesia &bull; RGI Group</span>
+                    <span id="landingGreetingBadge" class="text-[11px] text-emerald-400 font-medium">System Workflow</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
+                    <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                    <span id="themeLabel">Mode Terang</span>
+                </button>
+                <a href="admin.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                    <i data-lucide="settings" class="w-3.5 h-3.5 text-emerald-400"></i> Modul Admin
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-6 py-10 max-w-6xl mx-auto w-full space-y-12">
+
+        <!-- HERO & SAPAAN HANGAT TIM -->
+        <section class="text-center space-y-5 max-w-4xl mx-auto">
+            <div class="flex flex-col items-center space-y-3">
+                <div class="w-24 h-24 bg-slate-900/90 border border-emerald-500/40 rounded-3xl p-4 flex items-center justify-center shadow-2xl shadow-emerald-500/10">
+                    <img id="landingHeroLogo" src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-emerald-950/60 border border-emerald-800/60 rounded-full text-emerald-400 text-xs font-semibold tracking-wider uppercase">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Ruang Grafis Indonesia (RGI Group)
+                </div>
+            </div>
+
+            <div id="warmGreetingCard" class="bg-gradient-to-r from-emerald-950/50 via-slate-900/90 to-purple-950/40 border border-emerald-500/25 rounded-2xl p-5 text-left md:text-center shadow-lg">
+                <p id="greetingTitle" class="text-sm md:text-base font-bold text-emerald-300">
+                    Assalamu'alaikum &amp; Selamat Datang, Keluarga Besar Ruang Grafis Indonesia!
+                </p>
+                <p id="greetingMessage" class="text-xs md:text-sm text-slate-300 mt-1 leading-relaxed">
+                    Terima kasih atas semangat, ketelitian, dan kebersamaan setiap hari. Di ruang kerja ini, setiap karya desain, cetakan, dan potongan lahir dari tangan dan hati tim terbaik kita.
+                </p>
+            </div>
+
+            <div class="space-y-3 pt-1">
+                <h1 id="landingHeroTitle" class="text-3xl md:text-5xl font-black text-white modal-title tracking-tight leading-tight">
+                    Ruang Kolaborasi &amp; Alur Kerja Tim RGI
+                </h1>
+                <p id="landingHeroSubtitle" class="text-sm md:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
+                    Ruang bersama untuk menyatukan langkah tim kreatif, operator cetak, cutting, dan produksi dengan penuh kekeluargaan serta keteraturan kerja.
+                </p>
+            </div>
+
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <a href="index.html" class="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold shadow-xl shadow-emerald-600/20 transition-all flex items-center gap-2.5">
+                    <span>Masuk ke Portal Sistem</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- VISI, MISI & BUDAYA KERJA RGI (SUSUNAN VERTIKAL) -->
+        <section class="max-w-4xl mx-auto w-full flex flex-col gap-5">
+
+            <!-- CARD VISI -->
+            <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 md:p-7 flex flex-col space-y-3.5 shadow-lg">
+                <div class="flex items-center gap-3 pb-3 border-b border-slate-800/80">
+                    <div class="w-10 h-10 shrink-0 rounded-2xl bg-emerald-950/80 border border-emerald-700/50 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 block">
+                        <h2 class="text-lg font-bold text-white modal-title">Visi Ruang Grafis Indonesia</h2>
+                    </div>
+                </div>
+                <p id="visionText" class="text-sm text-slate-300 leading-relaxed">
+                    Menjadi rumah kreatif dan produksi grafis yang bertumbuh bersama secara berkelanjutan, menghadirkan karya berkualitas tinggi dengan budaya kerja yang hangat, jujur, dan saling menguatkan.
+                </p>
+            </div>
+
+            <!-- CARD MISI -->
+            <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 md:p-7 flex flex-col space-y-4 shadow-lg">
+                <div class="flex items-center gap-3 pb-3 border-b border-slate-800/80">
+                    <div class="w-10 h-10 shrink-0 rounded-2xl bg-purple-950/80 border border-purple-700/50 flex items-center justify-center text-purple-400">
+                        <i data-lucide="target" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-purple-400 block">
+                        <h2 class="text-lg font-bold text-white modal-title">Misi Ruang Grafis Indonesia</h2>
+                    </div>
+                </div>
+                <ul id="missionList" class="text-sm text-slate-300 space-y-2.5 leading-relaxed">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0"></span>
+                        <span>Menjaga kerapihan alur kerja dari antrian desain, cetak, cutting, hingga status produksi secara transparan.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0"></span>
+                        <span>Membangun lingkungan kerja yang suportif, saling menghargai antar operator dan tim, serta terus belajar.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0"></span>
+                        <span>Memberikan hasil terbaik dan tepat waktu bagi setiap pelanggan dengan semangat tumbuh bersama.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- CARD BUDAYA KERJA -->
+            <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 md:p-7 flex flex-col space-y-4 shadow-lg">
+                <div class="flex items-center gap-3 pb-3 border-b border-slate-800/80">
+                    <div class="w-10 h-10 shrink-0 rounded-2xl bg-amber-950/80 border border-amber-700/50 flex items-center justify-center text-amber-400">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">
+                        <h2 class="text-lg font-bold text-white modal-title">Budaya Kerja Ruang Grafis Indonesia</h2>
+                    </div>
+                </div>
+
+                <div id="cultureGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-4 rounded-2xl bg-slate-950/60 surface-card border border-slate-800/80 space-y-1">
+                        <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wide">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                            <span>Teliti &amp; Tanggung Jawab</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Memeriksa ukuran, warna, file desain, dan hasil finishing dengan cermat sebelum masuk tahap berikutnya.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-950/60 surface-card border border-slate-800/80 space-y-1">
+                        <div class="flex items-center gap-2 text-purple-400 text-xs font-bold uppercase tracking-wide">
+                            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                            <span>Komunikasi Terbuka &amp; Saling Bantu</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Menyampaikan kendala produksi lebih awal di ruang tim agar desain, cetak, dan cutting tetap selaras.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-950/60 surface-card border border-slate-800/80 space-y-1">
+                        <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wide">
+                            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                            <span>Jujur &amp; Disiplin Alur</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Memperbarui status antrian secara real-time dan menjaga kebersihan serta kerapihan area kerja bersama.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-950/60 surface-card border border-slate-800/80 space-y-1">
+                        <div class="flex items-center gap-2 text-sky-400 text-xs font-bold uppercase tracking-wide">
+                            <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+                            <span>Tumbuh Lewat Literasi</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Membiasakan evaluasi rutin dan memperkaya wawasan kerja melalui bacaan pilihan bersama tim.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- GALERI FOTO KARYAWAN & KEGIATAN (HANYA GAMBAR) -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-900 pb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Momen Kebersamaan</span>
+                    <h2 class="text-xl font-bold text-white modal-title mt-0.5">Foto Karyawan &amp; Kegiatan RGI</h2>
+                    <p class="text-xs text-slate-400">Potret keseharian tim, aktivitas produksi, dan kebersamaan keluarga RGI.</p>
+                </div>
+                <a href="admin.html" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 w-fit">
+                    <i data-lucide="image-plus" class="w-4 h-4"></i> Kelola Foto di Admin
+                </a>
+            </div>
+
+            <div id="landingGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- KREDIT TIM TEPAT DI BAWAH FOTO-FOTO -->
+            <div class="pt-3 text-center space-y-1">
+                <p id="landingCreditHeading" class="text-xs font-semibold tracking-wide text-emerald-400">
+                    Dibuat dan Dirancang oleh TIM TERBAIK RGI
+                </p>
+                <p id="landingCreditMembers" class="text-xs font-medium text-slate-300 leading-relaxed">
+                    Habib &middot; Andika &middot; Oka &middot; Fahmi &middot; Nasamah &middot; Shella &middot; Annisa
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- LIGHTBOX MODAL (HANYA FOTO) -->
+    <div id="galleryLightbox" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden items-center justify-center p-4" onclick="closeGalleryLightbox()">
+        <div class="max-w-3xl w-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <img id="lightboxPhotoImg" src="" alt="Preview Foto" class="w-full max-h-[80vh] object-contain bg-slate-950">
+            <div class="p-3.5 flex justify-end border-t border-slate-800">
+                <button onclick="closeGalleryLightbox()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="py-6 text-center text-[11px] text-slate-500 border-t border-slate-900/80 max-w-6xl mx-auto w-full px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>&copy; Developer by Upperlimit Tech Industries &bull; Flowvyn&trade;</span>
+        <a href="https://f15library.com" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 font-medium">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Ruang Literasi Tim: f15library.com
+        </a>
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        const DEFAULT_CREDIT_HEADING = "Dibuat dan Dirancang oleh TIM TERBAIK RGI";
+        const DEFAULT_CREDIT_MEMBERS = "Habib · Andika · Oka · Fahmi · Nasamah · Shella · Annisa";
+
+        const DEFAULT_LANDING_DATA = {
+            greetingTitle: "Assalamu'alaikum & Selamat Datang, Keluarga Besar Ruang Grafis Indonesia!",
+            greetingMessage: "Terima kasih atas semangat, ketelitian, dan kebersamaan setiap hari. Di ruang kerja ini, setiap karya desain, cetakan, dan potongan lahir dari tangan dan hati tim terbaik kita.",
+            heroTitle: "Rumah Kolaborasi & Alur Kerja Tim RGI",
+            heroSubtitle: "Ruang bersama untuk menyatukan langkah tim kreatif, operator cetak, cutting, dan produksi dengan penuh kekeluargaan serta keteraturan kerja.",
+            vision: "Menjadi rumah kreatif dan produksi grafis yang bertumbuh bersama secara berkelanjutan, menghadirkan karya berkualitas tinggi dengan budaya kerja yang hangat, jujur, dan saling menguatkan.",
+            missions: [
+                "Menjaga kerapihan alur kerja dari antrian desain, cetak, cutting, hingga status produksi secara transparan.",
+                "Membangun lingkungan kerja yang suportif, saling menghargai antar operator dan tim, serta terus belajar.",
+                "Memberikan hasil terbaik dan tepat waktu bagi setiap pelanggan dengan semangat tumbuh bersama."
+            ],
+            culture: [
+                {
+                    title: "Teliti & Tanggung Jawab",
+                    desc: "Memeriksa ukuran, warna, file desain, dan hasil finishing dengan cermat sebelum masuk tahap berikutnya.",
+                    icon: "check-circle-2",
+                    color: "text-emerald-400"
+                },
+                {
+                    title: "Komunikasi Terbuka & Saling Bantu",
+                    desc: "Menyampaikan kendala produksi lebih awal di ruang tim agar desain, cetak, dan cutting tetap selaras.",
+                    icon: "users",
+                    color: "text-purple-400"
+                },
+                {
+                    title: "Jujur & Disiplin Alur",
+                    desc: "Memperbarui status antrian secara real-time dan menjaga kebersihan serta kerapihan area kerja bersama.",
+                    icon: "shield-check",
+                    color: "text-amber-400"
+                },
+                {
+                    title: "Tumbuh Lewat Literasi",
+                    desc: "Membiasakan evaluasi rutin dan memperkaya wawasan kerja melalui bacaan pilihan bersama tim.",
+                    icon: "graduation-cap",
+                    color: "text-sky-400"
+                }
+            ],
+            creditText: `${DEFAULT_CREDIT_HEADING}\n${DEFAULT_CREDIT_MEMBERS}`,
+            photos: []
+        };
+
+        const CULTURE_STYLE_PRESETS = [
+            { icon: "check-circle-2", color: "text-emerald-400" },
+            { icon: "users", color: "text-purple-400" },
+            { icon: "shield-check", color: "text-amber-400" },
+            { icon: "graduation-cap", color: "text-sky-400" },
+            { icon: "heart-handshake", color: "text-rose-400" },
+            { icon: "zap", color: "text-teal-400" }
+        ];
+
+        function normalizePhotosArray(rawPhotos) {
+            if (!rawPhotos) return [];
+            const arr = Array.isArray(rawPhotos) ? rawPhotos : Object.values(rawPhotos);
+            return arr
+                .filter(p => p && typeof p === 'object' && p.image)
+                .map((p, idx) => ({
+                    id: p.id || ('photo-' + idx),
+                    image: String(p.image)
+                }));
+        }
+
+        function parseCreditParts(rawCredit) {
+            if (typeof rawCredit !== 'string' || !rawCredit.trim()) {
+                return {
+                    heading: DEFAULT_CREDIT_HEADING,
+                    members: DEFAULT_CREDIT_MEMBERS,
+                    raw: `${DEFAULT_CREDIT_HEADING}\n${DEFAULT_CREDIT_MEMBERS}`
+                };
+            }
+
+            const lines = rawCredit
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (lines.length <= 1) {
+                const single = lines[0] || DEFAULT_CREDIT_HEADING;
+                const marker = "TIM TERBAIK RGI";
+                const idx = single.toUpperCase().indexOf(marker);
+                if (idx !== -1 && single.length > idx + marker.length) {
+                    const heading = single.slice(0, idx + marker.length).trim();
+                    const rest = single.slice(idx + marker.length).replace(/^[·•,\-\s]+/, '').trim();
+                    const members = rest
+                        ? rest.split(/\s*(?:\n|,|·|•|\|)\s*/).filter(Boolean).join(' · ')
+                        : "";
+                    return {
+                        heading,
+                        members,
+                        raw: members ? `${heading}\n${members}` : heading
+                    };
+                }
+                return { heading: single, members: "", raw: single };
+            }
+
+            const heading = lines[0];
+            const members = lines
+                .slice(1)
+                .flatMap(l => l.split(/\s*(?:,|·|•|\|)\s*/))
+                .map(s => s.trim())
+                .filter(Boolean)
+                .join(' · ');
+
+            return {
+                heading,
+                members,
+                raw: members ? `${heading}\n${members}` : heading
+            };
+        }
+
+        function applyThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const iconEl = document.getElementById('themeIcon');
+            const labelEl = document.getElementById('themeLabel');
+            if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleThemeMode() {
+            const nextIsDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', nextIsDark);
+            localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
+            applyThemeUI();
+        }
+
+        function getLandingState() {
+            try {
+                const raw = localStorage.getItem('flowvyn_rgi_landing_config');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...DEFAULT_LANDING_DATA,
+                        ...parsed,
+                        creditText: parseCreditParts(parsed.creditText).raw,
+                        missions: Array.isArray(parsed.missions) && parsed.missions.length ? parsed.missions : DEFAULT_LANDING_DATA.missions,
+                        culture: Array.isArray(parsed.culture) && parsed.culture.length ? parsed.culture : DEFAULT_LANDING_DATA.culture,
+                        photos: normalizePhotosArray(parsed.photos)
+                    };
+                }
+            } catch (e) {}
+            return { ...DEFAULT_LANDING_DATA, photos: [] };
+        }
+
+        function renderLandingPage(data) {
+            document.getElementById('greetingTitle').innerText = data.greetingTitle || DEFAULT_LANDING_DATA.greetingTitle;
+            document.getElementById('greetingMessage').innerText = data.greetingMessage || DEFAULT_LANDING_DATA.greetingMessage;
+            document.getElementById('landingHeroTitle').innerText = data.heroTitle || DEFAULT_LANDING_DATA.heroTitle;
+            document.getElementById('landingHeroSubtitle').innerText = data.heroSubtitle || DEFAULT_LANDING_DATA.heroSubtitle;
+            document.getElementById('visionText').innerText = data.vision || DEFAULT_LANDING_DATA.vision;
+
+            const creditParts = parseCreditParts(data.creditText);
+            const headingEl = document.getElementById('landingCreditHeading');
+            const membersEl = document.getElementById('landingCreditMembers');
+            if (headingEl) headingEl.innerText = creditParts.heading;
+            if (membersEl) {
+                membersEl.innerText = creditParts.members;
+                membersEl.classList.toggle('hidden', !creditParts.members);
+            }
+
+            const missionEl = document.getElementById('missionList');
+            const missions = (data.missions && data.missions.length) ? data.missions : DEFAULT_LANDING_DATA.missions;
+            missionEl.innerHTML = missions.map(m => `
+                <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0"></span>
+                    <span>${escapeHtml(String(m || '').trim())}</span>
+                </li>
+            `).join('');
+
+            const cultureEl = document.getElementById('cultureGrid');
+            const cultureItems = (Array.isArray(data.culture) && data.culture.length) ? data.culture : DEFAULT_LANDING_DATA.culture;
+            if (cultureEl) {
+                cultureEl.innerHTML = cultureItems.map((c, idx) => {
+                    const preset = CULTURE_STYLE_PRESETS[idx % CULTURE_STYLE_PRESETS.length];
+                    const title = typeof c === 'string' ? c : (c.title || 'Nilai Tim');
+                    const desc = typeof c === 'string' ? '' : (c.desc || '');
+                    const icon = (typeof c === 'object' && c.icon) ? c.icon : preset.icon;
+                    const color = (typeof c === 'object' && c.color) ? c.color : preset.color;
+
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-950/60 surface-card border border-slate-800/80 space-y-1">
+                            <div class="flex items-center gap-2 ${color} text-xs font-bold uppercase tracking-wide">
+                                <i data-lucide="${escapeHtml(icon)}" class="w-4 h-4 shrink-0"></i>
+                                <span>${escapeHtml(title)}</span>
+                            </div>
+                            ${desc ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(desc)}</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const galleryEl = document.getElementById('landingGalleryGrid');
+            const photos = normalizePhotosArray(data.photos).filter(p =>
+                p.image && (p.image.startsWith('data:image') || p.image.startsWith('http') || /\.(png|jpe?g|webp)$/i.test(p.image))
+            );
+            currentPhotosCache = photos;
+
+            if (photos.length === 0) {
+                galleryEl.innerHTML = `
+                    <div class="col-span-full bg-slate-900/50 surface-card border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+                        <p class="text-sm font-semibold text-slate-300">Belum ada foto yang ditampilkan.</p>
+                        <p class="text-xs text-slate-400">Unggah foto melalui <a href="admin.html" class="text-emerald-400 underline">Modul Admin</a>.</p>
+                    </div>
+                `;
+            } else {
+                galleryEl.innerHTML = photos.map((p, idx) => `
+                    <div onclick="openGalleryLightbox(${idx})" class="bg-slate-900/60 surface-card border border-slate-800 hover:border-emerald-500/40 rounded-2xl overflow-hidden shadow-lg transition cursor-pointer group">
+                        <img src="${escapeHtml(p.image)}" alt="Foto RGI" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300">
+                    </div>
+                `).join('');
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        let currentPhotosCache = [];
+
+        function openGalleryLightbox(index) {
+            const p = currentPhotosCache[index];
+            if (!p || !p.image) return;
+            const modal = document.getElementById('galleryLightbox');
+            document.getElementById('lightboxPhotoImg').src = p.image;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGalleryLightbox() {
+            const modal = document.getElementById('galleryLightbox');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyThemeUI();
+            const localData = getLandingState();
+            renderLandingPage(localData);
+
+            try {
+                db.ref('flowvyn_rgi_landing_config').on('value', (snap) => {
+                    if (snap.exists()) {
+                        const cloudVal = snap.val();
+                        const merged = {
+                            ...DEFAULT_LANDING_DATA,
+                            ...cloudVal,
+                            creditText: parseCreditParts(cloudVal.creditText).raw,
+                            missions: Array.isArray(cloudVal.missions) ? cloudVal.missions : DEFAULT_LANDING_DATA.missions,
+                            culture: Array.isArray(cloudVal.culture) && cloudVal.culture.length ? cloudVal.culture : DEFAULT_LANDING_DATA.culture,
+                            photos: normalizePhotosArray(cloudVal.photos)
+                        };
+                        try {
+                            localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(merged));
+                        } catch (e) {}
+                        renderLandingPage(merged);
+                    }
+                });
+            } catch (e) {}
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.error('SW gagal daftar:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Job Print - Flowvyn™ OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('antrian_desain_theme') || 'dark';
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) header h1, html:not(.dark) .modal-title { color: #0f172a; }
+        html:not(.dark) nav { background-color: #ffffff; border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) .surface-muted { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+        html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea {
+            background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a;
+        }
+        html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+        html:not(.dark) tbody tr { border-color: #e2e8f0; }
+        html:not(.dark) tbody tr:hover { background-color: #f8fafc; }
+    </style>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCKCXOsIIffvdWIMtdJtrih9NUf0sNXrlw",
+            authDomain: "software-rgi-antrian-desain.firebaseapp.com",
+            databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/",
+            projectId: "software-rgi-antrian-desain",
+            storageBucket: "software-rgi-antrian-desain.appspot.com",
+            messagingSenderId: "814619842774",
+            appId: "1:814619842774:web:7e5346b975446c91329677"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            window.db = getDatabase(app);
+            window.firebaseRefs = { ref, set, push, update, remove, onValue };
+            window.isFirebaseActive = true;
+        } catch (e) {
+            console.error("Firebase init error:", e);
+            window.isFirebaseActive = false;
+        }
+        window.dispatchEvent(new Event('firebase-ready'));
+    </script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="theme-color" content="#020617">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors">
+
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
+                <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" title="Menghubungkan ke Firebase..."></span>
+                    JOB PRINT
+                </h1>
+                <p id="firebaseStatusText" class="text-xs text-slate-400">Flowvyn™ OS &bull; Ruang Grafis Indonesia (RGI Group)</p>
+            </div>
+        </div>
+        <div class="flex items-center flex-wrap gap-2">
+            <div class="flex items-center gap-2 bg-slate-900 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl">
+                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">USER:</span>
+                <select id="currentUserSelect" onchange="switchUser(this.value)" class="bg-transparent text-xs font-semibold text-emerald-400 focus:outline-none cursor-pointer"></select>
+                <button type="button" onclick="openUserManageModal()" class="text-slate-400 hover:text-emerald-400 p-1 rounded-lg hover:bg-slate-800/60 transition cursor-pointer" title="Kelola User & Posisi">
+                    <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
+                <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                <span id="themeLabel">Mode Terang</span>
+            </button>
+
+            <button type="button" onclick="exportPrintCSV()" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer" title="Unduh Laporan Job Print">
+                <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+            </button>
+
+            <button type="button" onclick="bukaModalTambahPrint()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Job Print
+            </button>
+
+            <a href="Home.html" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-300 transition flex items-center gap-1.5">
+                &larr; Menu Utama
+            </a>
+        </div>
+    </header>
+
+    <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
+    <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
+        <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
+        <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
+        <a href="Jobprint.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Job Print</a>
+        <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
+        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
+        <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
+    </nav>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-[1440px] mx-auto w-full space-y-6">
+
+        <!-- Statistik Ringkasan -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+                <p class="text-xs text-slate-400">Total Job Print</p>
+                <h3 id="statTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
+            </div>
+            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+                <p class="text-xs text-amber-400">Antrian Print</p>
+                <h3 id="statAntrian" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
+            </div>
+            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+                <p class="text-xs text-blue-400">Sedang Dicetak</p>
+                <h3 id="statProses" class="text-2xl font-bold text-blue-400 mt-1 tabular-nums">0</h3>
+            </div>
+            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+                <p class="text-xs text-emerald-400">Print Selesai</p>
+                <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
+            </div>
+        </div>
+
+        <!-- Tab & Filter -->
+        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-2 text-xs font-semibold">
+                    <button type="button" onclick="setTabFilter('semua')" id="tabBtn-semua" class="px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer">Semua Antrian Aktif</button>
+                    <button type="button" onclick="setTabFilter('selesai')" id="tabBtn-selesai" class="px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer">Laporan Selesai</button>
+                </div>
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <input type="text" id="searchInput" oninput="renderPrintData()" placeholder="Cari keterangan atau operator..." class="w-full md:w-72 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Utama Job Print -->
+        <div class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl">
+            <table class="w-full text-xs text-left text-slate-300 min-w-[900px]">
+                <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                    <tr>
+                        <th class="py-3 px-3">No</th>
+                        <th class="py-3 px-3">Keterangan / Job</th>
+                        <th class="py-3 px-3">Op Print</th>
+                        <th class="py-3 px-3">Status</th>
+                        <th class="py-3 px-3">Waktu Masuk</th>
+                        <th class="py-3 px-3">Jam Mulai</th>
+                        <th class="py-3 px-3">Jam Selesai</th>
+                        <th class="py-3 px-3 text-center">Diskusi</th>
+                        <th class="py-3 px-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="printTableBody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Floating Chat Button -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <button type="button" onclick="toggleFloatingChat()" class="w-13 h-13 sm:w-14 sm:h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-2xl flex items-center justify-center transition-all transform hover:scale-105 cursor-pointer" title="Diskusi Tim Print">
+            <i data-lucide="message-square" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- Floating Chat Panel -->
+    <div id="floatingChatPanel" class="fixed bottom-24 right-4 sm:right-6 w-80 md:w-96 bg-slate-900 surface-card border border-slate-800 rounded-2xl shadow-2xl hidden flex-col z-40 overflow-hidden">
+        <div class="bg-slate-950 surface-muted px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-bold text-white modal-title">Diskusi Tim Print (Realtime)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="clearFloatingChat()" class="px-2 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg text-[10px] font-semibold transition cursor-pointer" title="Clear Chat">Clear</button>
+                <button type="button" onclick="toggleFloatingChat()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer px-1">&times;</button>
+            </div>
+        </div>
+        <div id="floatingChatMessageList" class="p-3 h-72 overflow-y-auto space-y-2.5 text-xs bg-slate-900/90 surface-card"></div>
+        <div class="p-3 bg-slate-950 surface-muted border-t border-slate-800 flex gap-2 items-center">
+            <input type="text" id="inputFloatingChatText" onkeypress="handleFloatingChatEnter(event)" placeholder="Ketik pesan diskusi print..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+            <button type="button" onclick="sendFloatingChat()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold cursor-pointer flex items-center justify-center shadow">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Job Print -->
+    <div id="modalTambahPrint" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl text-slate-100">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Tambah Job Print Baru
+                </h3>
+                <button type="button" onclick="tutupModalTambahPrint()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
+            </div>
+            <form id="formTambahPrint" onsubmit="simpanJobPrintManual(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Keterangan / Nama Job *</label>
+                    <input type="text" id="inputKeterangan" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Contoh: Cetak Banner Outdoor 3x1 Meter">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Operator Print</label>
+                    <select id="inputOpPrint" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Catatan / Instruksi Cetak</label>
+                    <textarea id="inputCatatan" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Jenis bahan, resolusi, jumlah cetak..."></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="tutupModalTambahPrint()" class="px-4 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer">Simpan Job</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Kelola User -->
+    <div id="userManageModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User & Posisi
+                </h3>
+                <button type="button" onclick="closeUserManageModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <form onsubmit="saveNewUserManage(event)" class="space-y-3 bg-slate-950 surface-muted p-3 rounded-xl border border-slate-800">
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Tambah User Baru</p>
+                <div class="flex gap-2">
+                    <input type="text" id="manageNewUserName" required placeholder="Nama user..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 uppercase">
+                    <select id="manageNewUserRole" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-emerald-400 focus:outline-none">
+                        <option value="OPERATOR">OPERATOR</option>
+                        <option value="KASIR">KASIR</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">+ Tambah User</button>
+            </form>
+
+            <div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User & Posisi</p>
+                <div id="manageUserListDisplay" class="max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+
+            <div class="flex justify-end border-t border-slate-800 pt-3">
+                <button type="button" onclick="closeUserManageModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_USERS = [
+            { name: 'FAHMI', role: 'OPERATOR' },
+            { name: 'ANDIKA', role: 'OPERATOR' },
+            { name: 'OKA', role: 'OPERATOR' },
+            { name: 'AZAT', role: 'OPERATOR' },
+            { name: 'ADMIN UTAMA', role: 'ADMIN' }
+        ];
+
+        function normalizeUsers(raw) {
+            if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USERS.slice();
+            return raw.map(u => {
+                if (typeof u === 'string') return { name: u.trim().toUpperCase(), role: 'OPERATOR' };
+                return {
+                    name: String(u.name || '').trim().toUpperCase(),
+                    role: String(u.role || 'OPERATOR').trim().toUpperCase()
+                };
+            }).filter(u => u.name);
+        }
+
+        let userList = normalizeUsers(JSON.parse(localStorage.getItem('antrian_desain_users_v2') || localStorage.getItem('antrian_desain_users') || 'null'));
+        let currentUser = localStorage.getItem('antrian_desain_user') || localStorage.getItem('antrian_desain_current_user') || (userList[0] ? userList[0].name : 'FAHMI');
+        let printJobs = JSON.parse(localStorage.getItem('flowvyn_print_jobs') || '[]');
+        if (!Array.isArray(printJobs)) printJobs = [];
+        let globalChatList = JSON.parse(localStorage.getItem('flowvyn_print_global_chat') || '[]');
+        if (!Array.isArray(globalChatList)) globalChatList = [];
+        let currentTab = 'semua';
+
+        function applyThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const iconEl = document.getElementById('themeIcon');
+            const labelEl = document.getElementById('themeLabel');
+            if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleThemeMode() {
+            const nextIsDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', nextIsDark);
+            localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
+            applyThemeUI();
+        }
+
+        function updateConnectionBadge(connected, label) {
+            const dot = document.getElementById('firebaseStatusDot');
+            const text = document.getElementById('firebaseStatusText');
+            if (dot) {
+                dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`;
+            }
+            if (text) {
+                text.innerText = `Flowvyn™ OS • ${label}`;
+            }
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        window.addEventListener('firebase-ready', () => {
+            if (window.isFirebaseActive) {
+                initFirebaseSync();
+            } else {
+                updateConnectionBadge(false, 'Mode Offline (Local Cache)');
+                setupUserDropdowns();
+                renderPrintData();
+                renderFloatingChatMessages();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyThemeUI();
+            const sessionUser = (sessionStorage.getItem('rgi_user_name') || '').trim().toUpperCase();
+            if (sessionUser && !userList.some(u => u.name === sessionUser)) {
+                userList.unshift({ name: sessionUser, role: 'ADMIN' });
+                currentUser = sessionUser;
+                saveUserPrefs();
+            }
+            setTimeout(() => {
+                if (!window.firebaseRefs) {
+                    updateConnectionBadge(false, 'Mode Offline (Local Cache)');
+                    setupUserDropdowns();
+                    renderPrintData();
+                    renderFloatingChatMessages();
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                }
+            }, 400);
+        });
+
+        function initFirebaseSync() {
+            const { ref, onValue } = window.firebaseRefs;
+
+            onValue(ref(window.db, 'flowvyn_print_jobs'), (snapshot) => {
+                updateConnectionBadge(true, 'Tersinkron Realtime Cloud');
+                const data = snapshot.val();
+                if (!data) {
+                    printJobs = [];
+                } else if (Array.isArray(data)) {
+                    printJobs = data.filter(Boolean);
+                } else {
+                    printJobs = Object.entries(data).map(([key, item]) => ({
+                        ...(item || {}),
+                        key: (item && item.key) ? item.key : key
+                    }));
+                }
+                localStorage.setItem('flowvyn_print_jobs', JSON.stringify(printJobs));
+                renderPrintData();
+            }, (error) => {
+                console.error("Firebase print jobs read error:", error);
+                updateConnectionBadge(false, 'Koneksi Terputus (Cache Lokal)');
+                renderPrintData();
+            });
+
+            onValue(ref(window.db, 'flowvyn_print_global_chat'), (snapshot) => {
+                const data = snapshot.val();
+                globalChatList = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
+                localStorage.setItem('flowvyn_print_global_chat', JSON.stringify(globalChatList));
+                renderFloatingChatMessages();
+            });
+
+            onValue(ref(window.db, 'flowvyn_shared_users'), (snapshot) => {
+                if (snapshot.exists()) {
+                    userList = normalizeUsers(snapshot.val());
+                    localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
+                    setupUserDropdowns();
+                    renderPrintData();
+                }
+            });
+        }
+
+        function saveJobToCloud(job) {
+            localStorage.setItem('flowvyn_print_jobs', JSON.stringify(printJobs));
+            if (window.isFirebaseActive && window.db && job && job.key) {
+                const { ref, set } = window.firebaseRefs;
+                set(ref(window.db, `flowvyn_print_jobs/${job.key}`), job);
+            }
+        }
+
+        function deleteJobFromCloud(key) {
+            localStorage.setItem('flowvyn_print_jobs', JSON.stringify(printJobs));
+            if (window.isFirebaseActive && window.db) {
+                const { ref, remove } = window.firebaseRefs;
+                remove(ref(window.db, `flowvyn_print_jobs/${key}`));
+            }
+        }
+
+        function pushChatToCloud(chatObj) {
+            localStorage.setItem('flowvyn_print_global_chat', JSON.stringify(globalChatList));
+            if (window.isFirebaseActive && window.db) {
+                const { ref, push } = window.firebaseRefs;
+                push(ref(window.db, 'flowvyn_print_global_chat'), chatObj);
+            }
+        }
+
+        function setupUserDropdowns() {
+            const selectCurr = document.getElementById('currentUserSelect');
+            if (selectCurr) {
+                if (!userList.some(u => u.name === currentUser) && userList.length > 0) {
+                    currentUser = userList[0].name;
+                    saveUserPrefs();
+                }
+                selectCurr.innerHTML = userList.map(u => `<option value="${escapeHtml(u.name)}" ${currentUser === u.name ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.role)})</option>`).join('');
+            }
+            const selectOp = document.getElementById('inputOpPrint');
+            if (selectOp) {
+                const ops = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
+                const candidates = ops.length > 0 ? ops : userList.map(u => u.name);
+                selectOp.innerHTML = candidates.map(op => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`).join('');
+            }
+        }
+
+        function switchUser(newUserName) {
+            currentUser = newUserName;
+            localStorage.setItem('antrian_desain_user', currentUser);
+            localStorage.setItem('antrian_desain_current_user', currentUser);
+            showToast(`Beralih akun ke: ${currentUser}`);
+            renderPrintData();
+            renderFloatingChatMessages();
+        }
+
+        function setTabFilter(tab) {
+            currentTab = tab;
+            const btnSemua = document.getElementById('tabBtn-semua');
+            const btnSelesai = document.getElementById('tabBtn-selesai');
+            if (tab === 'semua') {
+                btnSemua.className = "px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer";
+                btnSelesai.className = "px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer";
+            } else {
+                btnSelesai.className = "px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer";
+                btnSemua.className = "px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer";
+            }
+            renderPrintData();
+        }
+
+        function getFormattedDate() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getFormattedTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            return `${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+        }
+
+        function toggleCurrentTime(key, field) {
+            const job = printJobs.find(j => j.key === key);
+            if (!job) return;
+            if (job[field]) {
+                job[field] = '';
+            } else {
+                job[field] = getFormattedTime();
+                if (field === 'jamMulai' && !job.waktuMasuk) job.waktuMasuk = getFormattedDate();
+                if (field === 'jamSelesai') {
+                    job.waktuSelesai = getFormattedDate();
+                    job.status = 'SELESAI';
+                }
+            }
+            saveJobToCloud(job);
+            renderPrintData();
+            showToast('Waktu diperbarui!');
+        }
+
+        function openJobChat(jobName) {
+            const panel = document.getElementById('floatingChatPanel');
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            renderFloatingChatMessages();
+            const input = document.getElementById('inputFloatingChatText');
+            if (input && jobName) {
+                input.value = `[${jobName}] `;
+                input.focus();
+            }
+        }
+
+        function toggleFloatingChat() {
+            const panel = document.getElementById('floatingChatPanel');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+                renderFloatingChatMessages();
+            } else {
+                panel.classList.remove('flex');
+                panel.classList.add('hidden');
+            }
+        }
+
+        function renderFloatingChatMessages() {
+            const container = document.getElementById('floatingChatMessageList');
+            if (!container) return;
+            if (!globalChatList || globalChatList.length === 0) {
+                container.innerHTML = `<p class="text-center py-10 text-slate-500 italic">Belum ada diskusi print...</p>`;
+                return;
+            }
+            container.innerHTML = globalChatList.map(chat => {
+                const isMe = chat.sender === currentUser;
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[85%] p-2.5 rounded-xl border ${isMe ? 'bg-emerald-950/80 border-emerald-800/80 text-emerald-100' : 'bg-slate-950 border-slate-800 text-slate-200'}">
+                            <div class="flex items-center gap-2 text-[9px] text-slate-400 mb-0.5">
+                                <span class="font-bold ${isMe ? 'text-emerald-300' : 'text-purple-400'}">${escapeHtml(chat.sender || 'USER')}</span>
+                                <span>${escapeHtml(chat.time || '')}</span>
+                            </div>
+                            <p class="break-words text-xs">${escapeHtml(chat.text || '')}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleFloatingChatEnter(event) {
+            if (event.key === 'Enter') sendFloatingChat();
+        }
+
+        function sendFloatingChat() {
+            const inputEl = document.getElementById('inputFloatingChatText');
+            const text = inputEl.value.trim();
+            if (!text) return;
+            const msg = { sender: currentUser, text: text, time: getFormattedTime() };
+            globalChatList.push(msg);
+            pushChatToCloud(msg);
+            inputEl.value = '';
+            renderFloatingChatMessages();
+        }
+
+        function clearFloatingChat() {
+            if (confirm('Yakin ingin membersihkan riwayat chat print?')) {
+                globalChatList = [];
+                localStorage.setItem('flowvyn_print_global_chat', JSON.stringify(globalChatList));
+                if (window.isFirebaseActive && window.db) {
+                    const { ref, remove } = window.firebaseRefs;
+                    remove(ref(window.db, 'flowvyn_print_global_chat'));
+                }
+                renderFloatingChatMessages();
+                showToast('Chat dibersihkan!', 'info');
+            }
+        }
+
+        function exportPrintCSV() {
+            if (!printJobs || printJobs.length === 0) {
+                showToast('Tidak ada data job print untuk diekspor!', 'info');
+                return;
+            }
+            let csvContent = "No,Keterangan Job,Ref Desain,Operator Print,Status,Waktu Masuk,Jam Mulai,Jam Selesai,Waktu Selesai\n";
+            printJobs.forEach((j, index) => {
+                const row = [
+                    index + 1,
+                    `"${(j.keterangan || '').replace(/"/g, '""')}"`,
+                    `"${(j.sumberDesain || '').replace(/"/g, '""')}"`,
+                    `"${(j.operator || '').replace(/"/g, '""')}"`,
+                    `"${(j.status || '').replace(/"/g, '""')}"`,
+                    `"${(j.waktuMasuk || '').replace(/"/g, '""')}"`,
+                    `"${(j.jamMulai || '').replace(/"/g, '""')}"`,
+                    `"${(j.jamSelesai || '').replace(/"/g, '""')}"`,
+                    `"${(j.waktuSelesai || '').replace(/"/g, '""')}"`
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Laporan_Job_Print_RGI_${getFormattedDate()}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('Laporan Job Print berhasil diunduh!');
+        }
+
+        function renderPrintData() {
+            const tbody = document.getElementById('printTableBody');
+            if (!tbody) return;
+
+            const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const filteredOps = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
+            const operatorsList = filteredOps.length > 0 ? filteredOps : userList.map(u => u.name);
+
+            document.getElementById('statTotal').innerText = printJobs.length;
+            document.getElementById('statAntrian').innerText = printJobs.filter(j => j.status === 'ANTRIAN').length;
+            document.getElementById('statProses').innerText = printJobs.filter(j => j.status === 'PROSES').length;
+            document.getElementById('statSelesai').innerText = printJobs.filter(j => j.status === 'SELESAI').length;
+
+            let filtered = printJobs.filter(job => currentTab === 'semua' ? job.status !== 'SELESAI' : job.status === 'SELESAI');
+            if (keyword) {
+                filtered = filtered.filter(j =>
+                    (j.keterangan && j.keterangan.toLowerCase().includes(keyword)) ||
+                    (j.operator && j.operator.toLowerCase().includes(keyword)) ||
+                    (j.sumberDesain && j.sumberDesain.toLowerCase().includes(keyword))
+                );
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center py-12 text-slate-500">
+                            ${currentTab === 'semua' ? 'Belum ada antrian print aktif.' : 'Belum ada laporan selesai.'}
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((job, index) => {
+                const safeKey = escapeHtml(job.key);
+                const safeKet = escapeHtml(job.keterangan || '-');
+                const jamMulaiText = job.jamMulai || 'Klik Set';
+                const jamSelesaiText = job.jamSelesai || 'Klik Set';
+                const opSelectOptions = operatorsList.includes(job.operator)
+                    ? operatorsList
+                    : (job.operator ? [job.operator, ...operatorsList] : operatorsList);
+
+                return `
+                    <tr class="hover:bg-slate-900/60 transition">
+                        <td class="px-3 py-3.5 font-mono text-slate-500">${index + 1}</td>
+                        <td class="px-3 py-3.5 font-medium text-white modal-title">
+                            <div>${safeKet}</div>
+                            ${job.sumberDesain ? `<div class="text-[10px] text-emerald-400 font-mono mt-0.5">Ref Desain: ${escapeHtml(job.sumberDesain)}</div>` : ''}
+                        </td>
+                        <td class="px-3 py-3.5">
+                            <select onchange="updatePrintField('${safeKey}', 'operator', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200 focus:outline-none cursor-pointer">
+                                ${opSelectOptions.map(op => `<option value="${escapeHtml(op)}" ${job.operator === op ? 'selected' : ''}>${escapeHtml(op)}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="px-3 py-3.5">
+                            <select onchange="updatePrintField('${safeKey}', 'status', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs font-semibold ${job.status === 'SELESAI' ? 'text-emerald-400' : job.status === 'PROSES' ? 'text-blue-400' : 'text-amber-400'} focus:outline-none cursor-pointer">
+                                <option value="ANTRIAN" ${job.status === 'ANTRIAN' ? 'selected' : ''}>ANTRIAN</option>
+                                <option value="PROSES" ${job.status === 'PROSES' ? 'selected' : ''}>PROSES CETAK</option>
+                                <option value="SELESAI" ${job.status === 'SELESAI' ? 'selected' : ''}>SELESAI</option>
+                            </select>
+                        </td>
+                        <td class="px-3 py-3.5 font-mono text-[11px] text-slate-400">${escapeHtml(job.waktuMasuk || '-')}</td>
+                        <td class="px-3 py-3.5 font-mono text-[11px] text-blue-400 cursor-pointer hover:underline" onclick="toggleCurrentTime('${safeKey}', 'jamMulai')">${escapeHtml(jamMulaiText)}</td>
+                        <td class="px-3 py-3.5 font-mono text-[11px] text-emerald-400 cursor-pointer hover:underline" onclick="toggleCurrentTime('${safeKey}', 'jamSelesai')">${escapeHtml(jamSelesaiText)}</td>
+                        <td class="px-3 py-3.5 text-center">
+                            <button type="button" data-job-name="${safeKet}" onclick="openJobChat(this.dataset.jobName)" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+                                <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Chat
+                            </button>
+                        </td>
+                        <td class="px-3 py-3.5 text-center">
+                            <button type="button" onclick="deletePrintJob('${safeKey}')" class="px-2.5 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition text-[11px] cursor-pointer">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function bukaModalTambahPrint() {
+            const modal = document.getElementById('modalTambahPrint');
+            setupUserDropdowns();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function tutupModalTambahPrint() {
+            const modal = document.getElementById('modalTambahPrint');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            document.getElementById('formTambahPrint').reset();
+        }
+
+        function simpanJobPrintManual(event) {
+            event.preventDefault();
+            const keterangan = document.getElementById('inputKeterangan').value.trim();
+            const operator = document.getElementById('inputOpPrint').value;
+            const catatan = document.getElementById('inputCatatan').value.trim();
+
+            if (catatan) {
+                const msg = { sender: currentUser, text: `[Job Print: ${keterangan}] ${catatan}`, time: getFormattedTime() };
+                globalChatList.push(msg);
+                pushChatToCloud(msg);
+            }
+
+            const newJob = {
+                key: 'PRT-' + Date.now(),
+                keterangan,
+                operator,
+                status: 'ANTRIAN',
+                waktuMasuk: getFormattedDate(),
+                jamMulai: '',
+                jamSelesai: ''
+            };
+            printJobs.unshift(newJob);
+
+            saveJobToCloud(newJob);
+            tutupModalTambahPrint();
+            renderPrintData();
+            showToast('Job print baru ditambahkan!');
+        }
+
+        function updatePrintField(key, field, value) {
+            const job = printJobs.find(j => j.key === key);
+            if (job) {
+                job[field] = value;
+                if (field === 'status' && value === 'SELESAI') {
+                    if (!job.jamMulai) job.jamMulai = getFormattedTime();
+                    job.jamSelesai = getFormattedTime();
+                    job.waktuSelesai = getFormattedDate();
+                } else if (field === 'status' && value === 'PROSES' && !job.jamMulai) {
+                    job.jamMulai = getFormattedTime();
+                }
+                saveJobToCloud(job);
+                renderPrintData();
+                showToast('Data print diperbarui!');
+            }
+        }
+
+        function deletePrintJob(key) {
+            if (confirm('Yakin ingin menghapus job print ini?')) {
+                printJobs = printJobs.filter(j => j.key !== key);
+                deleteJobFromCloud(key);
+                renderPrintData();
+                showToast('Job print dihapus!', 'info');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-xl text-xs font-medium text-white shadow-lg transition-all transform translate-y-2 opacity-0 ${type === 'info' ? 'bg-blue-600' : 'bg-emerald-600'}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function saveUserPrefs() {
+            localStorage.setItem('antrian_desain_user', currentUser);
+            localStorage.setItem('antrian_desain_current_user', currentUser);
+            localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
+            localStorage.setItem('antrian_desain_users', JSON.stringify(userList));
+            if (window.isFirebaseActive && window.db) {
+                const { ref, set } = window.firebaseRefs;
+                set(ref(window.db, 'flowvyn_shared_users'), userList);
+            }
+        }
+
+        function openUserManageModal() {
+            const modal = document.getElementById('userManageModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderManageUserList();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeUserManageModal() {
+            const modal = document.getElementById('userManageModal');
+            if (!modal) return;
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function renderManageUserList() {
+            const container = document.getElementById('manageUserListDisplay');
+            if (!container) return;
+            if (!userList || userList.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-500 italic py-2 text-center">Belum ada user terdaftar.</p>';
+                return;
+            }
+            container.innerHTML = userList.map((u, idx) => {
+                const safeName = escapeHtml(u.name);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-slate-900 surface-muted px-3 py-2 rounded-lg border border-slate-800 text-xs">
+                        <span class="font-semibold text-white modal-title truncate">${safeName}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <select onchange="changeUserRole(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-[11px] font-semibold text-emerald-400 focus:outline-none cursor-pointer">
+                                <option value="OPERATOR" ${u.role === 'OPERATOR' ? 'selected' : ''}>OPERATOR</option>
+                                <option value="KASIR" ${u.role === 'KASIR' ? 'selected' : ''}>KASIR</option>
+                                <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                            </select>
+                            <button type="button" onclick="deleteUserManage(${idx})" class="text-red-400 hover:text-red-300 font-bold px-2 py-0.5 rounded hover:bg-red-500/10 transition cursor-pointer" title="Hapus User">&times;</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveNewUserManage(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('manageNewUserName');
+            const roleInput = document.getElementById('manageNewUserRole');
+            const name = (nameInput.value || '').trim().toUpperCase();
+            const role = roleInput.value;
+            if (!name) return;
+
+            if (userList.some(u => u.name.toUpperCase() === name)) {
+                showToast('Nama user sudah terdaftar!', 'info');
+                return;
+            }
+
+            userList.push({ name, role });
+            if (!currentUser) currentUser = name;
+            saveUserPrefs();
+            setupUserDropdowns();
+            renderManageUserList();
+            renderPrintData();
+            nameInput.value = '';
+            showToast(`User ${name} (${role}) ditambahkan!`);
+        }
+
+        function changeUserRole(index, newRole) {
+            if (!userList[index]) return;
+            userList[index].role = newRole;
+            saveUserPrefs();
+            setupUserDropdowns();
+            renderManageUserList();
+            renderPrintData();
+            showToast(`Posisi ${userList[index].name} diubah menjadi ${userList[index].role}`);
+        }
+
+        function deleteUserManage(index) {
+            if (!userList[index]) return;
+            const target = userList[index];
+            if (confirm(`Hapus user "${target.name}"?`)) {
+                userList.splice(index, 1);
+                if (currentUser === target.name) {
+                    currentUser = userList[0] ? userList[0].name : '';
+                }
+                saveUserPrefs();
+                setupUserDropdowns();
+                renderManageUserList();
+                renderPrintData();
+                showToast(`User ${target.name} dihapus`, 'info');
+            }
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+              console.error('SW gagal daftar:', err);
+            });
+          });
+        }
+    </script>
+</body>
+</html>

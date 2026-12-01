@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Admin - Flowvyn™ RGI Group</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('antrian_desain_theme') || 'dark';
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <style>
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) .modal-title { color: #0f172a; }
+        html:not(.dark) .text-slate-300 { color: #334155; }
+        html:not(.dark) .text-slate-400 { color: #475569; }
+        html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea {
+            background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a;
+        }
+    </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="theme-color" content="#020617">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between font-sans selection:bg-emerald-500 selection:text-white">
+
+    <!-- GATE / LOCK SCREEN KHUSUS ADMIN -->
+    <div id="adminLockScreen" class="flex-1 flex flex-col items-center justify-center p-6 w-full">
+        <div class="w-full max-w-md bg-slate-900/70 surface-card border border-slate-800 rounded-3xl p-8 shadow-2xl backdrop-blur-xl space-y-6 text-center">
+            <div class="flex justify-center">
+                <div class="w-20 h-20 bg-slate-950 border border-emerald-500/30 rounded-2xl p-3 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+                    <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                </div>
+            </div>
+
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-800/60 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                    <i data-lucide="shield-lock" class="w-3.5 h-3.5"></i> Akses Terbatas Admin
+                </span>
+                <h1 class="text-xl font-bold text-white modal-title mt-2">Hello, Admin</h1>
+                <p class="text-xs text-slate-400 mt-1">Masukkan kata sandi khusus admin untuk mengelola sistem &amp; halaman tim</p>
+            </div>
+
+            <form onsubmit="unlockAdminPage(event)" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">PIN / Password Admin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </span>
+                        <input type="password" id="adminGateInput" required placeholder="Masukkan password admin..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-10 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition">
+                        <button type="button" onclick="toggleGateVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
+                            <i id="gateEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="adminGateError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-800/50 p-2.5 rounded-xl text-center font-medium">
+                    Password admin tidak sesuai.
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 transition cursor-pointer flex items-center justify-center gap-2">
+                    <i data-lucide="unlock" class="w-4 h-4"></i> Buka Modul Admin
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-slate-800/80 flex justify-between items-center text-xs">
+                <a href="landing.html" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-emerald-400"></i> Halaman Tim
+                </a>
+                <a href="index.html" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5 text-purple-400"></i> Login Sistem
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKSPACE UTAMA MODUL ADMIN -->
+    <div id="adminWorkspace" class="hidden flex-1 flex flex-col">
+        <!-- HEADER -->
+        <header class="border-b border-slate-900 bg-slate-950/90 backdrop-blur-md sticky top-0 z-40 px-6 py-4">
+            <div class="max-w-6xl mx-auto w-full flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center">
+                        <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-white modal-title block">Modul Admin &bull; Flowvyn™</span>
+                        <span class="text-[11px] text-emerald-400 font-medium">Ruang Grafis Indonesia (RGI Group)</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="Home.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i> Menu Utama
+                    </a>
+                    <a href="landing.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="layout" class="w-3.5 h-3.5 text-emerald-400"></i> Lihat Landing
+                    </a>
+                    <a href="index.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="log-in" class="w-3.5 h-3.5 text-purple-400"></i> Halaman Login
+                    </a>
+                    <button type="button" onclick="lockAdminSession()" class="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci Admin
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <div class="border-b border-slate-900 bg-slate-900/40 px-6">
+            <div class="max-w-6xl mx-auto w-full flex flex-wrap gap-6 text-xs font-semibold">
+                <button type="button" id="navTabLanding" onclick="switchSection('landing')" class="py-3.5 border-b-2 border-emerald-500 text-white flex items-center gap-2 cursor-pointer transition">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> Konten, Visi-Misi &amp; Budaya Kerja
+                </button>
+                <button type="button" id="navTabGallery" onclick="switchSection('gallery')" class="py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 cursor-pointer transition">
+                    <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i> Galeri Foto Karyawan &amp; Kegiatan
+                </button>
+                <button type="button" id="navTabSecurity" onclick="switchSection('security')" class="py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 cursor-pointer transition">
+                    <i data-lucide="key-round" class="w-4 h-4 text-purple-400"></i> Kredensial Sistem &amp; PIN Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN BODY -->
+        <main class="flex-1 max-w-6xl mx-auto w-full p-6 space-y-6 text-xs">
+
+            <!-- SECTION 1: MODUL KONTEN LANDING -->
+            <section id="sectionLanding" class="space-y-6">
+                <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white modal-title">Sapaan &amp; Bagian Utama Landing</h2>
+                            <p class="text-slate-400 text-[11px]">Ringkasan teks pembuka untuk tim Ruang Grafis Indonesia</p>
+                        </div>
+                        <i data-lucide="heart-handshake" class="w-5 h-5 text-emerald-400"></i>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Judul Sapaan</label>
+                            <input type="text" id="cfgGreetingTitle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Judul Utama</label>
+                            <input type="text" id="cfgHeroTitle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Pesan Sapaan</label>
+                            <textarea id="cfgGreetingMessage" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Subjudul Utama</label>
+                            <textarea id="cfgHeroSubtitle" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white modal-title">Visi &amp; Misi Tim</h2>
+                            <p class="text-slate-400 text-[11px]">Pisahkan setiap poin misi dengan baris baru</p>
+                        </div>
+                        <i data-lucide="compass" class="w-5 h-5 text-purple-400"></i>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Visi</label>
+                            <textarea id="cfgVision" rows="5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Misi (1 baris = 1 poin)</label>
+                            <textarea id="cfgMissions" rows="5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white modal-title">Budaya Kerja &amp; Kredit Bawah Galeri</h2>
+                            <p class="text-slate-400 text-[11px]">Daftar nilai utama dan tulisan kredit tepat di bawah foto galeri</p>
+                        </div>
+                        <button type="button" onclick="addCultureRow()" class="px-3.5 py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Poin
+                        </button>
+                    </div>
+
+                    <div id="cultureEditorList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                    <div class="pt-2">
+                        <label class="block text-slate-400 font-semibold mb-1">Tulisan Kredit di Bawah Foto-Foto Landing (bisa tekan Enter untuk baris nama tim)</label>
+                        <textarea id="cfgCreditText" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white leading-relaxed focus:outline-none focus:border-emerald-500" placeholder="Dibuat dan Dirancang oleh TIM TERBAIK RGI&#10;Habib · Andika · Oka · Fahmi · Nasamah · Shella · Annisa"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-3 pt-2 border-t border-slate-800/80">
+                        <button type="button" onclick="saveLandingSettings()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Konten Landing
+                        </button>
+                    </div>
+                    <div id="feedbackLanding" class="hidden text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3 font-medium"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: GALERI FOTO (HANYA UPLOAD FOTO) -->
+            <section id="sectionGallery" class="hidden space-y-6">
+                <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white modal-title">Unggah Foto Karyawan &amp; Kegiatan</h2>
+                            <p class="text-slate-400 text-[11px]">Foto otomatis dikompres ringan (max 600px) agar bisa upload banyak foto &amp; sinkron ke Firebase</p>
+                        </div>
+                        <span id="photoCounterBadge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-800 text-emerald-400 font-bold text-[11px]">0 Foto</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-slate-950/70 surface-card border border-slate-800 p-4 rounded-2xl">
+                        <div class="md:col-span-2">
+                            <label class="block text-slate-400 font-semibold mb-1">Pilih File Gambar *</label>
+                            <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoFileSelect(event)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] text-slate-300 file:mr-2.5 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-700 cursor-pointer">
+                        </div>
+                        <div>
+                            <button type="button" id="uploadPhotoBtn" onclick="uploadAndSavePhoto()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload &amp; Simpan Foto
+                            </button>
+                        </div>
+                        <div id="photoPreviewWrap" class="md:col-span-3 hidden items-center gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
+                            <img id="photoPreviewThumb" src="" alt="Preview" class="w-16 h-16 object-cover rounded-lg border border-slate-700">
+                            <span id="photoPreviewMeta" class="text-slate-300"></span>
+                        </div>
+                    </div>
+
+                    <div id="feedbackGallery" class="hidden text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3 font-medium"></div>
+
+                    <!-- GRID DAFTAR FOTO -->
+                    <div id="galleryItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: KREDENSIAL LOGIN & PIN ADMIN -->
+            <section id="sectionSecurity" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white modal-title">Akun Login Portal Alur Kerja</h2>
+                            <p class="text-slate-400 text-[11px]">Digunakan tim untuk masuk pada halaman login utama</p>
+                        </div>
+                        <i data-lucide="users" class="w-5 h-5 text-purple-400"></i>
+                    </div>
+
+                    <form onsubmit="updateSystemCredentials(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Username Sistem *</label>
+                            <input type="text" id="secSysUser" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Password Sistem *</label>
+                            <input type="text" id="secSysPass" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="pt-2 flex flex-wrap justify-between items-center gap-2">
+                            <button type="button" onclick="resetSystemCredentials()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold transition cursor-pointer">
+                                Reset Awal
+                            </button>
+                            <button type="submit" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold shadow-lg transition flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Akun Sistem
+                            </button>
+                        </div>
+                    </form>
+                    <div id="feedbackSysCreds" class="hidden text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3 font-medium"></div>
+                </div>
+
+                <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white modal-title">Password Khusus Modul Admin</h2>
+                            <p class="text-slate-400 text-[11px]">Melindungi halaman pengaturan admin ini dari akses umum</p>
+                        </div>
+                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+                    </div>
+
+                    <form onsubmit="updateAdminPin(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-slate-400 font-semibold mb-1">Password / PIN Admin Baru *</label>
+                            <input type="text" id="secAdminPin" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Simpan password admin di tempat aman. Setiap kali sesi dikunci atau browser baru dibuka, password ini diperlukan untuk mengakses Modul Admin.
+                        </p>
+                        <div class="pt-2 flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-lg transition flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> Simpan Password Admin
+                            </button>
+                        </div>
+                    </form>
+                    <div id="feedbackAdminPin" class="hidden text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3 font-medium"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="py-5 text-center text-[11px] text-slate-500 border-t border-slate-900/80 w-full px-6">
+        &copy; 2026 Ruang Grafis Indonesia (RGI Group)
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        const DEFAULT_SYS_CREDS = { username: "admin", password: "123" };
+        const DEFAULT_ADMIN_PIN = "rgiadmin";
+        const DEFAULT_CREDIT_HEADING = "Dibuat dan Dirancang oleh TIM TERBAIK RGI";
+        const DEFAULT_CREDIT_MEMBERS = "Habib · Andika · Oka · Fahmi · Nasamah · Shella · Annisa";
+        const DEFAULT_CREDIT_TEXT = `${DEFAULT_CREDIT_HEADING}\n${DEFAULT_CREDIT_MEMBERS}`;
+
+        const DEFAULT_CULTURE_ITEMS = [
+            {
+                title: "Teliti & Tanggung Jawab",
+                desc: "Memeriksa ukuran, warna, file desain, dan hasil finishing dengan cermat sebelum masuk tahap berikutnya.",
+                icon: "check-circle-2",
+                color: "text-emerald-400"
+            },
+            {
+                title: "Komunikasi Terbuka & Saling Bantu",
+                desc: "Menyampaikan kendala produksi lebih awal di ruang tim agar desain, cetak, dan cutting tetap selaras.",
+                icon: "users",
+                color: "text-purple-400"
+            },
+            {
+                title: "Jujur & Disiplin Alur",
+                desc: "Memperbarui status antrian secara real-time dan menjaga kebersihan serta kerapihan area kerja bersama.",
+                icon: "shield-check",
+                color: "text-amber-400"
+            },
+            {
+                title: "Tumbuh Lewat Literasi",
+                desc: "Membiasakan evaluasi rutin dan memperkaya wawasan kerja melalui bacaan pilihan bersama tim.",
+                icon: "graduation-cap",
+                color: "text-sky-400"
+            }
+        ];
+
+        const CULTURE_STYLE_PRESETS = [
+            { icon: "check-circle-2", color: "text-emerald-400" },
+            { icon: "users", color: "text-purple-400" },
+            { icon: "shield-check", color: "text-amber-400" },
+            { icon: "graduation-cap", color: "text-sky-400" },
+            { icon: "heart-handshake", color: "text-rose-400" },
+            { icon: "zap", color: "text-teal-400" }
+        ];
+
+        const DEFAULT_LANDING = {
+            greetingTitle: "Assalamu'alaikum & Selamat Datang, Keluarga Besar Ruang Grafis Indonesia!",
+            greetingMessage: "Terima kasih atas semangat, ketelitian, dan kebersamaan setiap hari. Di ruang kerja ini, setiap karya desain, cetakan, dan potongan lahir dari tangan dan hati tim terbaik kita.",
+            heroTitle: "Rumah Kolaborasi & Alur Kerja Tim RGI",
+            heroSubtitle: "Ruang bersama untuk menyatukan langkah tim kreatif, operator cetak, cutting, dan produksi dengan penuh kekeluargaan serta keteraturan kerja.",
+            vision: "Menjadi rumah kreatif dan produksi grafis yang bertumbuh bersama secara berkelanjutan, menghadirkan karya berkualitas tinggi dengan budaya kerja yang hangat, jujur, dan saling menguatkan.",
+            missions: [
+                "Menjaga kerapihan alur kerja dari antrian desain, cetak, cutting, hingga status produksi secara transparan.",
+                "Membangun lingkungan kerja yang suportif, saling menghargai antar operator dan tim, serta terus belajar.",
+                "Memberikan hasil terbaik dan tepat waktu bagi setiap pelanggan dengan semangat tumbuh bersama."
+            ],
+            culture: DEFAULT_CULTURE_ITEMS,
+            creditText: DEFAULT_CREDIT_TEXT,
+            photos: []
+        };
+
+        function normalizePhotosArray(rawPhotos) {
+            if (!rawPhotos) return [];
+            const arr = Array.isArray(rawPhotos) ? rawPhotos : Object.values(rawPhotos);
+            return arr
+                .filter(p => p && typeof p === 'object' && p.image)
+                .map((p, idx) => ({
+                    id: p.id || ('photo-' + idx),
+                    image: String(p.image)
+                }));
+        }
+
+        function normalizeMissionsArray(rawMissions) {
+            if (!rawMissions) return [...DEFAULT_LANDING.missions];
+            const arr = Array.isArray(rawMissions) ? rawMissions : Object.values(rawMissions);
+            const cleaned = arr.map(m => String(m || '').trim()).filter(Boolean);
+            return cleaned.length ? cleaned : [...DEFAULT_LANDING.missions];
+        }
+
+        function parseCreditParts(rawCredit) {
+            if (typeof rawCredit !== 'string' || !rawCredit.trim()) {
+                return {
+                    heading: DEFAULT_CREDIT_HEADING,
+                    members: DEFAULT_CREDIT_MEMBERS,
+                    raw: DEFAULT_CREDIT_TEXT
+                };
+            }
+
+            const lines = rawCredit
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (lines.length <= 1) {
+                const single = lines[0] || DEFAULT_CREDIT_HEADING;
+                const marker = "TIM TERBAIK RGI";
+                const idx = single.toUpperCase().indexOf(marker);
+                if (idx !== -1 && single.length > idx + marker.length) {
+                    const heading = single.slice(0, idx + marker.length).trim();
+                    const rest = single.slice(idx + marker.length).replace(/^[·•,\-\s]+/, '').trim();
+                    const members = rest
+                        ? rest.split(/\s*(?:\n|,|·|•|\|)\s*/).filter(Boolean).join(' · ')
+                        : "";
+                    return {
+                        heading,
+                        members,
+                        raw: members ? `${heading}\n${members}` : heading
+                    };
+                }
+                return { heading: single, members: "", raw: single };
+            }
+
+            const heading = lines[0];
+            const members = lines
+                .slice(1)
+                .flatMap(l => l.split(/\s*(?:,|·|•|\|)\s*/))
+                .map(s => s.trim())
+                .filter(Boolean)
+                .join(' · ');
+
+            return {
+                heading,
+                members,
+                raw: members ? `${heading}\n${members}` : heading
+            };
+        }
+
+        function normalizeCreditText(rawCredit) {
+            return parseCreditParts(rawCredit).raw;
+        }
+
+        let landingState = loadLandingState();
+        let compressedPhotoDataUrl = "";
+        let isSavingPhoto = false;
+
+        function getAdminPin() {
+            const saved = localStorage.getItem('flowvyn_rgi_admin_pin');
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_ADMIN_PIN;
+        }
+
+        function getSysCreds() {
+            try {
+                const raw = localStorage.getItem('flowvyn_rgi_auth_creds');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.username && parsed.password) {
+                        return { username: String(parsed.username).trim(), password: String(parsed.password).trim() };
+                    }
+                }
+            } catch (e) {}
+            return { ...DEFAULT_SYS_CREDS };
+        }
+
+        function normalizeCultureArray(rawCulture) {
+            if (!rawCulture) return DEFAULT_CULTURE_ITEMS.map(item => ({ ...item }));
+            const arr = Array.isArray(rawCulture) ? rawCulture : Object.values(rawCulture);
+            if (!arr.length) return DEFAULT_CULTURE_ITEMS.map(item => ({ ...item }));
+            return arr.map((item, idx) => {
+                const preset = CULTURE_STYLE_PRESETS[idx % CULTURE_STYLE_PRESETS.length];
+                if (typeof item === 'string') {
+                    return { title: item, desc: '', icon: preset.icon, color: preset.color };
+                }
+                return {
+                    title: item.title || '',
+                    desc: item.desc || '',
+                    icon: item.icon || preset.icon,
+                    color: item.color || preset.color
+                };
+            });
+        }
+
+        function loadLandingState() {
+            try {
+                const raw = localStorage.getItem('flowvyn_rgi_landing_config');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...DEFAULT_LANDING,
+                        ...parsed,
+                        creditText: normalizeCreditText(parsed.creditText),
+                        missions: normalizeMissionsArray(parsed.missions),
+                        culture: normalizeCultureArray(parsed.culture),
+                        photos: normalizePhotosArray(parsed.photos)
+                    };
+                }
+            } catch (e) {}
+            return {
+                ...DEFAULT_LANDING,
+                missions: [...DEFAULT_LANDING.missions],
+                culture: DEFAULT_CULTURE_ITEMS.map(item => ({ ...item })),
+                photos: []
+            };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            syncFromCloud();
+            if (sessionStorage.getItem('flowvyn_admin_unlocked') === 'true') {
+                showWorkspace();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        function syncFromCloud() {
+            try {
+                db.ref('flowvyn_rgi_admin_security').on('value', (snap) => {
+                    if (snap.exists() && snap.val().adminPin) {
+                        localStorage.setItem('flowvyn_rgi_admin_pin', String(snap.val().adminPin).trim());
+                        const pinEl = document.getElementById('secAdminPin');
+                        if (pinEl) pinEl.value = getAdminPin();
+                    }
+                });
+
+                db.ref('flowvyn_rgi_auth_config').on('value', (snap) => {
+                    if (snap.exists() && snap.val().username && snap.val().password) {
+                        const cloudCreds = {
+                            username: String(snap.val().username).trim(),
+                            password: String(snap.val().password).trim()
+                        };
+                        localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify(cloudCreds));
+                        populateSecurityForms();
+                    }
+                });
+
+                db.ref('flowvyn_rgi_landing_config').on('value', (snap) => {
+                    if (snap.exists() && !isSavingPhoto) {
+                        const val = snap.val();
+                        landingState = {
+                            ...DEFAULT_LANDING,
+                            ...val,
+                            creditText: normalizeCreditText(val.creditText),
+                            missions: normalizeMissionsArray(val.missions),
+                            culture: normalizeCultureArray(val.culture),
+                            photos: normalizePhotosArray(val.photos)
+                        };
+                        try {
+                            localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(landingState));
+                        } catch (storageErr) {}
+                        const creditEl = document.getElementById('cfgCreditText');
+                        if (creditEl && document.activeElement !== creditEl) {
+                            creditEl.value = landingState.creditText;
+                        }
+                        renderGalleryGrid();
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function toggleGateVisibility() {
+            const input = document.getElementById('adminGateInput');
+            const icon = document.getElementById('gateEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function unlockAdminPage(e) {
+            e.preventDefault();
+            const entered = document.getElementById('adminGateInput').value.trim();
+            const currentPin = getAdminPin();
+            const errEl = document.getElementById('adminGateError');
+
+            if (entered === currentPin) {
+                errEl.classList.add('hidden');
+                sessionStorage.setItem('flowvyn_admin_unlocked', 'true');
+                showWorkspace();
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function lockAdminSession() {
+            sessionStorage.removeItem('flowvyn_admin_unlocked');
+            document.getElementById('adminGateInput').value = "";
+            document.getElementById('adminWorkspace').classList.add('hidden');
+            document.getElementById('adminWorkspace').classList.remove('flex');
+            document.getElementById('adminLockScreen').classList.remove('hidden');
+            document.getElementById('adminLockScreen').classList.add('flex');
+        }
+
+        function showWorkspace() {
+            document.getElementById('adminLockScreen').classList.add('hidden');
+            document.getElementById('adminLockScreen').classList.remove('flex');
+            document.getElementById('adminWorkspace').classList.remove('hidden');
+            document.getElementById('adminWorkspace').classList.add('flex');
+            populateAllForms();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function switchSection(section) {
+            const tabs = {
+                landing: { btn: 'navTabLanding', sec: 'sectionLanding', color: 'border-emerald-500' },
+                gallery: { btn: 'navTabGallery', sec: 'sectionGallery', color: 'border-emerald-500' },
+                security: { btn: 'navTabSecurity', sec: 'sectionSecurity', color: 'border-purple-500' }
+            };
+
+            Object.keys(tabs).forEach(key => {
+                const item = tabs[key];
+                const btnEl = document.getElementById(item.btn);
+                const secEl = document.getElementById(item.sec);
+                if (key === section) {
+                    btnEl.className = `py-3.5 border-b-2 ${item.color} text-white flex items-center gap-2 cursor-pointer transition`;
+                    secEl.classList.remove('hidden');
+                } else {
+                    btnEl.className = "py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 cursor-pointer transition";
+                    secEl.classList.add('hidden');
+                }
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function populateAllForms() {
+            landingState = loadLandingState();
+            document.getElementById('cfgGreetingTitle').value = landingState.greetingTitle || "";
+            document.getElementById('cfgGreetingMessage').value = landingState.greetingMessage || "";
+            document.getElementById('cfgHeroTitle').value = landingState.heroTitle || "";
+            document.getElementById('cfgHeroSubtitle').value = landingState.heroSubtitle || "";
+            document.getElementById('cfgVision').value = landingState.vision || "";
+            document.getElementById('cfgMissions').value = (landingState.missions || []).join("\n");
+            document.getElementById('cfgCreditText').value = landingState.creditText || DEFAULT_CREDIT_TEXT;
+            renderCultureEditor();
+            renderGalleryGrid();
+            populateSecurityForms();
+        }
+
+        function renderCultureEditor() {
+            const container = document.getElementById('cultureEditorList');
+            if (!container) return;
+            const items = normalizeCultureArray(landingState.culture);
+            landingState.culture = items;
+
+            container.innerHTML = items.map((item, idx) => `
+                <div class="bg-slate-950/70 surface-card border border-slate-800 rounded-2xl p-4 space-y-2.5" data-culture-index="${idx}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Poin #${idx + 1}</span>
+                        <button type="button" onclick="removeCultureRow(${idx})" class="text-rose-400 hover:text-rose-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer" title="Hapus poin ini">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-semibold mb-1">Judul</label>
+                        <input type="text" class="culture-title-input w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" value="${escapeHtml(item.title)}" placeholder="Judul budaya kerja...">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-semibold mb-1">Keterangan</label>
+                        <textarea rows="2" class="culture-desc-input w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" placeholder="Deskripsi singkat...">${escapeHtml(item.desc)}</textarea>
+                    </div>
+                </div>
+            `).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function syncCultureInputsToState() {
+            const cards = document.querySelectorAll('#cultureEditorList [data-culture-index]');
+            if (!cards.length) return;
+            const updated = [];
+            cards.forEach((card, idx) => {
+                const preset = CULTURE_STYLE_PRESETS[idx % CULTURE_STYLE_PRESETS.length];
+                const prev = (landingState.culture && landingState.culture[idx]) || preset;
+                const titleVal = card.querySelector('.culture-title-input').value.trim();
+                const descVal = card.querySelector('.culture-desc-input').value.trim();
+                updated.push({
+                    title: titleVal,
+                    desc: descVal,
+                    icon: prev.icon || preset.icon,
+                    color: prev.color || preset.color
+                });
+            });
+            landingState.culture = updated;
+        }
+
+        function addCultureRow() {
+            syncCultureInputsToState();
+            const idx = (landingState.culture || []).length;
+            const preset = CULTURE_STYLE_PRESETS[idx % CULTURE_STYLE_PRESETS.length];
+            landingState.culture.push({
+                title: "",
+                desc: "",
+                icon: preset.icon,
+                color: preset.color
+            });
+            renderCultureEditor();
+        }
+
+        function removeCultureRow(index) {
+            syncCultureInputsToState();
+            if (landingState.culture.length <= 1) {
+                alert('Minimal sisakan 1 poin budaya kerja.');
+                return;
+            }
+            landingState.culture.splice(index, 1);
+            renderCultureEditor();
+        }
+
+        function populateSecurityForms() {
+            const creds = getSysCreds();
+            document.getElementById('secSysUser').value = creds.username;
+            document.getElementById('secSysPass').value = creds.password;
+            document.getElementById('secAdminPin').value = getAdminPin();
+        }
+
+        function saveLandingSettings() {
+            const missionLines = document.getElementById('cfgMissions').value
+                .split("\n")
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            syncCultureInputsToState();
+            const cleanedCulture = (landingState.culture || [])
+                .map((c, idx) => {
+                    const preset = CULTURE_STYLE_PRESETS[idx % CULTURE_STYLE_PRESETS.length];
+                    return {
+                        title: String(c.title || '').trim(),
+                        desc: String(c.desc || '').trim(),
+                        icon: c.icon || preset.icon,
+                        color: c.color || preset.color
+                    };
+                })
+                .filter(c => c.title || c.desc);
+
+            const creditVal = normalizeCreditText(document.getElementById('cfgCreditText').value);
+            document.getElementById('cfgCreditText').value = creditVal;
+
+            landingState = {
+                ...landingState,
+                greetingTitle: document.getElementById('cfgGreetingTitle').value.trim() || DEFAULT_LANDING.greetingTitle,
+                greetingMessage: document.getElementById('cfgGreetingMessage').value.trim() || DEFAULT_LANDING.greetingMessage,
+                heroTitle: document.getElementById('cfgHeroTitle').value.trim() || DEFAULT_LANDING.heroTitle,
+                heroSubtitle: document.getElementById('cfgHeroSubtitle').value.trim() || DEFAULT_LANDING.heroSubtitle,
+                vision: document.getElementById('cfgVision').value.trim() || DEFAULT_LANDING.vision,
+                missions: missionLines.length ? missionLines : DEFAULT_LANDING.missions,
+                culture: cleanedCulture.length ? cleanedCulture : DEFAULT_CULTURE_ITEMS.map(item => ({ ...item })),
+                creditText: creditVal
+            };
+
+            persistLandingState();
+            renderCultureEditor();
+            showFeedback('feedbackLanding', 'Konten landing & tulisan kredit berhasil disimpan.');
+        }
+
+        function handlePhotoFileSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) {
+                compressedPhotoDataUrl = "";
+                document.getElementById('photoPreviewWrap').classList.add('hidden');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 600;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    compressedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.62);
+
+                    const kb = Math.round((compressedPhotoDataUrl.length * 3) / 4 / 1024);
+                    document.getElementById('photoPreviewThumb').src = compressedPhotoDataUrl;
+                    document.getElementById('photoPreviewMeta').innerText = `${file.name} (~${kb} KB, siap diunggah)`;
+                    const wrap = document.getElementById('photoPreviewWrap');
+                    wrap.classList.remove('hidden');
+                    wrap.classList.add('flex');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function uploadAndSavePhoto() {
+            if (!compressedPhotoDataUrl) {
+                alert('Pilih file foto terlebih dahulu.');
+                return;
+            }
+
+            isSavingPhoto = true;
+            const btn = document.getElementById('uploadPhotoBtn');
+            if (btn) btn.disabled = true;
+
+            if (!Array.isArray(landingState.photos)) {
+                landingState.photos = [];
+            }
+
+            const newPhoto = {
+                id: 'photo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                image: compressedPhotoDataUrl
+            };
+
+            landingState.photos.unshift(newPhoto);
+            renderGalleryGrid();
+
+            let settled = false;
+            const finishSave = () => {
+                if (settled) return;
+                settled = true;
+                isSavingPhoto = false;
+                if (btn) btn.disabled = false;
+            };
+            const safetyTimer = setTimeout(finishSave, 4000);
+
+            persistLandingState(() => {
+                clearTimeout(safetyTimer);
+                finishSave();
+            });
+
+            document.getElementById('photoFileInput').value = "";
+            compressedPhotoDataUrl = "";
+            const wrap = document.getElementById('photoPreviewWrap');
+            wrap.classList.add('hidden');
+            wrap.classList.remove('flex');
+
+            showFeedback('feedbackGallery', 'Foto berhasil ditambahkan dan disinkronkan ke halaman landing.');
+        }
+
+        function deletePhoto(index) {
+            if (!confirm('Hapus foto ini dari halaman landing?')) return;
+            landingState.photos.splice(index, 1);
+            renderGalleryGrid();
+            persistLandingState();
+            showFeedback('feedbackGallery', 'Foto telah dihapus.');
+        }
+
+        function renderGalleryGrid() {
+            const grid = document.getElementById('galleryItemsGrid');
+            const photos = normalizePhotosArray(landingState.photos);
+            landingState.photos = photos;
+            document.getElementById('photoCounterBadge').innerText = `${photos.length} Foto`;
+
+            if (photos.length === 0) {
+                grid.innerHTML = `<p class="text-slate-400 italic col-span-full py-4 text-center">Belum ada foto tersimpan. Pilih file gambar di atas untuk mengunggah foto.</p>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = photos.map((p, idx) => `
+                <div class="bg-slate-950/80 surface-card border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <img src="${escapeHtml(p.image)}" alt="Foto Galeri" class="w-full h-48 object-cover">
+                    <div class="p-3">
+                        <button type="button" onclick="deletePhoto(${idx})" class="w-full py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-xl font-semibold transition cursor-pointer">
+                            Hapus Foto
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function persistLandingState(doneCallback) {
+            try {
+                localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(landingState));
+            } catch (e) {
+                try {
+                    const liteState = { ...landingState, photos: [] };
+                    localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(liteState));
+                } catch (err2) {}
+            }
+
+            try {
+                db.ref('flowvyn_rgi_landing_config').set(landingState, (err) => {
+                    if (typeof doneCallback === 'function') doneCallback(err);
+                });
+            } catch (e) {
+                if (typeof doneCallback === 'function') doneCallback(e);
+            }
+        }
+
+        function updateSystemCredentials(e) {
+            e.preventDefault();
+            const username = document.getElementById('secSysUser').value.trim();
+            const password = document.getElementById('secSysPass').value.trim();
+            if (!username || !password) return;
+
+            const payload = { username, password };
+            try {
+                localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify(payload));
+            } catch (storageErr) {}
+            try {
+                db.ref('flowvyn_rgi_auth_config').set({
+                    ...payload,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {}
+
+            showFeedback('feedbackSysCreds', `Akun sistem diperbarui (${username}).`);
+        }
+
+        function resetSystemCredentials() {
+            try {
+                localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify(DEFAULT_SYS_CREDS));
+            } catch (storageErr) {}
+            try {
+                db.ref('flowvyn_rgi_auth_config').set({
+                    ...DEFAULT_SYS_CREDS,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {}
+            populateSecurityForms();
+            showFeedback('feedbackSysCreds', 'Akun sistem dikembalikan ke pengaturan awal.');
+        }
+
+        function updateAdminPin(e) {
+            e.preventDefault();
+            const newPin = document.getElementById('secAdminPin').value.trim();
+            if (!newPin) return;
+
+            try {
+                localStorage.setItem('flowvyn_rgi_admin_pin', newPin);
+            } catch (storageErr) {}
+            try {
+                db.ref('flowvyn_rgi_admin_security').set({
+                    adminPin: newPin,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {}
+
+            showFeedback('feedbackAdminPin', 'Password khusus Modul Admin berhasil diperbarui.');
+        }
+
+        function showFeedback(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.innerText = message;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+    </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('SW gagal daftar:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
