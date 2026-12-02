@@ -3,6 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const hasLoginBypass = params.has('login') || window.location.hash === '#admin-panel';
+            if (!hasLoginBypass) {
+                window.location.replace('./landing.html');
+            }
+        })();
+    </script>
     <title>Login Portal Sistem - Flowvyn™ OS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -25,9 +34,9 @@
         html:not(.dark) .text-slate-400 { color: #475569; }
         html:not(.dark) input { background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
     </style>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <meta name="theme-color" content="#020617">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#020617">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between transition-colors font-sans selection:bg-purple-500 selection:text-white">
 
