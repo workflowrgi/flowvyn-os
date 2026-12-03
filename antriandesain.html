@@ -28,6 +28,21 @@
         html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
         html:not(.dark) tbody tr { border-color: #e2e8f0; }
         html:not(.dark) tbody tr:hover { background-color: #f8fafc; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                display: block !important;
+                padding: 20px;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+        }
     </style>
 
     <script type="module">
@@ -55,11 +70,40 @@
         }
         window.dispatchEvent(new Event('firebase-ready'));
     </script>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <meta name="theme-color" content="#020617">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#020617">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors">
+
+    <!-- Area Cetak Lembar Kerja -->
+    <div id="printArea" class="hidden p-6 bg-white text-slate-900 text-sm max-w-md mx-auto">
+        <div class="border-b-2 border-slate-900 pb-3 mb-4 text-center">
+            <h2 class="font-bold text-lg tracking-wide">LEMBAR KERJA PRODUKSI</h2>
+            <p class="text-xs text-slate-600">ANTRIAN DESAIN & SETTING &bull; RUANG GRAFIS INDONESIA</p>
+        </div>
+        <div class="space-y-2 text-xs">
+            <p><strong>Kode Job:</strong> <span id="printJobCode">-</span></p>
+            <p><strong>Keterangan / Job:</strong> <span id="printJobKet">-</span></p>
+            <p><strong>Operator Desain:</strong> <span id="printJobOp">-</span></p>
+            <p><strong>Status:</strong> <span id="printJobStatus">-</span></p>
+            <p><strong>Waktu Masuk:</strong> <span id="printJobMasuk">-</span></p>
+            <p><strong>Waktu Selesai:</strong> <span id="printJobSelesai">-</span></p>
+            <p><strong>Catatan Diskusi Terakhir:</strong> <span id="printJobNote">-</span></p>
+        </div>
+        <div class="mt-10 border-t border-slate-400 pt-4 flex justify-between text-center text-xs">
+            <div>
+                <p>Admin / Kasir</p>
+                <br><br><br>
+                <p>( . . . . . . . . . . . . )</p>
+            </div>
+            <div>
+                <p>Operator Desain</p>
+                <br><br><br>
+                <p>( . . . . . . . . . . . . )</p>
+            </div>
+        </div>
+    </div>
 
     <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
         <div class="flex items-center gap-3">
@@ -83,6 +127,11 @@
                 </button>
             </div>
 
+            <button type="button" onclick="openPerformanceModal()" class="px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Rekap Kinerja Operator Bulanan">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                <span>Kinerja</span>
+            </button>
+
             <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                 <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                 <span id="themeLabel">Mode Terang</span>
@@ -102,7 +151,7 @@
         </div>
     </header>
 
-    <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
+    <!-- SUB NAVBAR ANTAR MODUL -->
     <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
         <a href="antriandesain.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Antrian Desain</a>
@@ -120,56 +169,58 @@
                 <p class="text-xs text-slate-400">Total Antrian Desain</p>
                 <h3 id="statTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
             </div>
+            <div id="kpi-ANTRIAN" onclick="filterByStatus('ANTRIAN')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
+                <p class="text-xs text-sky-400">Antrian</p>
+                <h3 id="statAntrian" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
+            </div>
             <div id="kpi-IN PROGRESS" onclick="filterByStatus('IN PROGRESS')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
-                <p class="text-xs text-blue-400">In Progress</p>
-                <h3 id="statInProgress" class="text-2xl font-bold text-blue-400 mt-1 tabular-nums">0</h3>
+                <p class="text-xs text-amber-400">In Progress</p>
+                <h3 id="statInProgress" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div id="kpi-KONFIRMASI" onclick="filterByStatus('KONFIRMASI')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
-                <p class="text-xs text-amber-400">Konfirmasi</p>
-                <h3 id="statKonfirmasi" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
+            <div id="kpi-CONFIRM" onclick="filterByStatus('CONFIRM')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
+                <p class="text-xs text-purple-400">Confirm</p>
+                <h3 id="statConfirm" class="text-2xl font-bold text-purple-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div id="kpi-ACC" onclick="filterByStatus('ACC')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
-                <p class="text-xs text-emerald-400">Sudah ACC</p>
-                <h3 id="statAcc" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
-            </div>
-            <div id="kpi-HOLD" onclick="filterByStatus('HOLD')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition col-span-2 sm:col-span-1">
-                <p class="text-xs text-red-400">Hold / Pending</p>
-                <h3 id="statHold" class="text-2xl font-bold text-red-400 mt-1 tabular-nums">0</h3>
+            <div id="kpi-SELESAI" onclick="filterByStatus('SELESAI')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition col-span-2 sm:col-span-1">
+                <p class="text-xs text-emerald-400">Selesai</p>
+                <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
             </div>
         </div>
 
-        <!-- Baris Filter & Pencarian -->
-        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800 flex flex-wrap gap-3 items-center justify-between">
-            <div class="flex flex-wrap gap-3 items-center flex-1">
-                <input type="text" id="searchInput" oninput="renderData()" placeholder="Cari keterangan job atau kode..." class="w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                
-                <select id="filterStatus" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none">
-                    <option value="ALL">Semua Status</option>
-                    <option value="IN PROGRESS">IN PROGRESS</option>
-                    <option value="KONFIRMASI">KONFIRMASI</option>
-                    <option value="ACC">ACC</option>
-                    <option value="HOLD">HOLD</option>
-                    <option value="CETAK">CETAK</option>
-                </select>
+        <!-- Tabs Per Operator / Laporan Selesai + Baris Filter & Pencarian -->
+        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800 space-y-3.5">
+            <!-- Tab Navigasi -->
+            <div id="tabContainer" class="flex items-center space-x-2 text-xs font-semibold overflow-x-auto pb-2.5 border-b border-slate-800"></div>
 
-                <select id="filterOp" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none">
-                    <option value="ALL">Semua OP Desain</option>
-                </select>
+            <div class="flex flex-wrap gap-3 items-center justify-between">
+                <div class="flex flex-wrap gap-3 items-center flex-1">
+                    <input type="text" id="searchInput" oninput="renderData()" placeholder="Cari keterangan job atau kode..." class="w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
 
-                <div class="flex items-center gap-2 text-xs text-slate-400">
-                    <span>Dari:</span>
-                    <input type="date" id="filterStartDate" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
-                    <span>s/d</span>
-                    <input type="date" id="filterEndDate" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
-                    <button type="button" onclick="clearDateFilter()" class="px-2 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 rounded-lg cursor-pointer transition" title="Reset Filter">Reset</button>
+                    <select id="filterBulanTahun" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
+                        <option value="ALL">Semua Bulan & Tahun</option>
+                    </select>
+
+                    <select id="filterStatus" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
+                        <option value="ALL">Semua Status</option>
+                        <option value="ANTRIAN">ANTRIAN</option>
+                        <option value="IN PROGRESS">IN PROGRESS</option>
+                        <option value="CONFIRM">CONFIRM</option>
+                        <option value="SELESAI">SELESAI</option>
+                    </select>
+
+                    <select id="filterOp" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
+                        <option value="ALL">Semua OP Desain</option>
+                    </select>
+
+                    <button type="button" onclick="resetAllFilters()" class="px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 rounded-xl cursor-pointer transition" title="Reset Semua Filter">Reset Filter</button>
                 </div>
+                <div id="resultCount" class="text-xs text-slate-400">Menampilkan 0 data</div>
             </div>
-            <div id="resultCount" class="text-xs text-slate-400">Menampilkan 0 data</div>
         </div>
 
         <!-- Tabel Utama -->
         <div class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl">
-            <table class="w-full text-xs text-left text-slate-300 min-w-[960px]">
+            <table class="w-full text-xs text-left text-slate-300 min-w-[1040px]">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
                         <th class="py-3 px-2.5">No</th>
@@ -212,11 +263,10 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Status Awal</label>
                         <select id="inputStatus" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            <option value="ANTRIAN">ANTRIAN</option>
                             <option value="IN PROGRESS">IN PROGRESS</option>
-                            <option value="KONFIRMASI">KONFIRMASI</option>
-                            <option value="ACC">ACC</option>
-                            <option value="HOLD">HOLD</option>
-                            <option value="CETAK">CETAK</option>
+                            <option value="CONFIRM">CONFIRM</option>
+                            <option value="SELESAI">SELESAI</option>
                         </select>
                     </div>
                 </div>
@@ -258,6 +308,45 @@
                     <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Kinerja Operator Bulanan -->
+    <div id="performanceModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-2xl p-5 shadow-2xl text-slate-100 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-400"></i> Kinerja Operator Bulanan
+                </h3>
+                <button type="button" onclick="closePerformanceModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 surface-muted p-3 rounded-xl border border-slate-800">
+                <label class="text-xs font-semibold text-slate-400">Pilih Periode Bulan / Tahun:</label>
+                <select id="perfBulanFilter" onchange="renderPerformanceData()" class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <option value="ALL">Semua Periode</option>
+                </select>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800/80 flex-1">
+                <table class="w-full text-xs text-left text-slate-300">
+                    <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                        <tr>
+                            <th class="p-2.5">Operator</th>
+                            <th class="p-2.5 text-center">Total Job</th>
+                            <th class="p-2.5 text-center">Selesai</th>
+                            <th class="p-2.5 text-center">In Progress</th>
+                            <th class="p-2.5 text-center">Antrian / Confirm</th>
+                            <th class="p-2.5 text-center">% Selesai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="perfTableBody" class="divide-y divide-slate-800/60"></tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-end border-t border-slate-800 pt-3">
+                <button type="button" onclick="closePerformanceModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
+            </div>
         </div>
     </div>
 
@@ -306,6 +395,11 @@
             { name: 'ADMIN UTAMA', role: 'ADMIN' }
         ];
 
+        const NAMA_BULAN = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
         function normalizeUsers(raw) {
             if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USERS.slice();
             return raw.map(u => {
@@ -317,9 +411,18 @@
             }).filter(u => u.name);
         }
 
+        function normalizeStatusValue(status) {
+            const s = String(status || 'ANTRIAN').trim().toUpperCase();
+            if (s === 'KONFIRMASI') return 'CONFIRM';
+            if (s === 'ACC' || s === 'CETAK') return 'SELESAI';
+            if (['ANTRIAN', 'IN PROGRESS', 'CONFIRM', 'SELESAI'].includes(s)) return s;
+            return 'ANTRIAN';
+        }
+
         let userList = normalizeUsers(JSON.parse(localStorage.getItem('antrian_desain_users_v2') || localStorage.getItem('antrian_desain_users') || 'null'));
         let currentUser = localStorage.getItem('antrian_desain_user') || localStorage.getItem('antrian_desain_current_user') || (userList[0] ? userList[0].name : 'FAHMI');
         let allJobs = [];
+        let activeTab = 'ALL';
         let activeChatJobKey = null;
         let pendingAttachment = null;
 
@@ -395,6 +498,93 @@
                 const prevVal = inputOp.value;
                 inputOp.innerHTML = operators.map(op => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`).join('');
                 if (operators.includes(prevVal)) inputOp.value = prevVal;
+            }
+            renderTabs();
+        }
+
+        function renderTabs() {
+            const tabContainer = document.getElementById('tabContainer');
+            if (!tabContainer) return;
+
+            const operators = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
+            if (activeTab !== 'ALL' && activeTab !== 'SELESAI' && !operators.includes(activeTab)) {
+                activeTab = 'ALL';
+            }
+
+            const tabClass = (isActive) => isActive
+                ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm whitespace-nowrap cursor-pointer transition'
+                : 'px-3.5 py-1.5 rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white whitespace-nowrap cursor-pointer transition';
+
+            let html = `
+                <button type="button" onclick="setTab('ALL')" class="${tabClass(activeTab === 'ALL')}">Semua Antrian</button>
+                <button type="button" onclick="setTab('SELESAI')" class="${tabClass(activeTab === 'SELESAI')}">Laporan Selesai</button>
+            `;
+
+            operators.forEach(op => {
+                const safeOp = escapeHtml(op);
+                html += `<button type="button" onclick="setTab('${safeOp}')" class="${tabClass(activeTab === op)}">OP. ${safeOp}</button>`;
+            });
+
+            tabContainer.innerHTML = html;
+        }
+
+        function setTab(tabName) {
+            activeTab = tabName;
+            const filterOpEl = document.getElementById('filterOp');
+            if (filterOpEl) {
+                if (tabName !== 'ALL' && tabName !== 'SELESAI') {
+                    filterOpEl.value = tabName;
+                } else {
+                    filterOpEl.value = 'ALL';
+                }
+            }
+            renderTabs();
+            renderData();
+        }
+
+        function populateBulanTahunOptions() {
+            const filterSelect = document.getElementById('filterBulanTahun');
+            const perfSelect = document.getElementById('perfBulanFilter');
+            if (!filterSelect) return;
+
+            const prevFilterVal = filterSelect.value || 'ALL';
+            const prevPerfVal = perfSelect ? (perfSelect.value || 'ALL') : 'ALL';
+
+            const ymSet = new Set();
+            allJobs.forEach(j => {
+                if (j.tglMasuk && j.tglMasuk.includes('-')) {
+                    const parts = j.tglMasuk.split('-');
+                    if (parts.length >= 2) {
+                        ymSet.add(`${parts[0]}-${parts[1]}`);
+                    }
+                }
+            });
+
+            const now = new Date();
+            const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            ymSet.add(currentYM);
+
+            const sortedYM = Array.from(ymSet).sort().reverse();
+            let filterHtml = '<option value="ALL">Semua Bulan & Tahun</option>';
+            let perfHtml = '<option value="ALL">Semua Periode</option>';
+
+            sortedYM.forEach(ym => {
+                const [yyyy, mm] = ym.split('-');
+                const monthName = NAMA_BULAN[parseInt(mm, 10) - 1] || mm;
+                filterHtml += `<option value="${ym}">${monthName} ${yyyy}</option>`;
+                perfHtml += `<option value="${ym}">${monthName} ${yyyy}</option>`;
+            });
+
+            filterSelect.innerHTML = filterHtml;
+            if (Array.from(filterSelect.options).some(o => o.value === prevFilterVal)) {
+                filterSelect.value = prevFilterVal;
+            }
+
+            if (perfSelect) {
+                perfSelect.innerHTML = perfHtml;
+                if (Array.from(perfSelect.options).some(o => o.value === prevPerfVal)) {
+                    perfSelect.value = prevPerfVal;
+                }
             }
         }
 
@@ -506,7 +696,11 @@
         function loadLocalCache() {
             try {
                 const raw = localStorage.getItem('antrian_desain_cache');
-                return raw ? JSON.parse(raw) : [];
+                const parsed = raw ? JSON.parse(raw) : [];
+                return parsed.map(item => ({
+                    ...item,
+                    status: normalizeStatusValue(item.status)
+                }));
             } catch (e) {
                 return [];
             }
@@ -520,6 +714,7 @@
             if (!window.isFirebaseActive || !window.db) {
                 updateConnectionBadge(false, 'Mode Offline (Local Cache)');
                 allJobs = loadLocalCache();
+                populateBulanTahunOptions();
                 renderData();
                 return;
             }
@@ -542,17 +737,20 @@
                     allJobs = Object.entries(val).map(([key, item]) => ({
                         key,
                         ...item,
+                        status: normalizeStatusValue(item.status),
                         chats: item.chats ? (Array.isArray(item.chats) ? item.chats : Object.values(item.chats)) : []
                     }));
                     allJobs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 }
                 saveLocalCache();
+                populateBulanTahunOptions();
                 renderData();
                 if (activeChatJobKey) renderChatMessages();
             }, (error) => {
                 console.error("Firebase read error:", error);
                 updateConnectionBadge(false, 'Koneksi Terputus (Cache Lokal)');
                 allJobs = loadLocalCache();
+                populateBulanTahunOptions();
                 renderData();
             });
         }
@@ -569,6 +767,7 @@
                 if (!window.firebaseRefs) {
                     setupUserDropdowns();
                     allJobs = loadLocalCache();
+                    populateBulanTahunOptions();
                     renderData();
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 }
@@ -582,16 +781,19 @@
             const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
             const statusFilter = document.getElementById('filterStatus')?.value || 'ALL';
             const opFilter = document.getElementById('filterOp')?.value || 'ALL';
-            const startDate = document.getElementById('filterStartDate')?.value || '';
-            const endDate = document.getElementById('filterEndDate')?.value || '';
+            const ymFilter = document.getElementById('filterBulanTahun')?.value || 'ALL';
 
-            document.getElementById('statTotal').innerText = allJobs.length;
-            document.getElementById('statInProgress').innerText = allJobs.filter(j => j.status === 'IN PROGRESS').length;
-            document.getElementById('statKonfirmasi').innerText = allJobs.filter(j => j.status === 'KONFIRMASI').length;
-            document.getElementById('statAcc').innerText = allJobs.filter(j => j.status === 'ACC').length;
-            document.getElementById('statHold').innerText = allJobs.filter(j => j.status === 'HOLD').length;
+            const jobsInPeriod = ymFilter === 'ALL'
+                ? allJobs
+                : allJobs.filter(j => j.tglMasuk && j.tglMasuk.startsWith(ymFilter));
 
-            ['ALL', 'IN PROGRESS', 'KONFIRMASI', 'ACC', 'HOLD'].forEach(k => {
+            document.getElementById('statTotal').innerText = jobsInPeriod.length;
+            document.getElementById('statAntrian').innerText = jobsInPeriod.filter(j => j.status === 'ANTRIAN').length;
+            document.getElementById('statInProgress').innerText = jobsInPeriod.filter(j => j.status === 'IN PROGRESS').length;
+            document.getElementById('statConfirm').innerText = jobsInPeriod.filter(j => j.status === 'CONFIRM').length;
+            document.getElementById('statSelesai').innerText = jobsInPeriod.filter(j => j.status === 'SELESAI').length;
+
+            ['ALL', 'ANTRIAN', 'IN PROGRESS', 'CONFIRM', 'SELESAI'].forEach(k => {
                 const el = document.getElementById(`kpi-${k}`);
                 if (!el) return;
                 if (statusFilter === k) {
@@ -608,11 +810,21 @@
                     (job.keterangan && job.keterangan.toLowerCase().includes(keyword)) ||
                     (job.op && job.op.toLowerCase().includes(keyword)) ||
                     (job.jobCode && job.jobCode.toLowerCase().includes(keyword));
+
+                let matchTab = true;
+                if (activeTab === 'ALL') {
+                    matchTab = statusFilter === 'SELESAI' ? true : job.status !== 'SELESAI';
+                } else if (activeTab === 'SELESAI') {
+                    matchTab = job.status === 'SELESAI';
+                } else {
+                    matchTab = job.op === activeTab;
+                }
+
                 const matchStatus = statusFilter === 'ALL' || job.status === statusFilter;
                 const matchOp = opFilter === 'ALL' || job.op === opFilter;
-                const matchStart = !startDate || (job.tglMasuk && job.tglMasuk >= startDate);
-                const matchEnd = !endDate || (job.tglMasuk && job.tglMasuk <= endDate);
-                return matchKeyword && matchStatus && matchOp && matchStart && matchEnd;
+                const matchBulanTahun = ymFilter === 'ALL' || (job.tglMasuk && job.tglMasuk.startsWith(ymFilter));
+
+                return matchKeyword && matchTab && matchStatus && matchOp && matchBulanTahun;
             });
 
             document.getElementById('resultCount').innerText = `Menampilkan ${filtered.length} dari ${allJobs.length} data`;
@@ -623,11 +835,10 @@
             }
 
             const statusColors = {
-                'IN PROGRESS': 'text-blue-400',
-                'KONFIRMASI': 'text-amber-400',
-                'ACC': 'text-emerald-400',
-                'HOLD': 'text-red-400',
-                'CETAK': 'text-purple-400'
+                'ANTRIAN': 'text-sky-400',
+                'IN PROGRESS': 'text-amber-400',
+                'CONFIRM': 'text-purple-400',
+                'SELESAI': 'text-emerald-400'
             };
 
             const operatorNames = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
@@ -659,11 +870,10 @@
                         </td>
                         <td class="px-2.5 py-3">
                             <select onchange="handleStatusChange('${safeKey}', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs font-semibold ${statusColor} focus:outline-none cursor-pointer">
+                                <option value="ANTRIAN" ${job.status === 'ANTRIAN' ? 'selected' : ''}>ANTRIAN</option>
                                 <option value="IN PROGRESS" ${job.status === 'IN PROGRESS' ? 'selected' : ''}>IN PROGRESS</option>
-                                <option value="KONFIRMASI" ${job.status === 'KONFIRMASI' ? 'selected' : ''}>KONFIRMASI</option>
-                                <option value="ACC" ${job.status === 'ACC' ? 'selected' : ''}>ACC</option>
-                                <option value="HOLD" ${job.status === 'HOLD' ? 'selected' : ''}>HOLD</option>
-                                <option value="CETAK" ${job.status === 'CETAK' ? 'selected' : ''}>CETAK</option>
+                                <option value="CONFIRM" ${job.status === 'CONFIRM' ? 'selected' : ''}>CONFIRM</option>
+                                <option value="SELESAI" ${job.status === 'SELESAI' ? 'selected' : ''}>SELESAI</option>
                             </select>
                         </td>
                         <td class="px-2.5 py-3">
@@ -696,6 +906,7 @@
                         </td>
                         <td class="px-2.5 py-3 text-center">
                             <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="printJobTicket('${safeKey}')" class="px-2 py-1 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 dark:text-indigo-300 rounded-lg border border-indigo-500/30 text-[11px] font-semibold cursor-pointer transition" title="Cetak Lembar Kerja">Cetak</button>
                                 <button type="button" onclick="duplicateJob('${safeKey}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 text-[11px] cursor-pointer transition" title="Duplikat Job">Copy</button>
                                 <button type="button" onclick="deleteJob('${safeKey}')" class="px-2 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 text-[11px] cursor-pointer transition" title="Hapus Job">Hapus</button>
                             </div>
@@ -711,17 +922,116 @@
             const select = document.getElementById('filterStatus');
             if (select) {
                 select.value = status;
+                if (status === 'SELESAI' && activeTab !== 'SELESAI') {
+                    activeTab = 'SELESAI';
+                    renderTabs();
+                } else if (status !== 'SELESAI' && status !== 'ALL' && activeTab === 'SELESAI') {
+                    activeTab = 'ALL';
+                    renderTabs();
+                }
                 renderData();
             }
         }
 
-        function clearDateFilter() {
-            document.getElementById('filterStartDate').value = '';
-            document.getElementById('filterEndDate').value = '';
+        function resetAllFilters() {
             document.getElementById('searchInput').value = '';
+            document.getElementById('filterBulanTahun').value = 'ALL';
             document.getElementById('filterStatus').value = 'ALL';
             document.getElementById('filterOp').value = 'ALL';
+            activeTab = 'ALL';
+            renderTabs();
             renderData();
+        }
+
+        // --- MODAL KINERJA OPERATOR BULANAN ---
+        function openPerformanceModal() {
+            const modal = document.getElementById('performanceModal');
+            if (!modal) return;
+            populateBulanTahunOptions();
+            const currentFilterYM = document.getElementById('filterBulanTahun')?.value || 'ALL';
+            const perfSelect = document.getElementById('perfBulanFilter');
+            if (perfSelect && Array.from(perfSelect.options).some(o => o.value === currentFilterYM)) {
+                perfSelect.value = currentFilterYM;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderPerformanceData();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closePerformanceModal() {
+            const modal = document.getElementById('performanceModal');
+            if (!modal) return;
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function renderPerformanceData() {
+            const selectedPeriode = document.getElementById('perfBulanFilter')?.value || 'ALL';
+            const tbody = document.getElementById('perfTableBody');
+            if (!tbody) return;
+
+            const operators = userList.filter(u => u.role === 'OPERATOR');
+            if (operators.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">Belum ada operator terdaftar.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = operators.map(op => {
+                const opJobs = allJobs.filter(j => {
+                    const isOp = j.op === op.name;
+                    const matchPeriode = selectedPeriode === 'ALL' || (j.tglMasuk && j.tglMasuk.startsWith(selectedPeriode));
+                    return isOp && matchPeriode;
+                });
+
+                const total = opJobs.length;
+                const selesai = opJobs.filter(j => j.status === 'SELESAI').length;
+                const progress = opJobs.filter(j => j.status === 'IN PROGRESS').length;
+                const antrianConfirm = opJobs.filter(j => j.status === 'ANTRIAN' || j.status === 'CONFIRM').length;
+                const pct = total > 0 ? Math.round((selesai / total) * 100) : 0;
+
+                const badgeClass = pct >= 80
+                    ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-700/60'
+                    : pct >= 50
+                        ? 'bg-blue-950/80 text-blue-400 border border-blue-700/60'
+                        : 'bg-amber-950/80 text-amber-400 border border-amber-700/60';
+
+                return `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="p-2.5 font-semibold text-white modal-title">${escapeHtml(op.name)}</td>
+                        <td class="p-2.5 text-center font-bold text-slate-200 tabular-nums">${total}</td>
+                        <td class="p-2.5 text-center text-emerald-400 font-bold tabular-nums">${selesai}</td>
+                        <td class="p-2.5 text-center text-amber-400 font-bold tabular-nums">${progress}</td>
+                        <td class="p-2.5 text-center text-sky-400 font-bold tabular-nums">${antrianConfirm}</td>
+                        <td class="p-2.5 text-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${badgeClass}">${pct}%</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- CETAK LEMBAR KERJA ---
+        function printJobTicket(key) {
+            const jobIndex = allJobs.findIndex(j => j.key === key);
+            const job = allJobs[jobIndex];
+            if (!job) {
+                showToast('Data job tidak ditemukan!', 'info');
+                return;
+            }
+            const lastChat = Array.isArray(job.chats) && job.chats.length > 0
+                ? job.chats[job.chats.length - 1]
+                : null;
+
+            document.getElementById('printJobCode').innerText = job.jobCode || generateJobCode(jobIndex);
+            document.getElementById('printJobKet').innerText = job.keterangan || '-';
+            document.getElementById('printJobOp').innerText = job.op || '-';
+            document.getElementById('printJobStatus').innerText = job.status || '-';
+            document.getElementById('printJobMasuk').innerText = `${job.tglMasuk || '-'} ${job.jamMasuk ? '(' + job.jamMasuk + ')' : ''}`;
+            document.getElementById('printJobSelesai').innerText = job.tglSelesai ? `${job.tglSelesai} ${job.jamSelesai ? '(' + job.jamSelesai + ')' : ''}` : '-';
+            document.getElementById('printJobNote').innerText = lastChat && lastChat.text ? `${lastChat.sender}: ${lastChat.text}` : '-';
+
+            setTimeout(() => window.print(), 100);
         }
 
         function openModal() {
@@ -749,7 +1059,7 @@
             e.preventDefault();
             const keterangan = document.getElementById('inputKet').value.trim();
             const op = document.getElementById('inputOp').value;
-            const status = document.getElementById('inputStatus').value;
+            const status = normalizeStatusValue(document.getElementById('inputStatus').value);
             const today = getFormattedDate();
             const nowTime = getFormattedTime();
 
@@ -760,8 +1070,8 @@
                 status,
                 tglMasuk: today,
                 jamMasuk: nowTime,
-                tglSelesai: status === 'ACC' || status === 'CETAK' ? today : '',
-                jamSelesai: status === 'ACC' || status === 'CETAK' ? nowTime : '',
+                tglSelesai: status === 'SELESAI' ? today : '',
+                jamSelesai: status === 'SELESAI' ? nowTime : '',
                 sentToPrint: false,
                 sentToCutting: false,
                 createdAt: Date.now(),
@@ -775,6 +1085,7 @@
             } else {
                 allJobs.unshift({ key: 'LOCAL-' + Date.now(), ...newJobData });
                 saveLocalCache();
+                populateBulanTahunOptions();
                 renderData();
             }
 
@@ -792,6 +1103,7 @@
                 update(ref(window.db, `antrian_desain/${key}`), { [field]: value });
             } else {
                 saveLocalCache();
+                if (field === 'tglMasuk') populateBulanTahunOptions();
                 renderData();
             }
             showToast('Perubahan disimpan!');
@@ -800,8 +1112,9 @@
         function handleStatusChange(key, newStatus) {
             const job = allJobs.find(j => j.key === key);
             if (!job) return;
-            const updates = { status: newStatus };
-            if (newStatus === 'ACC' || newStatus === 'CETAK') {
+            const normalized = normalizeStatusValue(newStatus);
+            const updates = { status: normalized };
+            if (normalized === 'SELESAI') {
                 if (!job.tglSelesai) updates.tglSelesai = getFormattedDate();
                 if (!job.jamSelesai) updates.jamSelesai = getFormattedTime();
             }
@@ -814,7 +1127,7 @@
                 saveLocalCache();
                 renderData();
             }
-            showToast(`Status diubah ke ${newStatus}`);
+            showToast(`Status diubah ke ${normalized}`);
         }
 
         function toggleTimeField(key, field) {
@@ -844,7 +1157,7 @@
                 jobCode: generateJobCode(allJobs.length),
                 keterangan: `${orig.keterangan} (Copy)`,
                 op: orig.op,
-                status: 'IN PROGRESS',
+                status: 'ANTRIAN',
                 tglMasuk: getFormattedDate(),
                 jamMasuk: getFormattedTime(),
                 tglSelesai: '',
@@ -862,6 +1175,7 @@
             } else {
                 allJobs.unshift({ key: 'LOCAL-' + Date.now(), ...copyData });
                 saveLocalCache();
+                populateBulanTahunOptions();
                 renderData();
             }
             showToast('Antrian berhasil diduplikasi!');
@@ -875,6 +1189,7 @@
             } else {
                 allJobs = allJobs.filter(j => j.key !== key);
                 saveLocalCache();
+                populateBulanTahunOptions();
                 renderData();
             }
             showToast('Antrian desain dihapus!', 'info');
