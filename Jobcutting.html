@@ -76,10 +76,10 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" title="Menghubungkan ke Firebase..."></span>
                     JOB CUTTING
                 </h1>
-                <p class="text-xs text-slate-400">Flowvyn™ OS &bull; Ruang Grafis Indonesia (RGI Group)</p>
+                <p id="firebaseStatusText" class="text-xs text-slate-400">Flowvyn™ OS &bull; Ruang Grafis Indonesia (RGI Group)</p>
             </div>
         </div>
         <div class="flex items-center flex-wrap gap-2">
@@ -113,10 +113,12 @@
     <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
     <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
+        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
         <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
+        <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
         <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
         <a href="Jobcutting.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
-        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
+        <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
@@ -211,11 +213,11 @@
                     <tr>
                         <th class="py-3 px-3">No</th>
                         <th class="py-3 px-3">Keterangan / Job</th>
-                        <th class="py-3 px-3">Bahan & Pola</th>
+                        <th class="py-3 px-3">Bahan &amp; Pola</th>
                         <th class="py-3 px-3">Mesin Tujuan</th>
                         <th class="py-3 px-3">Op Cutting</th>
                         <th class="py-3 px-3">Status</th>
-                        <th class="py-3 px-3">Mulai & Selesai</th>
+                        <th class="py-3 px-3">Mulai &amp; Selesai</th>
                         <th class="py-3 px-3">Durasi Aktual</th>
                         <th class="py-3 px-3 text-center">Diskusi</th>
                         <th class="py-3 px-3 text-center">Aksi</th>
@@ -259,7 +261,7 @@
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl text-slate-100">
             <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
-                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Tambah Job Cutting & Spesifikasi Bahan
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Tambah Job Cutting &amp; Spesifikasi Bahan
                 </h3>
                 <button type="button" onclick="tutupModalTambahCutting()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
             </div>
@@ -302,7 +304,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Catatan / Parameter Khusus (Force & Speed)</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Catatan / Parameter Khusus (Force &amp; Speed)</label>
                     <textarea id="inputCatatan" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Contoh: Force 120, Speed 300..."></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
@@ -320,7 +322,7 @@
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
-                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User & Posisi
+                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User &amp; Posisi
                 </h3>
                 <button type="button" onclick="closeUserManageModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
             </div>
@@ -339,7 +341,7 @@
             </form>
 
             <div>
-                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User & Posisi</p>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User &amp; Posisi</p>
                 <div id="manageUserListDisplay" class="max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
             </div>
 
@@ -389,10 +391,23 @@
 
         let userList = normalizeUsers(JSON.parse(localStorage.getItem('antrian_desain_users_v2') || localStorage.getItem('antrian_desain_users') || 'null'));
         let currentUser = localStorage.getItem('antrian_desain_user') || localStorage.getItem('antrian_desain_current_user') || (userList[0] ? userList[0].name : 'FAHMI');
-        let cuttingJobs = JSON.parse(localStorage.getItem('flowvyn_cutting_jobs')) || [];
-        let globalChatList = JSON.parse(localStorage.getItem('flowvyn_cutting_global_chat')) || [];
+        let cuttingJobs = JSON.parse(localStorage.getItem('flowvyn_cutting_jobs') || '[]');
+        if (!Array.isArray(cuttingJobs)) cuttingJobs = [];
+        let globalChatList = JSON.parse(localStorage.getItem('flowvyn_cutting_global_chat') || '[]');
+        if (!Array.isArray(globalChatList)) globalChatList = [];
         let currentTab = 'semua';
         let activeMesinFilter = null;
+        let firebaseSyncInitialized = false;
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
 
         function applyThemeUI() {
             const isDark = document.documentElement.classList.contains('dark');
@@ -400,7 +415,7 @@
             const labelEl = document.getElementById('themeLabel');
             if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function toggleThemeMode() {
@@ -408,6 +423,17 @@
             document.documentElement.classList.toggle('dark', nextIsDark);
             localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
             applyThemeUI();
+        }
+
+        function updateConnectionBadge(connected, label) {
+            const dot = document.getElementById('firebaseStatusDot');
+            const text = document.getElementById('firebaseStatusText');
+            if (dot) {
+                dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`;
+            }
+            if (text) {
+                text.innerText = `Flowvyn™ OS • ${label}`;
+            }
         }
 
         function escapeHtml(str = '') {
@@ -420,35 +446,57 @@
         }
 
         window.addEventListener('firebase-ready', () => {
-            if (window.isFirebaseActive) {
+            if (window.isFirebaseActive && window.firebaseRefs && !firebaseSyncInitialized) {
+                firebaseSyncInitialized = true;
                 initFirebaseSync();
-            } else {
-                setupUserDropdowns();
-                renderCuttingData();
-                renderFloatingChatMessages();
+            } else if (!window.isFirebaseActive) {
+                updateConnectionBadge(false, 'Mode Offline (Local Cache)');
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         });
 
         window.addEventListener('DOMContentLoaded', () => {
             applyThemeUI();
+            const sessionUser = (sessionStorage.getItem('rgi_user_name') || '').trim().toUpperCase();
+            if (sessionUser && !userList.some(u => u.name === sessionUser)) {
+                userList.unshift({ name: sessionUser, role: 'ADMIN' });
+                currentUser = sessionUser;
+                saveUserPrefs();
+            }
+
+            setupUserDropdowns();
+            renderCuttingData();
+            renderFloatingChatMessages();
+            safeCreateIcons();
+
             setTimeout(() => {
                 if (!window.firebaseRefs) {
-                    setupUserDropdowns();
-                    renderCuttingData();
-                    renderFloatingChatMessages();
-                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                    updateConnectionBadge(false, 'Mode Offline (Local Cache)');
                 }
-            }, 400);
+            }, 600);
         });
 
         function initFirebaseSync() {
             const { ref, onValue } = window.firebaseRefs;
 
             onValue(ref(window.db, 'flowvyn_cutting_jobs'), (snapshot) => {
+                updateConnectionBadge(true, 'Tersinkron Realtime Cloud');
                 const data = snapshot.val();
-                cuttingJobs = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
+                if (!data) {
+                    cuttingJobs = [];
+                } else if (Array.isArray(data)) {
+                    cuttingJobs = data.filter(Boolean);
+                } else {
+                    cuttingJobs = Object.entries(data).map(([key, item]) => ({
+                        ...(item || {}),
+                        key: (item && item.key) ? item.key : key
+                    }));
+                }
                 localStorage.setItem('flowvyn_cutting_jobs', JSON.stringify(cuttingJobs));
+                renderCuttingData();
+            }, (error) => {
+                console.error("Firebase cutting jobs read error:", error);
+                updateConnectionBadge(false, 'Koneksi Terputus (Cache Lokal)');
                 renderCuttingData();
             });
 
@@ -464,6 +512,7 @@
                     userList = normalizeUsers(snapshot.val());
                     localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
                     setupUserDropdowns();
+                    renderCuttingData();
                 }
             });
         }
@@ -472,7 +521,7 @@
             localStorage.setItem('flowvyn_cutting_jobs', JSON.stringify(cuttingJobs));
             if (window.isFirebaseActive && window.db && job && job.key) {
                 const { ref, set } = window.firebaseRefs;
-                set(ref(window.db, `flowvyn_cutting_jobs/${job.key}`), job);
+                set(ref(window.db, `flowvyn_cutting_jobs/${job.key}`), job).catch((err) => console.error(err));
             }
         }
 
@@ -480,7 +529,7 @@
             localStorage.setItem('flowvyn_cutting_jobs', JSON.stringify(cuttingJobs));
             if (window.isFirebaseActive && window.db) {
                 const { ref, remove } = window.firebaseRefs;
-                remove(ref(window.db, `flowvyn_cutting_jobs/${key}`));
+                remove(ref(window.db, `flowvyn_cutting_jobs/${key}`)).catch((err) => console.error(err));
             }
         }
 
@@ -488,19 +537,24 @@
             localStorage.setItem('flowvyn_cutting_global_chat', JSON.stringify(globalChatList));
             if (window.isFirebaseActive && window.db) {
                 const { ref, push } = window.firebaseRefs;
-                push(ref(window.db, 'flowvyn_cutting_global_chat'), chatObj);
+                push(ref(window.db, 'flowvyn_cutting_global_chat'), chatObj).catch((err) => console.error(err));
             }
         }
 
         function setupUserDropdowns() {
             const selectCurr = document.getElementById('currentUserSelect');
             if (selectCurr) {
+                if (!userList.some(u => u.name === currentUser) && userList.length > 0) {
+                    currentUser = userList[0].name;
+                    saveUserPrefs();
+                }
                 selectCurr.innerHTML = userList.map(u => `<option value="${escapeHtml(u.name)}" ${currentUser === u.name ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.role)})</option>`).join('');
             }
             const selectOp = document.getElementById('inputOpCutting');
             if (selectOp) {
                 const ops = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
-                selectOp.innerHTML = ops.map(op => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`).join('');
+                const candidates = ops.length > 0 ? ops : userList.map(u => u.name);
+                selectOp.innerHTML = candidates.map(op => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`).join('');
             }
         }
 
@@ -510,6 +564,7 @@
             localStorage.setItem('antrian_desain_current_user', currentUser);
             showToast(`Beralih akun ke: ${currentUser}`);
             renderCuttingData();
+            renderFloatingChatMessages();
         }
 
         function setTabFilter(tab) {
@@ -635,7 +690,7 @@
                 showToast('Tidak ada data cutting untuk diekspor!', 'info');
                 return;
             }
-            let csvContent = "No,Keterangan Job,Jenis Bahan,Pola Cutting,Mesin,Operator,Status,Waktu Masuk,Jam Mulai,Jam Selesai,Durasi Aktual\n";
+            let csvContent = "\uFEFFNo,Keterangan Job,Jenis Bahan,Pola Cutting,Mesin,Operator,Status,Waktu Masuk,Jam Mulai,Jam Selesai,Durasi Aktual\n";
             cuttingJobs.forEach((j, index) => {
                 const durasi = hitungDurasiAktif(j);
                 const row = [
@@ -732,7 +787,7 @@
                 localStorage.setItem('flowvyn_cutting_global_chat', JSON.stringify(globalChatList));
                 if (window.isFirebaseActive && window.db) {
                     const { ref, remove } = window.firebaseRefs;
-                    remove(ref(window.db, 'flowvyn_cutting_global_chat'));
+                    remove(ref(window.db, 'flowvyn_cutting_global_chat')).catch((err) => console.error(err));
                 }
                 renderFloatingChatMessages();
                 showToast('Chat dibersihkan!', 'info');
@@ -776,7 +831,8 @@
             if (!tbody) return;
 
             const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
-            const operatorsList = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
+            const filteredOps = userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
+            const operatorsList = filteredOps.length > 0 ? filteredOps : userList.map(u => u.name);
 
             document.getElementById('statTotal').innerText = cuttingJobs.length;
             document.getElementById('statAntrian').innerText = cuttingJobs.filter(j => j.status === 'ANTRIAN').length;
@@ -819,6 +875,9 @@
                 const jamSelesaiText = job.jamSelesai || 'Klik Set';
                 const durasiAktif = hitungDurasiAktif(job);
                 const mesinVal = job.mesin || 'Mesin Cutting 1 (Innovatec)';
+                const opSelectOptions = operatorsList.includes(job.operator)
+                    ? operatorsList
+                    : (job.operator ? [job.operator, ...operatorsList] : operatorsList);
 
                 return `
                     <tr class="hover:bg-slate-900/60 transition">
@@ -840,7 +899,7 @@
                         </td>
                         <td class="px-3 py-3.5">
                             <select onchange="updateCuttingField('${safeKey}', 'operator', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200 focus:outline-none cursor-pointer">
-                                ${operatorsList.map(op => `<option value="${escapeHtml(op)}" ${job.operator === op ? 'selected' : ''}>${escapeHtml(op)}</option>`).join('')}
+                                ${opSelectOptions.map(op => `<option value="${escapeHtml(op)}" ${job.operator === op ? 'selected' : ''}>${escapeHtml(op)}</option>`).join('')}
                             </select>
                         </td>
                         <td class="px-3 py-3.5">
@@ -870,7 +929,7 @@
                 `;
             }).join('');
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function handleStatusChange(key, newStatus) {
@@ -893,8 +952,10 @@
 
         function bukaModalTambahCutting() {
             const modal = document.getElementById('modalTambahCutting');
+            setupUserDropdowns();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            safeCreateIcons();
         }
 
         function tutupModalTambahCutting() {
@@ -981,7 +1042,7 @@
             localStorage.setItem('antrian_desain_users', JSON.stringify(userList));
             if (window.isFirebaseActive && window.db) {
                 const { ref, set } = window.firebaseRefs;
-                set(ref(window.db, 'flowvyn_shared_users'), userList);
+                set(ref(window.db, 'flowvyn_shared_users'), userList).catch((err) => console.error(err));
             }
         }
 
@@ -991,7 +1052,7 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             renderManageUserList();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeUserManageModal() {
