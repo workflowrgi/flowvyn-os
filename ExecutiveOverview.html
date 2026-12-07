@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Overview - Flowvyn™ OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('antrian_desain_theme') || 'dark';
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <style>
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) header h1, html:not(.dark) .title-strong { color: #0f172a; }
+        html:not(.dark) nav { background-color: #ffffff; border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) .surface-muted { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+        html:not(.dark) select { background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+
+        @keyframes realtimeFlash {
+            0% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.75); border-color: #10b981; }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .flash-update {
+            animation: realtimeFlash 0.9s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors font-sans">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
+        <div class="max-w-[1440px] mx-auto w-full flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
+                    <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <span id="fbDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        EXECUTIVE OVERVIEW
+                    </h1>
+                    <p id="fbStatus" class="text-xs text-slate-400">Flowvyn™ OS &bull; Ringkasan Realtime Seluruh Divisi RGI</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-slate-900 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold">Outlet:</span>
+                    <select id="outletFilter" onchange="renderDashboard()" class="bg-transparent text-xs font-semibold text-emerald-400 focus:outline-none cursor-pointer">
+                        <option value="ALL">Semua Outlet</option>
+                        <option value="RGI">RGI</option>
+                        <option value="EPP">EPP</option>
+                        <option value="EB">EB</option>
+                        <option value="KLD">KLD</option>
+                    </select>
+                </div>
+
+                <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer">
+                    <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                    <span id="themeLabel">Mode Terang</span>
+                </button>
+
+                <a href="Home.html" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-300 transition flex items-center gap-1.5">
+                    &larr; Menu Utama
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- SUB NAVBAR -->
+    <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
+        <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
+        <a href="ExecutiveOverview.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Executive Overview</a>
+        <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
+        <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
+        <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+        <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
+        <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
+        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
+    </nav>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-[1440px] mx-auto w-full space-y-6">
+
+        <!-- LAPISAN 1: 5 KPI UTAMA LINTAS WORKSHOP -->
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="bg-slate-900/60 surface-card border border-slate-800 p-4 rounded-2xl">
+                <p class="text-xs text-slate-400">Antrian &amp; Job Aktif</p>
+                <h2 id="kpiTotalAktif" class="text-2xl sm:text-3xl font-bold text-white title-strong mt-1 tabular-nums">0</h2>
+                <p id="kpiSubAktif" class="text-[11px] text-slate-400 mt-1">Antrian 0 &bull; Proses 0</p>
+            </div>
+
+            <div class="bg-slate-900/60 surface-card border border-slate-800 p-4 rounded-2xl">
+                <p class="text-xs text-sky-400">Sedang Dikerjakan</p>
+                <h2 id="kpiRunning" class="text-2xl sm:text-3xl font-bold text-sky-400 mt-1 tabular-nums">0</h2>
+                <p id="kpiSubRunning" class="text-[11px] text-slate-400 mt-1">In Progress / Sedang Cek / Proses</p>
+            </div>
+
+            <div class="bg-slate-900/60 surface-card border border-slate-800 p-4 rounded-2xl">
+                <p class="text-xs text-amber-400">Menunggu ACC / Revisi</p>
+                <h2 id="kpiHold" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1 tabular-nums">0</h2>
+                <p id="kpiSubHold" class="text-[11px] text-slate-400 mt-1">Confirm Desain &amp; Revisi QC</p>
+            </div>
+
+            <div class="bg-slate-900/60 surface-card border border-slate-800 p-4 rounded-2xl">
+                <p class="text-xs text-rose-400">Deadline Hari Ini / Lewat</p>
+                <h2 id="kpiUrgent" class="text-2xl sm:text-3xl font-bold text-rose-400 mt-1 tabular-nums">0</h2>
+                <p id="kpiSubUrgent" class="text-[11px] text-slate-400 mt-1">Target hari ini &amp; jatuh tempo</p>
+            </div>
+
+            <div class="bg-slate-900/60 surface-card border border-slate-800 p-4 rounded-2xl col-span-2 lg:col-span-1">
+                <p class="text-xs text-emerald-400">Total Selesai &amp; Print</p>
+                <h2 id="kpiSelesai" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1 tabular-nums">0</h2>
+                <p id="kpiOutputPrint" class="text-[11px] text-slate-400 mt-1">Print bulan ini: 0 lbr/pcs</p>
+            </div>
+        </section>
+
+        <!-- LAPISAN 2: PIPELINE 6 MODUL + STATUS 3 MESIN CUTTING -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Alur Produksi Per Divisi (Realtime)</h3>
+                <span id="lastSyncTime" class="text-[11px] font-mono text-slate-500">-</span>
+            </div>
+
+            <div id="pipelineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"></div>
+
+            <!-- Bar Status Live 3 Mesin Cutting -->
+            <div class="bg-slate-900/50 surface-card border border-slate-800 rounded-2xl p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="flex items-center justify-between bg-slate-950/60 surface-muted px-3 py-2 rounded-xl border border-slate-800">
+                    <div>
+                        <span class="text-[10px] font-bold text-blue-400 uppercase">Unit 01 &bull; Innovatec</span>
+                        <p id="m1Job" class="text-xs text-slate-300 truncate max-w-[210px]">Mesin Siap Digunakan</p>
+                    </div>
+                    <span id="m1Badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">STANDBY</span>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950/60 surface-muted px-3 py-2 rounded-xl border border-slate-800">
+                    <div>
+                        <span class="text-[10px] font-bold text-purple-400 uppercase">Unit 02 &bull; Falcon Procut</span>
+                        <p id="m2Job" class="text-xs text-slate-300 truncate max-w-[210px]">Mesin Siap Digunakan</p>
+                    </div>
+                    <span id="m2Badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">STANDBY</span>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950/60 surface-muted px-3 py-2 rounded-xl border border-slate-800">
+                    <div>
+                        <span class="text-[10px] font-bold text-amber-400 uppercase">Unit 03 &bull; Falcon Procut</span>
+                        <p id="m3Job" class="text-xs text-slate-300 truncate max-w-[210px]">Mesin Siap Digunakan</p>
+                    </div>
+                    <span id="m3Badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">STANDBY</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- LAPISAN 3: FOKUS EKSEKUTIF -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-slate-900/60 surface-card border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-white title-strong">Antrian &amp; Perhatian Segera (Maks. 10 Item)</h3>
+                        <p class="text-[11px] text-slate-400">Menampilkan antrian aktif, target hari ini, deadline dekat, atau tertahan ACC/revisi.</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+                        <button type="button" onclick="setAlertTab('urgent')" id="tabAlertUrgent" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white cursor-pointer">Antrian &amp; Deadline</button>
+                        <button type="button" onclick="setAlertTab('hold')" id="tabAlertHold" class="px-2.5 py-1 rounded-lg bg-slate-800 surface-muted text-slate-400 cursor-pointer">Tertahan ACC/Revisi</button>
+                    </div>
+                </div>
+                <div id="alertListContainer" class="divide-y divide-slate-800/70 text-xs"></div>
+            </div>
+
+            <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="border-b border-slate-800 pb-3">
+                    <h3 class="text-sm font-bold text-white title-strong">Beban Aktif Per Operator</h3>
+                    <p class="text-[11px] text-slate-400">Job berstatus Antrian / Proses / In Progress per operator.</p>
+                </div>
+                <div id="operatorLoadContainer" class="space-y-2.5 text-xs"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
+        };
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+            }
+        } catch (err) {
+            console.error("ExecutiveOverview Firebase init error:", err);
+        }
+
+        const state = {
+            desain: [],
+            pracetak: [],
+            print: [],
+            cutting: [],
+            finishing: [],
+            statusProduksi: [],
+            alertTab: 'urgent'
+        };
+
+        let isInitialLoad = true;
+        const prevSnapshot = {};
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
+
+        function triggerFlash(elementId, newValue) {
+            const strVal = String(newValue);
+            if (!isInitialLoad && prevSnapshot[elementId] !== undefined && prevSnapshot[elementId] !== strVal) {
+                const el = document.getElementById(elementId);
+                const card = el?.closest('.surface-card') || el;
+                if (card) {
+                    card.classList.remove('flash-update');
+                    void card.offsetWidth;
+                    card.classList.add('flash-update');
+                }
+            }
+            prevSnapshot[elementId] = strVal;
+        }
+
+        function setMetricText(elementId, value) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerText = value;
+            triggerFlash(elementId, value);
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function todayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function applyThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('themeIcon')?.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            const lbl = document.getElementById('themeLabel');
+            if (lbl) lbl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            safeCreateIcons();
+        }
+
+        function toggleThemeMode() {
+            const next = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', next);
+            localStorage.setItem('antrian_desain_theme', next ? 'dark' : 'light');
+            applyThemeUI();
+        }
+
+        function setAlertTab(tab) {
+            state.alertTab = tab;
+            const active = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white cursor-pointer';
+            const inactive = 'px-2.5 py-1 rounded-lg bg-slate-800 surface-muted text-slate-400 cursor-pointer';
+            document.getElementById('tabAlertUrgent').className = tab === 'urgent' ? active : inactive;
+            document.getElementById('tabAlertHold').className = tab === 'hold' ? active : inactive;
+            renderDashboard();
+        }
+
+        function toArray(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) {
+                return val
+                    .map((v, idx) => (v && typeof v === 'object' ? { id: v.id || String(idx), ...v } : null))
+                    .filter(Boolean);
+            }
+            return Object.entries(val)
+                .filter(([, v]) => v && typeof v === 'object')
+                .map(([k, v]) => ({ id: v.id || k, ...v }));
+        }
+
+        function readLocalArray(storageKey) {
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (!raw) return [];
+                return toArray(JSON.parse(raw));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function normDesignStatus(s) {
+            const v = String(s || '').trim().toUpperCase();
+            if (v === 'IN PROGRESS' || v === 'PROSES') return 'IN PROGRESS';
+            if (v === 'CONFIRM' || v === 'KONFIRMASI') return 'CONFIRM';
+            if (v === 'SELESAI' || v === 'DONE') return 'SELESAI';
+            return 'ANTRIAN';
+        }
+
+        function isFinishingDone(job) {
+            const stages = job.stages || {};
+            const vals = Object.values(stages).filter(v => v && v !== 'none');
+            return vals.length > 0 && vals.every(v => v === 'selesai');
+        }
+
+        function isFinishingRunning(job) {
+            const stages = job.stages || {};
+            return Object.values(stages).includes('proses');
+        }
+
+        function extractPrintQty(job) {
+            const text = `${job.jumlah || ''} ${job.keterangan || ''} ${job.catatan || ''}`;
+            const m = text.match(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(?:lembar|lbr|pcs|sheet|kertas|stiker)/i);
+            return m ? parseInt(m[1].replace(/[.,]/g, ''), 10) : 0;
+        }
+
+        function matchOutlet(item, selectedOutlet) {
+            if (!selectedOutlet || selectedOutlet === 'ALL') return true;
+            const target = String(selectedOutlet).toUpperCase();
+            if (item && item.outlet) {
+                return String(item.outlet).toUpperCase() === target;
+            }
+            const refCode = String(item?.sumberDesain || item?.kodeJob || item?.jobCode || '').toUpperCase();
+            if (refCode) {
+                const linked = [...state.pracetak, ...state.statusProduksi, ...state.finishing].find(r =>
+                    String(r.kodeJob || r.jobCode || r.id || '').toUpperCase() === refCode && r.outlet
+                );
+                if (linked) return String(linked.outlet).toUpperCase() === target;
+            }
+            return false;
+        }
+
+        function renderDashboard() {
+            const outlet = document.getElementById('outletFilter')?.value || 'ALL';
+            const today = todayISO();
+            const currentMonthPrefix = today.slice(0, 7);
+
+            // 1. ANTRIAN DESAIN
+            const desainValid = state.desain.filter(j => {
+                if (!j || String(j.keterangan || j.judul || '').trim() === '') return false;
+                if (outlet === 'ALL') return true;
+                return String(j.outlet || '').toUpperCase() === outlet;
+            });
+            const dAntrian = desainValid.filter(j => normDesignStatus(j.status) === 'ANTRIAN');
+            const dProgress = desainValid.filter(j => normDesignStatus(j.status) === 'IN PROGRESS');
+            const dConfirm = desainValid.filter(j => normDesignStatus(j.status) === 'CONFIRM');
+            const dSelesai = desainValid.filter(j => normDesignStatus(j.status) === 'SELESAI');
+            const dAktif = desainValid.filter(j => normDesignStatus(j.status) !== 'SELESAI');
+
+            // 2. PRACETAK
+            const pFiltered = state.pracetak.filter(j => matchOutlet(j, outlet));
+            const pSelesai = pFiltered.filter(j => (j.statusPracetak || '').toLowerCase().includes('lolos'));
+            const pAktif = pFiltered.filter(j => !(j.statusPracetak || '').toLowerCase().includes('lolos'));
+            const pProses = pAktif.filter(j => (j.statusPracetak || '').toLowerCase().includes('sedang'));
+            const pRevisi = pAktif.filter(j => (j.statusPracetak || '').toLowerCase().includes('revisi'));
+
+            // 3. JOB PRINT
+            const prFiltered = outlet === 'ALL'
+                ? state.print
+                : state.print.filter(j => j.outlet ? matchOutlet(j, outlet) : true);
+            const prAntrian = prFiltered.filter(j => String(j.status || '').toUpperCase() === 'ANTRIAN');
+            const prProses = prFiltered.filter(j => String(j.status || '').toUpperCase() === 'PROSES');
+            const prSelesai = prFiltered.filter(j => String(j.status || '').toUpperCase() === 'SELESAI');
+            const prAktif = [...prAntrian, ...prProses];
+
+            // 4. JOB CUTTING
+            const cFiltered = outlet === 'ALL'
+                ? state.cutting
+                : state.cutting.filter(j => j.outlet ? matchOutlet(j, outlet) : true);
+            const cAntrian = cFiltered.filter(j => String(j.status || '').toUpperCase() === 'ANTRIAN');
+            const cProses = cFiltered.filter(j => String(j.status || '').toUpperCase() === 'PROSES');
+            const cSelesai = cFiltered.filter(j => String(j.status || '').toUpperCase() === 'SELESAI');
+            const cAktif = [...cAntrian, ...cProses];
+
+            // 5. PRODUKSI & FINISHING
+            const fFiltered = state.finishing.filter(j => matchOutlet(j, outlet));
+            const fSelesai = fFiltered.filter(j => isFinishingDone(j));
+            const fAktif = fFiltered.filter(j => !isFinishingDone(j));
+            const fProses = fAktif.filter(j => isFinishingRunning(j));
+
+            // 6. STATUS PRODUKSI
+            const spFiltered = state.statusProduksi.filter(j => matchOutlet(j, outlet));
+            const spSelesai = spFiltered.filter(j => (j.statusProduksi || '').toLowerCase().includes('selesai'));
+            const spAktif = spFiltered.filter(j => !(j.statusProduksi || '').toLowerCase().includes('selesai'));
+            const spProses = spAktif.filter(j => (j.statusProduksi || '').toLowerCase().includes('proses'));
+
+            // KPI UTAMA
+            const totalAntrian =
+                dAntrian.length +
+                pAktif.filter(j => !pProses.includes(j) && !pRevisi.includes(j)).length +
+                prAntrian.length +
+                cAntrian.length;
+            const totalRunning =
+                dProgress.length + pProses.length + prProses.length + cProses.length + fProses.length + spProses.length;
+            const totalAktif =
+                dAktif.length + pAktif.length + prAktif.length + cAktif.length + fAktif.length;
+            const totalSelesaiAll =
+                dSelesai.length + pSelesai.length + prSelesai.length + cSelesai.length + fSelesai.length + spSelesai.length;
+
+            const holdList = [
+                ...dConfirm.map(j => ({
+                    modul: 'Desain (Confirm)', outlet: j.outlet || '-', judul: j.keterangan || j.judul, pic: j.op || '-', info: 'Menunggu ACC', link: 'antriandesain.html'
+                })),
+                ...pRevisi.map(j => ({
+                    modul: 'Pracetak (Revisi)', outlet: j.outlet || '-', judul: j.deskripsi, pic: j.pemeriksa || '-', info: j.catatanQc || 'Revisi File', link: 'Pracetak.html'
+                }))
+            ];
+
+            const urgentList = [
+                ...dAntrian.map(j => ({
+                    modul: 'Antrian Desain', outlet: j.outlet || '-', judul: j.keterangan || j.judul, pic: j.op || '-', info: j.todayPlan ? 'Target Hari Ini' : 'Antrian', link: 'antriandesain.html'
+                })),
+                ...pAktif.filter(j => j.deadline && j.deadline <= today).map(j => ({
+                    modul: 'Pracetak', outlet: j.outlet || '-', judul: j.deskripsi, pic: j.pemeriksa || '-', info: `DL: ${j.deadline}`, link: 'Pracetak.html'
+                })),
+                ...fAktif.filter(j => j.deadline && j.deadline <= today).map(j => ({
+                    modul: 'Finishing', outlet: j.outlet || '-', judul: j.deskripsi, pic: j.operator || '-', info: `DL: ${j.deadline}`, link: 'ProduksiFinishing.html'
+                })),
+                ...spAktif.filter(j => j.deadline && j.deadline <= today).map(j => ({
+                    modul: 'Status Produksi', outlet: j.outlet || '-', judul: j.deskripsi, pic: j.vendor || '-', info: `DL: ${j.deadline}`, link: 'Statusproduksi.html'
+                }))
+            ];
+
+            const printQtyMonth = prFiltered
+                .filter(j => (j.waktuSelesai || j.waktuMasuk || '').startsWith(currentMonthPrefix))
+                .reduce((acc, j) => acc + extractPrintQty(j), 0);
+
+            setMetricText('kpiTotalAktif', totalAktif);
+            document.getElementById('kpiSubAktif').innerText = `Antrian ${totalAntrian} • Proses ${totalRunning}`;
+            setMetricText('kpiRunning', totalRunning);
+            setMetricText('kpiHold', holdList.length);
+            setMetricText('kpiUrgent', urgentList.length);
+            setMetricText('kpiSelesai', totalSelesaiAll);
+            document.getElementById('kpiOutputPrint').innerText = `Print bulan ini: ${printQtyMonth.toLocaleString('id-ID')} lbr/pcs`;
+
+            // PIPELINE 6 MODUL
+            const modules = [
+                {
+                    key: 'desain', name: '1. Antrian Desain', href: 'antriandesain.html',
+                    mainVal: dAntrian.length, mainLabel: 'antrian',
+                    proses: dProgress.length, selesai: dSelesai.length,
+                    footer: `Total: ${desainValid.length} • Confirm: ${dConfirm.length}`
+                },
+                {
+                    key: 'pracetak', name: '2. Pracetak & QC', href: 'Pracetak.html',
+                    mainVal: pAktif.length, mainLabel: 'aktif',
+                    proses: pProses.length, selesai: pSelesai.length,
+                    footer: `Total: ${pFiltered.length} • Revisi: ${pRevisi.length}`
+                },
+                {
+                    key: 'print', name: '3. Job Print', href: 'Jobprint.html',
+                    mainVal: prAktif.length, mainLabel: 'aktif',
+                    proses: prProses.length, selesai: prSelesai.length,
+                    footer: `Total: ${prFiltered.length} • Selesai: ${prSelesai.length}`
+                },
+                {
+                    key: 'cutting', name: '4. Job Cutting', href: 'Jobcutting.html',
+                    mainVal: cAktif.length, mainLabel: 'aktif',
+                    proses: cProses.length, selesai: cSelesai.length,
+                    footer: `Total: ${cFiltered.length} • Selesai: ${cSelesai.length}`
+                },
+                {
+                    key: 'finishing', name: '5. Produksi & Finishing', href: 'ProduksiFinishing.html',
+                    mainVal: fAktif.length, mainLabel: 'aktif',
+                    proses: fProses.length, selesai: fSelesai.length,
+                    footer: `Total: ${fFiltered.length} • Selesai: ${fSelesai.length}`
+                },
+                {
+                    key: 'status', name: '6. Status Produksi', href: 'Statusproduksi.html',
+                    mainVal: spAktif.length, mainLabel: 'aktif',
+                    proses: spProses.length, selesai: spSelesai.length,
+                    footer: `Total: ${spFiltered.length} • Selesai: ${spSelesai.length}`
+                }
+            ];
+
+            document.getElementById('pipelineGrid').innerHTML = modules.map(m => {
+                const sig = `${m.mainVal}|${m.proses}|${m.selesai}|${m.footer}`;
+                const changed = !isInitialLoad && prevSnapshot[`pipe_${m.key}`] !== undefined && prevSnapshot[`pipe_${m.key}`] !== sig;
+                prevSnapshot[`pipe_${m.key}`] = sig;
+
+                return `
+                    <a href="${escapeHtml(m.href)}" class="bg-slate-900/60 surface-card hover:border-emerald-500/50 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between transition group ${changed ? 'flash-update' : ''}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold text-white title-strong group-hover:text-emerald-400 transition">${escapeHtml(m.name)}</span>
+                            <span class="text-slate-500 group-hover:text-emerald-400 text-xs">&rarr;</span>
+                        </div>
+                        <div class="mt-3 flex items-baseline justify-between">
+                            <div>
+                                <span class="text-2xl font-bold text-white title-strong tabular-nums">${m.mainVal}</span>
+                                <span class="text-[10px] text-slate-400 ml-1">${escapeHtml(m.mainLabel)}</span>
+                            </div>
+                            <div class="text-right text-[10px] font-mono space-y-0.5">
+                                <div class="text-sky-400">Proses: ${m.proses}</div>
+                                <div class="text-emerald-400">Selesai: ${m.selesai}</div>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80 font-mono">${escapeHtml(m.footer)}</p>
+                    </a>
+                `;
+            }).join('');
+
+            // STATUS 3 MESIN CUTTING
+            const setMachine = (idx, keywords) => {
+                const kwList = Array.isArray(keywords) ? keywords : [keywords];
+                const runningList = cProses.filter(j => {
+                    const mName = String(j.mesin || '').toLowerCase();
+                    return kwList.some(kw => mName.includes(kw));
+                });
+                const running = runningList[0];
+                const badge = document.getElementById(`m${idx}Badge`);
+                const jobEl = document.getElementById(`m${idx}Job`);
+                if (!badge || !jobEl) return;
+                if (running) {
+                    const extraCount = runningList.length > 1 ? ` [+${runningList.length - 1} antrian proses]` : '';
+                    badge.innerText = 'RUNNING';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse';
+                    jobEl.innerText = `${running.keterangan || '-'} (${running.operator || '-'})${extraCount}`;
+                } else {
+                    badge.innerText = 'STANDBY';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
+                    jobEl.innerText = 'Mesin Siap Digunakan';
+                }
+            };
+            setMachine(1, ['innovatec', 'cutting 1', 'mesin 1']);
+            setMachine(2, ['cutting 2', 'falcon procut (2)', 'mesin 2']);
+            setMachine(3, ['cutting 3', 'falcon procut (3)', 'mesin 3']);
+
+            // DAFTAR PERHATIAN SEGERA
+            const activeAlerts = (state.alertTab === 'urgent' ? urgentList : holdList).slice(0, 10);
+            const alertBox = document.getElementById('alertListContainer');
+            if (alertBox) {
+                if (activeAlerts.length === 0) {
+                    alertBox.innerHTML = `<p class="py-8 text-center text-slate-500 italic">Tidak ada antrian aktif atau job yang melewati batas waktu.</p>`;
+                } else {
+                    alertBox.innerHTML = activeAlerts.map(item => `
+                        <div class="py-2.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-slate-800 surface-muted text-[10px] font-bold text-emerald-400">${escapeHtml(item.modul)}</span>
+                                    ${item.outlet !== '-' ? `<span class="text-[10px] font-bold text-sky-400">${escapeHtml(item.outlet)}</span>` : ''}
+                                    <span class="text-[10px] text-slate-400">OP/PIC: ${escapeHtml(item.pic)}</span>
+                                </div>
+                                <p class="font-semibold text-white title-strong truncate mt-1">${escapeHtml(item.judul || '-')}</p>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-semibold">${escapeHtml(item.info)}</span>
+                                <a href="${escapeHtml(item.link)}" class="px-2.5 py-1 rounded-lg bg-slate-800 surface-muted hover:bg-emerald-600 hover:text-white text-[11px] font-semibold transition">Buka</a>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // BEBAN OPERATOR AKTIF
+            const opMap = {};
+            const addLoad = (name, category) => {
+                const clean = String(name || '').trim().toUpperCase();
+                if (!clean || clean === '-' || clean === 'ADMIN' || clean === 'ADMIN UTAMA') return;
+                if (!opMap[clean]) opMap[clean] = { desain: 0, produksi: 0, total: 0 };
+                opMap[clean][category] += 1;
+                opMap[clean].total += 1;
+            };
+
+            dAktif.forEach(j => addLoad(j.op, 'desain'));
+            prAktif.forEach(j => addLoad(j.operator, 'produksi'));
+            cAktif.forEach(j => addLoad(j.operator, 'produksi'));
+            fAktif.forEach(j => addLoad(j.operator, 'produksi'));
+
+            const opEntries = Object.entries(opMap).sort((a, b) => b[1].total - a[1].total);
+            const opBox = document.getElementById('operatorLoadContainer');
+            if (opBox) {
+                if (opEntries.length === 0) {
+                    opBox.innerHTML = `<p class="py-8 text-center text-slate-500 italic">Belum ada beban job aktif pada operator.</p>`;
+                } else {
+                    opBox.innerHTML = opEntries.map(([opName, count]) => `
+                        <div class="bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-white title-strong">${escapeHtml(opName)}</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Desain: ${count.desain} &bull; Print/Cut/Finish: ${count.produksi}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold font-mono">${count.total} Job</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const syncEl = document.getElementById('lastSyncTime');
+            if (syncEl) syncEl.innerText = `Sinkron: ${new Date().toLocaleTimeString('id-ID')}`;
+            setTimeout(() => { isInitialLoad = false; }, 1200);
+        }
+
+        function hydrateOfflineFallback() {
+            if (!state.desain.length) state.desain = readLocalArray('antrian_desain_cache');
+            if (!state.print.length) state.print = readLocalArray('flowvyn_print_jobs');
+            if (!state.cutting.length) state.cutting = readLocalArray('flowvyn_cutting_jobs');
+        }
+
+        function initListeners() {
+            const setOnline = () => {
+                document.getElementById('fbDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+                document.getElementById('fbStatus').innerText = 'Flowvyn™ OS • Tersinkron Realtime Cloud';
+            };
+
+            if (!db) {
+                hydrateOfflineFallback();
+                renderDashboard();
+                return;
+            }
+
+            db.ref('antrian_desain').on('value', s => {
+                setOnline();
+                state.desain = toArray(s.val());
+                if (!state.desain.length) state.desain = readLocalArray('antrian_desain_cache');
+                renderDashboard();
+            }, () => {
+                hydrateOfflineFallback();
+                renderDashboard();
+            });
+
+            db.ref('rgi_pracetak_jobs').on('value', s => { setOnline(); state.pracetak = toArray(s.val()); renderDashboard(); });
+            db.ref('flowvyn_print_jobs').on('value', s => {
+                setOnline();
+                state.print = toArray(s.val());
+                if (!state.print.length) state.print = readLocalArray('flowvyn_print_jobs');
+                renderDashboard();
+            });
+            db.ref('flowvyn_cutting_jobs').on('value', s => {
+                setOnline();
+                state.cutting = toArray(s.val());
+                if (!state.cutting.length) state.cutting = readLocalArray('flowvyn_cutting_jobs');
+                renderDashboard();
+            });
+            db.ref('rgi_status_produksi_jobs').on('value', s => { setOnline(); state.statusProduksi = toArray(s.val()); renderDashboard(); });
+
+            let rawFin1 = [], rawFin2 = [];
+            const mergeFinishing = () => {
+                const map = new Map();
+                [...rawFin1, ...rawFin2].forEach(item => map.set(String(item.id), { ...(map.get(String(item.id)) || {}), ...item }));
+                state.finishing = Array.from(map.values());
+                renderDashboard();
+            };
+            db.ref('rgi_finishing_jobs').on('value', s => { setOnline(); rawFin1 = toArray(s.val()); mergeFinishing(); });
+            db.ref('rgi_produksi_finishing_jobs').on('value', s => { setOnline(); rawFin2 = toArray(s.val()); mergeFinishing(); });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyThemeUI();
+            initListeners();
+        });
+    </script>
+</body>
+</html>

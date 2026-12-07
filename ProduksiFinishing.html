@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Produksi &amp; Finishing - Flowvyn™ OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('antrian_desain_theme') || 'dark';
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <style>
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) header h1, html:not(.dark) .modal-title { color: #0f172a; }
+        html:not(.dark) nav { background-color: #ffffff; border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) .surface-muted { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+        html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea {
+            background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a;
+        }
+        html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+        html:not(.dark) tbody tr { border-color: #e2e8f0; }
+        html:not(.dark) tbody tr:hover { background-color: #f8fafc; }
+
+        .mobile-touch-btn {
+            min-height: 40px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        /* Simulasi layar HP saat Mobile Preview aktif di PC */
+        body.force-mobile-preview #appWorkspace {
+            max-width: 414px;
+            margin-top: 16px;
+            margin-bottom: 24px;
+            border: 8px solid #1e293b;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+        }
+        html:not(.dark) body.force-mobile-preview #appWorkspace {
+            border-color: #cbd5e1;
+        }
+        body.force-mobile-preview .mp-mobile-only {
+            display: block !important;
+        }
+        body.force-mobile-preview .mp-mobile-flex {
+            display: flex !important;
+        }
+        body.force-mobile-preview .mp-desktop-only {
+            display: none !important;
+        }
+        body.force-mobile-preview .mp-grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        body.force-mobile-preview .mp-full-w {
+            width: 100% !important;
+        }
+        body.force-mobile-preview .mp-hide-delete {
+            display: none !important;
+        }
+    </style>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#020617">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors font-sans">
+
+    <div id="appWorkspace" class="min-h-screen flex flex-col w-full mx-auto bg-inherit transition-all">
+
+        <!-- HEADER NAVIGATION -->
+        <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
+            <div class="max-w-[98%] mx-auto w-full flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md shrink-0">
+                        <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
+                    </div>
+                    <div>
+                        <h1 class="text-base md:text-lg font-bold text-white flex items-center gap-2">
+                            <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" title="Menghubungkan ke Firebase..."></span>
+                            PRODUKSI &amp; FINISHING
+                        </h1>
+                        <p id="firebaseStatusText" class="text-xs text-slate-400">Flowvyn™ OS &bull; Ruang Grafis Indonesia (RGI Group)</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="mobilePreviewBtn" type="button" onclick="toggleMobilePreview()" class="hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Pratinjau tampilan layar HP di PC">
+                        <i id="mobilePreviewIcon" data-lucide="smartphone" class="w-4 h-4"></i>
+                        <span id="mobilePreviewLabel">Mobile Preview</span>
+                    </button>
+                    <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
+                        <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                        <span id="themeLabel">Mode Terang</span>
+                    </button>
+                    <button type="button" onclick="exportProduksiCSV()" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-emerald-400 rounded-xl shadow border border-slate-700 transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+                    </button>
+                    <button type="button" onclick="bukaModalTambahJob()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Job
+                    </button>
+                    <a href="Home.html" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-slate-300 transition flex items-center gap-2 border border-slate-700 rounded-xl">
+                        <i data-lucide="home" class="w-4 h-4"></i> Menu Utama
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- SUB NAVBAR ANTAR MODUL -->
+        <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
+            <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
+            <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
+            <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
+            <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
+            <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+            <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
+            <a href="ProduksiFinishing.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Produksi &amp; Finishing</a>
+            <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-4 sm:p-6 max-w-[98%] mx-auto w-full space-y-6">
+
+            <!-- KARTU RINGKASAN -->
+            <div class="mp-grid-2 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400">Total Job Produksi/Finishing</p>
+                    <h3 id="statTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
+                </div>
+                <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400">Sedang Dikerjakan (Proses)</p>
+                    <h3 id="statProses" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
+                </div>
+                <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400">Menunggu / Belum Mulai</p>
+                    <h3 id="statAntrian" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
+                </div>
+                <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
+                    <p class="text-xs text-slate-400">Selesai Seluruh Tahap</p>
+                    <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
+                </div>
+            </div>
+
+            <!-- PETUNJUK SINGKAT -->
+            <div class="bg-slate-900/40 surface-muted border border-slate-800/80 rounded-2xl px-4 py-3 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                <span><strong class="text-slate-200">Cara cepat:</strong> Tap badge tahap untuk mengubah <span class="text-slate-300 font-semibold">-</span> &rarr; <span class="text-sky-400 font-semibold">Proses</span> &rarr; <span class="text-emerald-400 font-semibold">✓ Selesai</span>. Gunakan <span class="text-emerald-400 font-semibold">+ Tahap</span> atau <span class="text-emerald-400 font-semibold">+ Progres</span> untuk update cepat.</span>
+            </div>
+
+            <!-- FILTER & SEARCH -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-900/50 surface-card p-4 rounded-2xl border border-slate-800">
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <button type="button" onclick="setFilterTab('aktif')" id="btnTabAktif" class="mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer">Sedang Berjalan</button>
+                    <button type="button" onclick="setFilterTab('selesai')" id="btnTabSelesai" class="mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Selesai</button>
+                    <button type="button" onclick="setFilterTab('semua')" id="btnTabSemua" class="mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Semua</button>
+
+                    <div class="flex items-center gap-1.5 bg-slate-950 surface-muted border border-slate-800 px-3 py-2 rounded-xl">
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider">Tahap:</span>
+                        <select id="filterTahapSelect" onchange="renderTable()" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
+                            <option value="SEMUA" class="bg-slate-900 text-white">Semua Tahap</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-slate-950 surface-muted border border-slate-800 px-3 py-2 rounded-xl">
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider">Outlet:</span>
+                        <select id="filterOutletSelect" onchange="renderTable()" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
+                            <option value="SEMUA" class="bg-slate-900 text-white">Semua Outlet</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mp-full-w w-full md:w-72">
+                    <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari deskripsi, operator, outlet, catatan..." class="mobile-touch-btn w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <!-- 1. TAMPILAN KARTU KHUSUS HP (TANPA SCROLL HORIZONTAL) -->
+            <div id="mobileCardsProduksi" class="mp-mobile-only space-y-3 md:hidden"></div>
+
+            <!-- 2. TAMPILAN TABEL KHUSUS TABLET / DESKTOP -->
+            <div id="desktopTableWrapper" class="mp-desktop-only hidden md:block bg-slate-900/60 surface-card border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs min-w-[1480px]">
+                        <thead>
+                            <tr class="bg-slate-950/60 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                                <th class="p-3.5 text-center w-12">No</th>
+                                <th class="p-3.5">Outlet</th>
+                                <th class="p-3.5">Deskripsi Job</th>
+                                <th class="p-3.5">Bahan &amp; Qty</th>
+                                <th class="p-3.5">Tanggal Masuk</th>
+                                <th class="p-3.5">Deadline</th>
+                                <th class="p-3.5">Tahapan Produksi &amp; Finishing</th>
+                                <th class="p-3.5">Posisi &amp; Rencana Besok</th>
+                                <th class="p-3.5">Operator &amp; Capaian Sore</th>
+                                <th class="p-3.5">Catatan / Kendala</th>
+                                <th class="p-3.5 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyProduksi" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- POPOVER TAMBAH TAHAPAN PRODUKSI & FINISHING -->
+    <div id="stagePopover" class="fixed hidden z-[65] w-80 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-4 space-y-3 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span id="stagePopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Tambah Tahapan</span>
+            <button type="button" onclick="closeStagePopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+        </div>
+        <div class="text-xs">
+            <label class="block text-[10px] text-slate-400 mb-1">Nama Tahapan Produksi / Finishing Baru</label>
+            <input type="text" id="stageNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();saveStagePopover();}" placeholder="Mis: Print/Cetak, Laminasi, Pond, Packing..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="flex items-center justify-end gap-1.5 pt-1">
+            <button type="button" onclick="closeStagePopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
+            <button type="button" onclick="saveStagePopover()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition">Simpan Tahap</button>
+        </div>
+    </div>
+
+    <!-- POPOVER PROGRES HARIAN / CAPAIAN SORE & OPERATOR -->
+    <div id="progressPopover" class="fixed hidden z-[65] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-4 space-y-3 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span id="progressPopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Update Progres Sore &amp; Operator</span>
+            <button type="button" onclick="closeProgressPopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Selesai / Capaian Hari Ini</label>
+                <input type="text" id="progCapaianInput" oninput="recalcPopoverSisa()" placeholder="Mis: 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-emerald-300 font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Sisa Qty (Otomatis)</label>
+                <input type="text" id="progSisaInput" placeholder="Otomatis terhitung" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-amber-300 font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+        </div>
+        <div class="text-xs space-y-1.5">
+            <div class="flex items-center justify-between">
+                <label class="text-[10px] text-slate-400">Operator / Pekerja (Tap Badge)</label>
+                <button type="button" onclick="addOperatorBadgeFlow()" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Input</button>
+            </div>
+            <div id="popoverOperatorBadges" class="flex flex-wrap gap-1.5 bg-slate-950 surface-muted border border-slate-800 rounded-lg p-2 min-h-[38px]"></div>
+        </div>
+        <div class="text-xs">
+            <label class="block text-[10px] text-slate-400 mb-1">Rencana Besok / Langkah Selanjutnya</label>
+            <input type="text" id="progNextActionInput" placeholder="Mis: Lanjut ngepond 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="flex items-center justify-end gap-1.5 pt-1">
+            <button type="button" onclick="closeProgressPopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
+            <button type="button" onclick="saveProgressPopover()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition">Simpan Progres</button>
+        </div>
+    </div>
+
+    <!-- POPOVER CATATAN / KENDALA -->
+    <div id="notePopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-sky-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span id="notePopoverTitle" class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">Catatan Produksi / Kendala</span>
+            <button type="button" onclick="closeNotePopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+        </div>
+        <textarea id="notePopoverTextarea" rows="4" placeholder="Contoh: Baru selesai Print & Laminasi + potong, besok tinggal rounded & packing..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
+        <div class="flex items-center justify-end gap-1.5 pt-0.5">
+            <button type="button" onclick="closeNotePopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
+            <button type="button" onclick="saveNotePopover()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition">Simpan</button>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH JOB MANUAL -->
+    <div id="modalTambahJob" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i> Tambah Job Produksi &amp; Finishing
+                </h3>
+                <button type="button" onclick="tutupModalTambahJob()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="formTambahJob" onsubmit="simpanJobManual(event)" class="p-5 space-y-4 text-xs">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Outlet</label>
+                        <select id="inputOutlet" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="RGI">RGI</option>
+                            <option value="EPP">EPP</option>
+                            <option value="EB">EB</option>
+                            <option value="KLD">KLD</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Tgl Masuk Order</label>
+                        <input type="date" id="inputTglMasuk" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Deadline</label>
+                        <input type="date" id="inputDeadline" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Deskripsi Pekerjaan *</label>
+                    <textarea id="inputDeskripsi" rows="3" required placeholder="Contoh: Lunchbox M Gurihku / Kartunama + laminasi BB + Rounded..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Bahan</label>
+                        <input type="text" id="inputBahan" placeholder="Contoh: Ivory 260g / AP 260g" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Jumlah Order</label>
+                        <input type="text" id="inputJumlah" placeholder="Contoh: 30.000 pcs / 10 box" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Operator / Pekerja</label>
+                        <input type="text" id="inputOperator" placeholder="Nama operator / pekerja..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Rencana Besok / Tahap Lanjut</label>
+                        <input type="text" id="inputNextAction" placeholder="Contoh: Besok Sambung / Rounded & Packing" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Catatan / Hasil Sore</label>
+                    <input type="text" id="inputCatatan" placeholder="Catatan teknis / capaian sore..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="tutupModalTambahJob()" class="px-4 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-xl font-semibold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow cursor-pointer">Simpan Job</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
+        };
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+            }
+        } catch (err) {
+            console.error("Firebase init error:", err);
+        }
+
+        const DEFAULT_STAGES = [];
+        const DEFAULT_OPERATORS = [];
+
+        let stageDefinitions = loadStageDefinitions();
+        let operatorList = loadOperatorList();
+        let currentTab = 'aktif';
+        let jobs = [];
+        let activeNoteJobId = null;
+        let activeProgressJobId = null;
+        let activeStageJobId = null;
+        let popoverSelectedOperator = '';
+        let isMobilePreviewActive = false;
+
+        function applyMobilePreviewUI() {
+            document.body.classList.toggle('force-mobile-preview', isMobilePreviewActive);
+            const btn = document.getElementById('mobilePreviewBtn');
+            const icon = document.getElementById('mobilePreviewIcon');
+            const label = document.getElementById('mobilePreviewLabel');
+            if (btn) {
+                btn.className = isMobilePreviewActive
+                    ? 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white border border-indigo-400 rounded-xl text-xs font-semibold shadow transition cursor-pointer'
+                    : 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer';
+            }
+            if (icon) icon.setAttribute('data-lucide', isMobilePreviewActive ? 'monitor' : 'smartphone');
+            if (label) label.innerText = isMobilePreviewActive ? 'Tampilan PC' : 'Mobile Preview';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleMobilePreview() {
+            if (window.innerWidth < 768) return;
+            isMobilePreviewActive = !isMobilePreviewActive;
+            applyMobilePreviewUI();
+            renderTable();
+        }
+
+        function closeAllPopovers(exceptId = null) {
+            if (exceptId !== 'notePopover') closeNotePopover();
+            if (exceptId !== 'progressPopover') closeProgressPopover();
+            if (exceptId !== 'stagePopover') closeStagePopover();
+        }
+
+        function positionPopoverNearTrigger(pop, triggerEl) {
+            pop.classList.remove('hidden');
+            pop.classList.add('block');
+            const rect = triggerEl.getBoundingClientRect();
+            const popRect = pop.getBoundingClientRect();
+            let left = Math.max(8, Math.min(rect.left, window.innerWidth - popRect.width - 8));
+            let top = rect.bottom + 6;
+            if (top + popRect.height > window.innerHeight - 8) top = Math.max(8, rect.top - popRect.height - 6);
+            pop.style.left = `${Math.round(left)}px`;
+            pop.style.top = `${Math.round(top)}px`;
+        }
+
+        function loadStageDefinitions() {
+            try {
+                const raw = localStorage.getItem('rgi_pf_stage_defs_v2');
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return DEFAULT_STAGES.slice();
+        }
+
+        function saveStageDefinitions() {
+            localStorage.setItem('rgi_pf_stage_defs_v2', JSON.stringify(stageDefinitions));
+            try {
+                if (db) db.ref('rgi_pf_stage_defs_v2').set(stageDefinitions).catch(() => {});
+            } catch (e) {}
+        }
+
+        function loadOperatorList() {
+            try {
+                const raw = localStorage.getItem('rgi_pf_operators_v2');
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return DEFAULT_OPERATORS.slice();
+        }
+
+        function saveOperatorList() {
+            localStorage.setItem('rgi_pf_operators_v2', JSON.stringify(operatorList));
+            try {
+                if (db) db.ref('rgi_pf_operators_v2').set(operatorList).catch(() => {});
+            } catch (e) {}
+        }
+
+        function updateConnectionBadge(connected, label) {
+            const dot = document.getElementById('firebaseStatusDot');
+            const text = document.getElementById('firebaseStatusText');
+            if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`;
+            if (text) text.innerText = `Flowvyn™ OS • ${label}`;
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function parseNumericQty(val = '') {
+            const digits = String(val).replace(/[^\d]/g, '');
+            return digits ? parseInt(digits, 10) : null;
+        }
+
+        function computeRemainingQty(totalStr = '', doneStr = '', manualSisa = '') {
+            const totalNum = parseNumericQty(totalStr);
+            const doneNum = parseNumericQty(doneStr);
+            if (totalNum !== null && doneNum !== null) {
+                const rem = Math.max(0, totalNum - doneNum);
+                return rem.toLocaleString('id-ID');
+            }
+            if (manualSisa && String(manualSisa).trim()) return String(manualSisa).trim();
+            return '';
+        }
+
+        function formatDeadlineInfo(deadlineStr = '') {
+            if (!deadlineStr) return { dateText: '-', daysText: '', cls: 'text-amber-300' };
+            const match = String(deadlineStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return { dateText: String(deadlineStr), daysText: '', cls: 'text-amber-300' };
+
+            const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+
+            if (diffDays > 0) {
+                return { dateText: deadlineStr, daysText: `${diffDays} hari lagi`, cls: 'text-amber-300' };
+            }
+            if (diffDays === 0) {
+                return { dateText: deadlineStr, daysText: 'Hari ini', cls: 'text-orange-400 font-bold' };
+            }
+            return { dateText: deadlineStr, daysText: `Terlewat ${Math.abs(diffDays)} hari`, cls: 'text-rose-400 font-bold' };
+        }
+
+        function applyThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const iconEl = document.getElementById('themeIcon');
+            const labelEl = document.getElementById('themeLabel');
+            if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleThemeMode() {
+            const nextIsDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', nextIsDark);
+            localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
+            applyThemeUI();
+        }
+
+        function normalizeJob(item, fallbackKey) {
+            const stages = {};
+            stageDefinitions.forEach(s => {
+                stages[s.key] = (item && item.stages && item.stages[s.key]) ? item.stages[s.key] : 'none';
+            });
+            return {
+                ...(item || {}),
+                id: String((item && item.id) ? item.id : fallbackKey),
+                stages,
+                laminasiType: (item && item.laminasiType) ? item.laminasiType : 'Dof',
+                tglMasuk: (item && (item.tglMasuk || item.orderMasuk)) ? (item.tglMasuk || item.orderMasuk) : '',
+                operator: (item && item.operator) ? item.operator : '',
+                capaianSelesai: (item && item.capaianSelesai) ? item.capaianSelesai : '',
+                sisaQty: (item && item.sisaQty) ? item.sisaQty : '',
+                nextAction: (item && item.nextAction) ? item.nextAction : '',
+                catatan: (item && (item.catatan || item.catatanQc || item.catatanProduksi))
+                    ? (item.catatan || item.catatanQc || item.catatanProduksi)
+                    : ''
+            };
+        }
+
+        function loadCache() {
+            try {
+                const finRaw = JSON.parse(localStorage.getItem('rgi_finishing_cache') || '[]');
+                const pfRaw = JSON.parse(localStorage.getItem('rgi_produksi_finishing_cache') || '[]');
+                const mergedMap = new Map();
+                [...(Array.isArray(finRaw) ? finRaw : []), ...(Array.isArray(pfRaw) ? pfRaw : [])].forEach(j => {
+                    const norm = normalizeJob(j, j && j.id);
+                    mergedMap.set(norm.id, norm);
+                });
+                return Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCache() {
+            try {
+                localStorage.setItem('rgi_produksi_finishing_cache', JSON.stringify(jobs));
+            } catch (e) {}
+        }
+
+        function getJobSummary(job) {
+            const st = job.stages || {};
+            const vals = stageDefinitions.map(s => st[s.key] || 'none');
+            const activeStages = stageDefinitions.filter(s => (st[s.key] || 'none') === 'proses');
+            const doneStages = stageDefinitions.filter(s => (st[s.key] || 'none') === 'selesai');
+            const configuredCount = vals.filter(v => v !== 'none').length;
+
+            if (activeStages.length > 0) {
+                const names = activeStages.map(s => s.key === 'laminasi' ? `Lam ${job.laminasiType || 'Dof'}` : s.label).join(', ');
+                return { state: 'proses', label: `Proses: ${names}`, cls: 'bg-sky-500/15 text-sky-300 border-sky-500/40' };
+            }
+            if (configuredCount > 0 && doneStages.length === configuredCount) {
+                return { state: 'selesai', label: 'Selesai Semua', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' };
+            }
+            if (doneStages.length > 0) {
+                const lastDone = doneStages[doneStages.length - 1];
+                const lbl = lastDone.key === 'laminasi' ? `Lam ${job.laminasiType || 'Dof'}` : lastDone.label;
+                return { state: 'antrian', label: `Selesai: ${lbl}`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40' };
+            }
+            return { state: 'antrian', label: '', cls: '' };
+        }
+
+        function formatStagesText(job) {
+            const st = job.stages || {};
+            const parts = [];
+            stageDefinitions.forEach(s => {
+                const mode = st[s.key] || 'none';
+                if (mode === 'none') return;
+                const name = s.key === 'laminasi' ? `${s.label} (${job.laminasiType || 'Dof'})` : s.label;
+                const mark = mode === 'selesai' ? '✓ Selesai' : '▶ Proses';
+                parts.push(`${name}: ${mark}`);
+            });
+            const base = parts.length ? parts.join(' | ') : '';
+            const extras = [];
+            if (job.operator) extras.push(`Op: ${job.operator}`);
+            if (job.capaianSelesai) extras.push(`Capaian: ${job.capaianSelesai}`);
+            if (job.nextAction) extras.push(`Next: ${job.nextAction}`);
+            return [base, extras.join(' | ')].filter(Boolean).join(' • ');
+        }
+
+        function syncToStatusProduksi(job) {
+            if (!job) return;
+            const sum = getJobSummary(job);
+            const targetProdId = String(job.sourceJobId || job.id);
+            const statusLabel = sum.state === 'selesai' ? 'Selesai' : (sum.state === 'proses' ? 'Proses Produksi' : '');
+
+            const prodPayload = {
+                id: targetProdId,
+                outlet: job.outlet || '-',
+                deskripsi: job.deskripsi || '',
+                bahan: job.bahan || '-',
+                jumlah: job.jumlah || '-',
+                deadline: job.deadline || '',
+                orderMasuk: job.tglMasuk || '',
+                pracetakStatus: 'Lolos Pracetak',
+                finishingStatus: sum.label,
+                produksiFinishingStages: job.stages || {},
+                laminasiType: job.laminasiType || 'Dof',
+                ringkasanTahapan: formatStagesText(job),
+                statusProduksi: statusLabel,
+                ...(sum.state === 'selesai' ? { status: 'selesai' } : {}),
+                catatanProduksi: job.catatan || '',
+                operatorProduksi: job.operator || '',
+                capaianProduksi: job.capaianSelesai || '',
+                nextActionProduksi: job.nextAction || '',
+                updatedAt: Date.now()
+            };
+
+            try {
+                const prodCache = JSON.parse(localStorage.getItem('rgi_status_produksi_cache') || '[]');
+                const idx = prodCache.findIndex(x => String(x.id) === targetProdId);
+                if (idx >= 0) prodCache[idx] = { ...prodCache[idx], ...prodPayload };
+                else prodCache.unshift(prodPayload);
+                localStorage.setItem('rgi_status_produksi_cache', JSON.stringify(prodCache));
+            } catch (e) {}
+
+            if (db) {
+                db.ref('rgi_status_produksi_jobs/' + targetProdId).update(prodPayload).catch(() => {});
+            }
+        }
+
+        function populateTahapFilter() {
+            const el = document.getElementById('filterTahapSelect');
+            if (!el) return;
+            const prev = el.value || 'SEMUA';
+            el.innerHTML = `<option value="SEMUA" class="bg-slate-900 text-white">Semua Tahap</option>` +
+                stageDefinitions.map(s => `<option value="${escapeHtml(s.key)}" class="bg-slate-900 text-white">${escapeHtml(s.label)}</option>`).join('');
+            if (Array.from(el.options).some(opt => opt.value === prev)) el.value = prev;
+        }
+
+        function populateOutletFilter() {
+            const el = document.getElementById('filterOutletSelect');
+            if (!el) return;
+            const prev = el.value || 'SEMUA';
+            const outlets = Array.from(new Set(['EB', 'KLD', 'EPP', 'RGI', ...jobs.map(j => (j.outlet || '').toUpperCase()).filter(Boolean)]));
+            el.innerHTML = `<option value="SEMUA" class="bg-slate-900 text-white">Semua Outlet</option>` +
+                outlets.map(o => `<option value="${escapeHtml(o)}" class="bg-slate-900 text-white">${escapeHtml(o)}</option>`).join('');
+            if (Array.from(el.options).some(opt => opt.value === prev)) el.value = prev;
+        }
+
+        function setFilterTab(tab) {
+            currentTab = tab;
+            const activeCls = "mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer";
+            const inactiveCls = "mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer";
+            document.getElementById('btnTabAktif').className = tab === 'aktif' ? activeCls : inactiveCls;
+            document.getElementById('btnTabSelesai').className = tab === 'selesai' ? activeCls : inactiveCls;
+            document.getElementById('btnTabSemua').className = tab === 'semua' ? activeCls : inactiveCls;
+            renderTable();
+        }
+
+        function openStagePopover(triggerEl, jobId) {
+            const pop = document.getElementById('stagePopover');
+            const input = document.getElementById('stageNameInput');
+            const title = document.getElementById('stagePopoverTitle');
+            if (!pop || !input) return;
+
+            if (activeStageJobId === String(jobId) && !pop.classList.contains('hidden')) {
+                closeStagePopover();
+                return;
+            }
+            closeAllPopovers('stagePopover');
+            activeStageJobId = String(jobId);
+
+            const job = jobs.find(j => String(j.id) === String(jobId));
+            if (title) title.innerText = `Tambah Tahapan • ${job && job.outlet ? job.outlet : 'Job'}`;
+            input.value = '';
+
+            positionPopoverNearTrigger(pop, triggerEl);
+            input.focus();
+        }
+
+        function closeStagePopover() {
+            const pop = document.getElementById('stagePopover');
+            if (pop) { pop.classList.remove('block'); pop.classList.add('hidden'); }
+            activeStageJobId = null;
+        }
+
+        function saveStagePopover() {
+            const input = document.getElementById('stageNameInput');
+            const rawName = input ? input.value : '';
+            if (!rawName || !rawName.trim()) {
+                if (input) input.focus();
+                return;
+            }
+            const targetJobId = activeStageJobId;
+            const cleanLabel = rawName.trim();
+            const baseKey = cleanLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_') || ('tahap_' + Date.now());
+            let key = baseKey;
+            let counter = 1;
+            while (stageDefinitions.some(s => s.key === key)) {
+                key = `${baseKey}_${counter++}`;
+            }
+
+            stageDefinitions.push({ key, label: cleanLabel });
+            saveStageDefinitions();
+            populateTahapFilter();
+            closeStagePopover();
+
+            if (targetJobId) {
+                const job = jobs.find(j => String(j.id) === String(targetJobId));
+                if (job) {
+                    const nextStages = { ...(job.stages || {}), [key]: 'proses' };
+                    applyJobUpdate(targetJobId, { stages: nextStages });
+                    return;
+                }
+            }
+            renderTable();
+        }
+
+        function removeStageDefinition(stageKey) {
+            const targetStage = stageDefinitions.find(s => s.key === stageKey);
+            if (!targetStage) return;
+            stageDefinitions = stageDefinitions.filter(s => s.key !== stageKey);
+            saveStageDefinitions();
+            populateTahapFilter();
+
+            jobs.forEach(job => {
+                if (job.stages && Object.prototype.hasOwnProperty.call(job.stages, stageKey)) {
+                    const nextStages = { ...job.stages };
+                    delete nextStages[stageKey];
+                    job.stages = nextStages;
+                    if (db) {
+                        db.ref('rgi_finishing_jobs/' + job.id + '/stages/' + stageKey).remove().catch(() => {});
+                        db.ref('rgi_produksi_finishing_jobs/' + job.id + '/stages/' + stageKey).remove().catch(() => {});
+                    }
+                    syncToStatusProduksi(job);
+                }
+            });
+            saveCache();
+            renderTable();
+            updateStats();
+        }
+
+        function removeOperatorItem(opName) {
+            operatorList = operatorList.filter(o => o !== opName);
+            saveOperatorList();
+
+            if (popoverSelectedOperator === opName) {
+                popoverSelectedOperator = '';
+            }
+            renderPopoverOperatorBadges();
+
+            jobs.forEach(job => {
+                if (job.operator === opName) {
+                    applyJobUpdate(job.id, { operator: '' });
+                }
+            });
+            renderTable();
+        }
+
+        function renderPopoverOperatorBadges() {
+            const box = document.getElementById('popoverOperatorBadges');
+            if (!box) return;
+            const list = Array.from(new Set([...operatorList, popoverSelectedOperator].filter(Boolean)));
+            if (!list.length) {
+                box.innerHTML = `<span class="text-[10px] text-slate-500 italic">Belum ada operator. Klik + Input.</span>`;
+                return;
+            }
+            box.innerHTML = list.map(op => {
+                const active = popoverSelectedOperator === op;
+                const cls = active
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold ring-1 ring-emerald-400/30'
+                    : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200';
+                return `
+                    <span class="inline-flex items-center rounded-md border text-[10px] transition ${cls}">
+                        <button
+                            type="button"
+                            onclick="selectPopoverOperator('${escapeAttr(op)}')"
+                            aria-pressed="${active}"
+                            class="pl-2 pr-1 py-1 cursor-pointer"
+                        >${escapeHtml(op)}</button>
+                        <button
+                            type="button"
+                            onclick="event.stopPropagation(); removeOperatorItem('${escapeAttr(op)}')"
+                            class="pr-1.5 pl-0.5 py-1 text-slate-500 hover:text-rose-400 font-bold leading-none cursor-pointer"
+                            title="Hapus ${escapeAttr(op)}"
+                        >&times;</button>
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function selectPopoverOperator(opName) {
+            popoverSelectedOperator = popoverSelectedOperator === opName ? '' : opName;
+            renderPopoverOperatorBadges();
+        }
+
+        function addOperatorBadgeFlow() {
+            const name = prompt('Masukkan nama operator / pekerja:');
+            if (!name || !name.trim()) return;
+            const clean = name.trim();
+            if (!operatorList.includes(clean)) {
+                operatorList.push(clean);
+                saveOperatorList();
+            }
+            popoverSelectedOperator = clean;
+            renderPopoverOperatorBadges();
+            renderTable();
+        }
+
+        function recalcPopoverSisa() {
+            if (!activeProgressJobId) return;
+            const job = jobs.find(j => String(j.id) === String(activeProgressJobId));
+            if (!job) return;
+            const doneVal = document.getElementById('progCapaianInput')?.value || '';
+            const sisaEl = document.getElementById('progSisaInput');
+            if (sisaEl) {
+                sisaEl.value = computeRemainingQty(job.jumlah, doneVal, '');
+            }
+        }
+
+        function quickSelectRowOperator(jobId, opName) {
+            const job = jobs.find(j => String(j.id) === String(jobId));
+            if (!job) return;
+            const nextOp = job.operator === opName ? '' : opName;
+            applyJobUpdate(jobId, { operator: nextOp });
+        }
+
+        function renderMobileCards(filtered) {
+            const container = document.getElementById('mobileCardsProduksi');
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-slate-900/60 surface-card border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500 italic">Belum ada job pada Produksi &amp; Finishing.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((job) => {
+                const safeId = escapeHtml(job.id);
+                const sum = getJobSummary(job);
+                const st = job.stages || {};
+                const remQty = computeRemainingQty(job.jumlah, job.capaianSelesai, job.sisaQty);
+                const dlInfo = formatDeadlineInfo(job.deadline);
+
+                const stageBtnsHtml = stageDefinitions.map(s => {
+                    const mode = st[s.key] || 'none';
+                    let cls = 'bg-slate-900/80 text-slate-300 border-slate-700 hover:text-white';
+                    let prefix = '';
+                    if (mode === 'proses') {
+                        cls = 'bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold';
+                        prefix = '▶ ';
+                    } else if (mode === 'selesai') {
+                        cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold';
+                        prefix = '✓ ';
+                    }
+                    const lamToggle = s.key === 'laminasi'
+                        ? `<button type="button" onclick="toggleLaminasiType('${safeId}')" class="mobile-touch-btn px-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold cursor-pointer">${escapeHtml(job.laminasiType || 'Dof')}</button>`
+                        : '';
+
+                    return `
+                        <span class="inline-flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onclick="cycleStage('${safeId}', '${escapeAttr(s.key)}')"
+                                class="mobile-touch-btn px-3 rounded-xl border text-xs transition cursor-pointer ${cls}"
+                            >${prefix}${escapeHtml(s.label)}</button>
+                            ${lamToggle}
+                        </span>
+                    `;
+                }).join('');
+
+                const opChipsSource = Array.from(new Set([...operatorList, job.operator].filter(Boolean)));
+                const opBadgesHtml = opChipsSource.map(op => {
+                    const active = job.operator === op;
+                    const cls = active
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold'
+                        : 'bg-slate-900/80 text-slate-400 border-slate-700 hover:text-slate-200';
+                    return `
+                        <button
+                            type="button"
+                            onclick="quickSelectRowOperator('${safeId}', '${escapeAttr(op)}')"
+                            class="mobile-touch-btn px-3 rounded-xl border text-xs transition cursor-pointer ${cls}"
+                        >${escapeHtml(op)}</button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-slate-900/70 surface-card border border-slate-800 rounded-2xl p-4 space-y-3 shadow">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-emerald-400 font-bold text-[11px]">${escapeHtml(job.outlet || '-')}</span>
+                                    ${dlInfo.daysText ? `<span class="text-[11px] font-mono ${dlInfo.cls}">${escapeHtml(dlInfo.daysText)} (${escapeHtml(dlInfo.dateText)})</span>` : ''}
+                                </div>
+                                <h4 class="text-sm font-bold text-white modal-title mt-1 leading-snug">${escapeHtml(job.deskripsi || '-')}</h4>
+                            </div>
+                            <button type="button" onclick="deleteJob('${safeId}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-semibold cursor-pointer">Hapus</button>
+                        </div>
+
+                        <div class="text-[11px] text-slate-300 flex flex-wrap gap-x-3 gap-y-1 bg-slate-950/60 surface-muted px-3 py-2 rounded-xl border border-slate-800/80 font-mono">
+                            <span>Bahan: <strong class="text-white">${escapeHtml(job.bahan || '-')}</strong></span>
+                            <span>Order: <strong class="text-emerald-400">${escapeHtml(job.jumlah || '-')}</strong></span>
+                            ${remQty ? `<span>Sisa: <strong class="text-amber-300">${escapeHtml(remQty)}</strong></span>` : ''}
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tahapan (Tap untuk ubah)</span>
+                                <button type="button" data-job-id="${safeId}" class="btn-open-stage text-xs text-emerald-400 font-semibold hover:underline cursor-pointer">+ Tahap</button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${stageBtnsHtml || `<span class="text-[11px] text-slate-500 italic">Belum ada tahap</span>`}
+                            </div>
+                        </div>
+
+                        ${(sum.label || job.nextAction) ? `
+                            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                ${sum.label ? `<span class="px-2.5 py-1 rounded-lg border font-semibold ${sum.cls}">${escapeHtml(sum.label)}</span>` : ''}
+                                ${job.nextAction ? `<span class="text-emerald-300 font-medium">Next: ${escapeHtml(job.nextAction)}</span>` : ''}
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Operator &bull; Sore: <span class="text-emerald-400 font-mono">${escapeHtml(job.capaianSelesai || '-')}</span></span>
+                                <button type="button" data-job-id="${safeId}" class="btn-open-progress px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold cursor-pointer">+ Progres</button>
+                            </div>
+                            ${opBadgesHtml ? `<div class="flex flex-wrap gap-1.5">${opBadgesHtml}</div>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <input
+                                type="text"
+                                value="${escapeAttr(job.catatan || '')}"
+                                placeholder="Catatan / kendala..."
+                                onchange="updateJobField('${safeId}', 'catatan', this.value)"
+                                class="mobile-touch-btn flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+                            >
+                            <button
+                                type="button"
+                                data-job-id="${safeId}"
+                                class="btn-eye-note mobile-touch-btn px-3 bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-400 border border-slate-700 hover:border-sky-500/40 rounded-xl text-sm leading-none transition cursor-pointer"
+                                title="Lihat / Edit Catatan Lengkap"
+                            >&#128065;</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBodyProduksi');
+            const searchVal = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const tahapFilter = document.getElementById('filterTahapSelect')?.value || 'SEMUA';
+            const outletFilter = document.getElementById('filterOutletSelect')?.value || 'SEMUA';
+
+            const filtered = jobs.filter(job => {
+                const sum = getJobSummary(job);
+                const tabMatch = currentTab === 'semua' ? true :
+                                 currentTab === 'selesai' ? sum.state === 'selesai' : sum.state !== 'selesai';
+                const tahapMatch = tahapFilter === 'SEMUA' || ((job.stages && job.stages[tahapFilter]) && job.stages[tahapFilter] !== 'none');
+                const outletMatch = outletFilter === 'SEMUA' || (job.outlet || '').toUpperCase() === outletFilter;
+                const searchMatch = (job.deskripsi || '').toLowerCase().includes(searchVal) ||
+                                    (job.outlet || '').toLowerCase().includes(searchVal) ||
+                                    (job.operator || '').toLowerCase().includes(searchVal) ||
+                                    (job.nextAction || '').toLowerCase().includes(searchVal) ||
+                                    (job.catatan || '').toLowerCase().includes(searchVal);
+                return tabMatch && tahapMatch && outletMatch && searchMatch;
+            });
+
+            renderMobileCards(filtered);
+
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-slate-500 italic">Belum ada job pada Produksi &amp; Finishing.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((job, idx) => {
+                const safeId = escapeHtml(job.id);
+                const sum = getJobSummary(job);
+                const st = job.stages || {};
+                const remQty = computeRemainingQty(job.jumlah, job.capaianSelesai, job.sisaQty);
+                const dlInfo = formatDeadlineInfo(job.deadline);
+
+                const stageBtnsHtml = stageDefinitions.map(s => {
+                    const mode = st[s.key] || 'none';
+                    let cls = 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200';
+                    let prefix = '';
+                    if (mode === 'proses') {
+                        cls = 'bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold';
+                        prefix = '▶ ';
+                    } else if (mode === 'selesai') {
+                        cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold';
+                        prefix = '✓ ';
+                    }
+                    const lamToggle = s.key === 'laminasi'
+                        ? `<button type="button" onclick="toggleLaminasiType('${safeId}')" class="px-1.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px] font-semibold cursor-pointer hover:bg-amber-500/20" title="Ganti Dof / Glossy">${escapeHtml(job.laminasiType || 'Dof')}</button>`
+                        : '';
+
+                    return `
+                        <span class="inline-flex items-center gap-1">
+                            <span class="inline-flex items-center rounded-md border text-[10px] leading-tight transition whitespace-nowrap ${cls}">
+                                <button
+                                    type="button"
+                                    onclick="cycleStage('${safeId}', '${escapeAttr(s.key)}')"
+                                    class="pl-2 pr-1 py-1 cursor-pointer"
+                                    title="Klik untuk ganti: - / Proses / Selesai"
+                                >${prefix}${escapeHtml(s.label)}</button>
+                                <button
+                                    type="button"
+                                    onclick="event.stopPropagation(); removeStageDefinition('${escapeAttr(s.key)}')"
+                                    class="pr-1.5 pl-0.5 py-1 text-slate-500 hover:text-rose-400 font-bold leading-none cursor-pointer"
+                                    title="Hapus tahapan ${escapeAttr(s.label)}"
+                                >&times;</button>
+                            </span>
+                            ${lamToggle}
+                        </span>
+                    `;
+                }).join('');
+
+                const opChipsSource = Array.from(new Set([...operatorList, job.operator].filter(Boolean)));
+                const opBadgesHtml = opChipsSource.map(op => {
+                    const active = job.operator === op;
+                    const cls = active
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold'
+                        : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200';
+                    return `
+                        <span class="inline-flex items-center rounded border text-[10px] transition ${cls}">
+                            <button
+                                type="button"
+                                onclick="quickSelectRowOperator('${safeId}', '${escapeAttr(op)}')"
+                                class="pl-1.5 pr-1 py-0.5 cursor-pointer"
+                            >${escapeHtml(op)}</button>
+                            <button
+                                type="button"
+                                onclick="event.stopPropagation(); removeOperatorItem('${escapeAttr(op)}')"
+                                class="pr-1 pl-0.5 py-0.5 text-slate-500 hover:text-rose-400 font-bold leading-none cursor-pointer"
+                                title="Hapus operator ${escapeAttr(op)}"
+                            >&times;</button>
+                        </span>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="p-3.5 text-center font-mono text-slate-400">${idx + 1}</td>
+                        <td class="p-3.5 whitespace-nowrap font-bold text-white modal-title">${escapeHtml(job.outlet || '-')}</td>
+                        <td class="p-3.5 min-w-[210px] max-w-[260px] font-semibold text-white modal-title">${escapeHtml(job.deskripsi || '-')}</td>
+                        <td class="p-3.5 whitespace-nowrap">
+                            <div class="text-slate-200 font-medium">${escapeHtml(job.bahan || '-')}</div>
+                            <div class="text-[11px] text-emerald-400 font-mono">Order: ${escapeHtml(job.jumlah || '-')}</div>
+                            ${remQty ? `<div class="text-[10px] text-amber-300 font-mono">Sisa: ${escapeHtml(remQty)}</div>` : ''}
+                        </td>
+                        <td class="p-3.5 whitespace-nowrap font-mono text-[11px] text-slate-300">
+                            ${escapeHtml(job.tglMasuk || '-')}
+                        </td>
+                        <td class="p-3.5 whitespace-nowrap font-mono text-[11px]">
+                            <div class="${dlInfo.cls}">${escapeHtml(dlInfo.dateText)}</div>
+                            ${dlInfo.daysText ? `<div class="text-[10px] ${dlInfo.cls}">${escapeHtml(dlInfo.daysText)}</div>` : ''}
+                        </td>
+                        <td class="p-3.5 min-w-[320px] max-w-[400px] space-y-1.5">
+                            ${stageBtnsHtml ? `<div class="flex flex-wrap gap-1.5">${stageBtnsHtml}</div>` : ''}
+                            <div class="flex items-center gap-2 pt-0.5">
+                                <button type="button" data-job-id="${safeId}" class="btn-open-stage text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Input</button>
+                            </div>
+                        </td>
+                        <td class="p-3.5 min-w-[180px] space-y-1">
+                            ${sum.label ? `<span class="inline-block px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${sum.cls}">${escapeHtml(sum.label)}</span>` : ''}
+                            ${job.nextAction ? `<div class="text-[10px] text-emerald-300 font-medium leading-snug">Next: ${escapeHtml(job.nextAction)}</div>` : `<div class="text-[10px] text-slate-500">-</div>`}
+                        </td>
+                        <td class="p-3.5 min-w-[185px] space-y-1.5">
+                            ${opBadgesHtml ? `<div class="flex flex-wrap gap-1">${opBadgesHtml}</div>` : ''}
+                            <div class="text-[10px] text-emerald-400 font-mono">Sore: ${escapeHtml(job.capaianSelesai || '-')}</div>
+                            <button
+                                type="button"
+                                data-job-id="${safeId}"
+                                class="btn-open-progress px-2 py-0.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 rounded-md text-[10px] font-semibold transition cursor-pointer"
+                            >+ Progres / Operator</button>
+                        </td>
+                        <td class="p-3.5 min-w-[190px] max-w-[240px]">
+                            <div class="flex items-center gap-1.5">
+                                <input
+                                    type="text"
+                                    value="${escapeAttr(job.catatan || '')}"
+                                    placeholder="Catatan / kendala..."
+                                    onchange="updateJobField('${safeId}', 'catatan', this.value)"
+                                    class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500"
+                                >
+                                <button
+                                    type="button"
+                                    data-job-id="${safeId}"
+                                    class="btn-eye-note shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-400 border border-slate-700 hover:border-sky-500/40 rounded-lg text-xs leading-none transition cursor-pointer"
+                                    title="Lihat / Edit Catatan Lengkap"
+                                >&#128065;</button>
+                            </div>
+                        </td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <button type="button" onclick="deleteJob('${safeId}')" class="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[11px] transition cursor-pointer">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function applyJobUpdate(id, updateObj) {
+            let updatedTarget = null;
+            const target = jobs.find(j => String(j.id) === String(id));
+            if (target) {
+                Object.assign(target, updateObj);
+                updatedTarget = target;
+                saveCache();
+                renderTable();
+                updateStats();
+            }
+            if (db) {
+                db.ref('rgi_finishing_jobs/' + id).update(updateObj).catch(() => {});
+                db.ref('rgi_produksi_finishing_jobs/' + id).update(updateObj).catch(() => {});
+            }
+            if (updatedTarget) {
+                syncToStatusProduksi(updatedTarget);
+            }
+        }
+
+        function updateJobField(id, field, val) {
+            applyJobUpdate(id, { [field]: val });
+        }
+
+        function cycleStage(id, stageKey) {
+            const job = jobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+            const order = ['none', 'proses', 'selesai'];
+            const cur = (job.stages && job.stages[stageKey]) || 'none';
+            const next = order[(order.indexOf(cur) + 1) % order.length];
+            const nextStages = { ...(job.stages || {}), [stageKey]: next };
+            applyJobUpdate(id, { stages: nextStages });
+        }
+
+        function toggleLaminasiType(id) {
+            const job = jobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+            const nextType = (job.laminasiType || 'Dof') === 'Dof' ? 'Glossy' : 'Dof';
+            applyJobUpdate(id, { laminasiType: nextType });
+        }
+
+        function updateStats() {
+            const total = jobs.length;
+            let proses = 0, antrian = 0, selesai = 0;
+            jobs.forEach(j => {
+                const s = getJobSummary(j).state;
+                if (s === 'proses') proses++;
+                else if (s === 'selesai') selesai++;
+                else antrian++;
+            });
+            document.getElementById('statTotal').innerText = total;
+            document.getElementById('statProses').innerText = proses;
+            document.getElementById('statAntrian').innerText = antrian;
+            document.getElementById('statSelesai').innerText = selesai;
+        }
+
+        function openProgressPopover(triggerEl, jobId) {
+            const job = jobs.find(j => String(j.id) === String(jobId));
+            const pop = document.getElementById('progressPopover');
+            if (!job || !pop) return;
+
+            if (activeProgressJobId === String(jobId) && !pop.classList.contains('hidden')) {
+                closeProgressPopover();
+                return;
+            }
+            closeAllPopovers('progressPopover');
+            activeProgressJobId = String(jobId);
+            popoverSelectedOperator = job.operator || '';
+
+            document.getElementById('progressPopoverTitle').innerText = `Progres & Operator • ${job.outlet || 'Job'}`;
+            const doneInput = document.getElementById('progCapaianInput');
+            const sisaInput = document.getElementById('progSisaInput');
+            doneInput.value = job.capaianSelesai || '';
+            sisaInput.value = computeRemainingQty(job.jumlah, job.capaianSelesai, job.sisaQty);
+            document.getElementById('progNextActionInput').value = job.nextAction || '';
+            renderPopoverOperatorBadges();
+
+            positionPopoverNearTrigger(pop, triggerEl);
+            doneInput.focus();
+        }
+
+        function closeProgressPopover() {
+            const pop = document.getElementById('progressPopover');
+            if (pop) { pop.classList.remove('block'); pop.classList.add('hidden'); }
+            activeProgressJobId = null;
+            popoverSelectedOperator = '';
+        }
+
+        function saveProgressPopover() {
+            if (!activeProgressJobId) return;
+            const job = jobs.find(j => String(j.id) === String(activeProgressJobId));
+            const capaianVal = (document.getElementById('progCapaianInput')?.value || '').trim();
+            const manualSisa = (document.getElementById('progSisaInput')?.value || '').trim();
+            const computedSisa = computeRemainingQty(job ? job.jumlah : '', capaianVal, manualSisa);
+
+            applyJobUpdate(activeProgressJobId, {
+                capaianSelesai: capaianVal,
+                operator: popoverSelectedOperator,
+                sisaQty: computedSisa,
+                nextAction: (document.getElementById('progNextActionInput')?.value || '').trim()
+            });
+            closeProgressPopover();
+        }
+
+        function openNotePopover(triggerEl, jobId) {
+            const job = jobs.find(j => String(j.id) === String(jobId));
+            const pop = document.getElementById('notePopover');
+            const ta = document.getElementById('notePopoverTextarea');
+            const title = document.getElementById('notePopoverTitle');
+            if (!job || !pop || !ta) return;
+
+            if (activeNoteJobId === String(jobId) && !pop.classList.contains('hidden')) {
+                closeNotePopover();
+                return;
+            }
+            closeAllPopovers('notePopover');
+            activeNoteJobId = String(jobId);
+            if (title) title.innerText = `Catatan • ${job.outlet || 'Job'}`;
+            ta.value = job.catatan || '';
+
+            positionPopoverNearTrigger(pop, triggerEl);
+            ta.focus();
+        }
+
+        function closeNotePopover() {
+            const pop = document.getElementById('notePopover');
+            if (pop) { pop.classList.remove('block'); pop.classList.add('hidden'); }
+            activeNoteJobId = null;
+        }
+
+        function saveNotePopover() {
+            if (!activeNoteJobId) return;
+            const val = (document.getElementById('notePopoverTextarea')?.value || '').trim();
+            applyJobUpdate(activeNoteJobId, { catatan: val });
+            closeNotePopover();
+        }
+
+        function bukaModalTambahJob() {
+            const m = document.getElementById('modalTambahJob');
+            if (m) {
+                const todayIso = new Date().toISOString().slice(0, 10);
+                const tglMasukEl = document.getElementById('inputTglMasuk');
+                if (tglMasukEl && !tglMasukEl.value) tglMasukEl.value = todayIso;
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        }
+
+        function tutupModalTambahJob() {
+            const m = document.getElementById('modalTambahJob');
+            if (m) { m.classList.remove('flex'); m.classList.add('hidden'); document.getElementById('formTambahJob').reset(); }
+        }
+
+        function simpanJobManual(e) {
+            e.preventDefault();
+            const opVal = document.getElementById('inputOperator').value.trim();
+            if (opVal && !operatorList.includes(opVal)) {
+                operatorList.push(opVal);
+                saveOperatorList();
+            }
+            const newJob = normalizeJob({
+                id: 'PF-' + Date.now(),
+                outlet: document.getElementById('inputOutlet').value,
+                tglMasuk: document.getElementById('inputTglMasuk').value || '',
+                deadline: document.getElementById('inputDeadline').value || '',
+                deskripsi: document.getElementById('inputDeskripsi').value.trim(),
+                bahan: document.getElementById('inputBahan').value.trim() || '-',
+                jumlah: document.getElementById('inputJumlah').value.trim() || '-',
+                operator: opVal,
+                nextAction: document.getElementById('inputNextAction').value.trim(),
+                catatan: document.getElementById('inputCatatan').value.trim(),
+                createdAt: Date.now()
+            }, '');
+            jobs.unshift(newJob);
+            saveCache();
+            syncToStatusProduksi(newJob);
+            populateOutletFilter();
+            renderTable();
+            updateStats();
+            if (db) {
+                db.ref('rgi_produksi_finishing_jobs/' + newJob.id).set(newJob).finally(() => tutupModalTambahJob());
+            } else {
+                tutupModalTambahJob();
+            }
+        }
+
+        function deleteJob(id) {
+            if (!confirm('Hapus job ini?')) return;
+            const targetJobObj = jobs.find(j => String(j.id) === String(id));
+            const linkedProdId = targetJobObj ? String(targetJobObj.sourceJobId || targetJobObj.id) : '';
+            if (activeNoteJobId === String(id)) closeNotePopover();
+            if (activeProgressJobId === String(id)) closeProgressPopover();
+            if (activeStageJobId === String(id)) closeStagePopover();
+            jobs = jobs.filter(j => String(j.id) !== String(id));
+            saveCache();
+            populateOutletFilter();
+            renderTable();
+            updateStats();
+            if (db) {
+                db.ref('rgi_finishing_jobs/' + id).remove().catch(() => {});
+                db.ref('rgi_produksi_finishing_jobs/' + id).remove().catch(() => {});
+                if (linkedProdId && String(linkedProdId) !== String(id)) {
+                    db.ref('rgi_status_produksi_jobs/' + linkedProdId).update({
+                        finishingStatus: '',
+                        statusProduksi: '',
+                        updatedAt: Date.now()
+                    }).catch(() => {});
+                }
+            }
+        }
+
+        function exportProduksiCSV() {
+            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,SisaQty,TglMasuk,Deadline,Operator,CapaianSore,NextAction,PosisiTerakhir,Catatan\n";
+            jobs.forEach((j, i) => {
+                const sum = getJobSummary(j).label;
+                const rem = computeRemainingQty(j.jumlah, j.capaianSelesai, j.sisaQty);
+                csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${rem.replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${(j.operator||'').replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${(j.nextAction||'').replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Laporan_Produksi_Finishing.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function initFirebaseListeners() {
+            if (!db) {
+                updateConnectionBadge(false, 'Mode Offline (Local Cache)');
+                return;
+            }
+            const finishingMap = new Map();
+            const pfMap = new Map();
+
+            const syncAll = () => {
+                const merged = new Map();
+                finishingMap.forEach((v, k) => merged.set(k, v));
+                pfMap.forEach((v, k) => merged.set(k, { ...(merged.get(k) || {}), ...v }));
+                jobs = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                saveCache();
+                populateOutletFilter();
+                renderTable();
+                updateStats();
+            };
+
+            const attachPath = (path, targetMap) => {
+                db.ref(path).on('value', (snap) => {
+                    updateConnectionBadge(true, 'Tersinkron Realtime Cloud');
+                    targetMap.clear();
+                    const val = snap.val();
+                    if (val && typeof val === 'object') {
+                        Object.entries(val).forEach(([k, item]) => {
+                            const norm = normalizeJob(item, k);
+                            targetMap.set(norm.id, norm);
+                        });
+                    }
+                    syncAll();
+                }, () => updateConnectionBadge(false, 'Koneksi Terputus (Cache Lokal)'));
+            };
+
+            attachPath('rgi_finishing_jobs', finishingMap);
+            attachPath('rgi_produksi_finishing_jobs', pfMap);
+
+            db.ref('rgi_pf_stage_defs_v2').on('value', (snap) => {
+                if (snap.exists() && Array.isArray(snap.val())) {
+                    stageDefinitions = snap.val();
+                    localStorage.setItem('rgi_pf_stage_defs_v2', JSON.stringify(stageDefinitions));
+                    populateTahapFilter();
+                    renderTable();
+                }
+            });
+
+            db.ref('rgi_pf_operators_v2').on('value', (snap) => {
+                if (snap.exists() && Array.isArray(snap.val())) {
+                    operatorList = snap.val();
+                    localStorage.setItem('rgi_pf_operators_v2', JSON.stringify(operatorList));
+                    renderTable();
+                    renderPopoverOperatorBadges();
+                }
+            });
+
+            db.ref('rgi_status_produksi_jobs').on('value', (snap) => {
+                const val = snap.val();
+                if (!val) return;
+                let changed = false;
+                Object.entries(val).forEach(([k, prodItem]) => {
+                    if (!prodItem) return;
+                    jobs.forEach(localJob => {
+                        const matchId = String(localJob.sourceJobId || localJob.id) === String(prodItem.id || k);
+                        if (matchId) {
+                            const nextDesc = prodItem.deskripsi ?? localJob.deskripsi;
+                            const nextBahan = prodItem.bahan ?? localJob.bahan;
+                            const nextQty = prodItem.jumlah ?? localJob.jumlah;
+                            const nextDl = prodItem.deadline ?? localJob.deadline;
+                            const nextNote = prodItem.catatanProduksi ?? localJob.catatan;
+                            const nextTglMasuk = prodItem.orderMasuk ?? localJob.tglMasuk;
+                            if (
+                                nextDesc !== localJob.deskripsi ||
+                                nextBahan !== localJob.bahan ||
+                                nextQty !== localJob.jumlah ||
+                                nextDl !== localJob.deadline ||
+                                nextNote !== localJob.catatan ||
+                                nextTglMasuk !== localJob.tglMasuk
+                            ) {
+                                localJob.deskripsi = nextDesc;
+                                localJob.bahan = nextBahan;
+                                localJob.jumlah = nextQty;
+                                localJob.deadline = nextDl;
+                                localJob.catatan = nextNote;
+                                localJob.tglMasuk = nextTglMasuk;
+                                changed = true;
+                            }
+                        }
+                    });
+                });
+                if (changed) {
+                    saveCache();
+                    populateOutletFilter();
+                    renderTable();
+                    updateStats();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyThemeUI();
+            applyMobilePreviewUI();
+            jobs = loadCache();
+            populateTahapFilter();
+            populateOutletFilter();
+            renderTable();
+            updateStats();
+            initFirebaseListeners();
+
+            const bindActionContainer = (el) => {
+                if (!el) return;
+                el.addEventListener('click', (e) => {
+                    const eye = e.target.closest('.btn-eye-note');
+                    if (eye) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openNotePopover(eye, eye.getAttribute('data-job-id'));
+                        return;
+                    }
+                    const progBtn = e.target.closest('.btn-open-progress');
+                    if (progBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openProgressPopover(progBtn, progBtn.getAttribute('data-job-id'));
+                        return;
+                    }
+                    const stageBtn = e.target.closest('.btn-open-stage');
+                    if (stageBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openStagePopover(stageBtn, stageBtn.getAttribute('data-job-id'));
+                    }
+                });
+            };
+
+            bindActionContainer(document.getElementById('tableBodyProduksi'));
+            bindActionContainer(document.getElementById('mobileCardsProduksi'));
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        document.addEventListener('click', (e) => {
+            const pop = document.getElementById('notePopover');
+            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('.btn-eye-note')) {
+                closeNotePopover();
+            }
+            const progPop = document.getElementById('progressPopover');
+            if (progPop && !progPop.classList.contains('hidden') && !progPop.contains(e.target) && !e.target.closest('.btn-open-progress')) {
+                closeProgressPopover();
+            }
+            const stagePop = document.getElementById('stagePopover');
+            if (stagePop && !stagePop.classList.contains('hidden') && !stagePop.contains(e.target) && !e.target.closest('.btn-open-stage')) {
+                closeStagePopover();
+            }
+        });
+    </script>
+</body>
+</html>
