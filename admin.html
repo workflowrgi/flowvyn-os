@@ -101,6 +101,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer">
+                        <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                        <span id="themeLabel">Mode Terang</span>
+                    </button>
                     <a href="Home.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
                         <i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i> Menu Utama
                     </a>
@@ -319,10 +323,17 @@
         const firebaseConfig = {
             databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
         };
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+            }
+        } catch (err) {
+            console.error("Admin Firebase init error:", err);
         }
-        const db = firebase.database();
 
         const DEFAULT_SYS_CREDS = { username: "admin", password: "123" };
         const DEFAULT_ADMIN_PIN = "rgiadmin";
@@ -381,6 +392,37 @@
             creditText: DEFAULT_CREDIT_TEXT,
             photos: []
         };
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
+
+        function applyThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('themeIcon')?.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            const lbl = document.getElementById('themeLabel');
+            if (lbl) lbl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            safeCreateIcons();
+        }
+
+        function toggleThemeMode() {
+            const next = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', next);
+            localStorage.setItem('antrian_desain_theme', next ? 'dark' : 'light');
+            applyThemeUI();
+        }
+
+        function isEditingLandingText() {
+            const active = document.activeElement;
+            const section = document.getElementById('sectionLanding');
+            return Boolean(active && section && section.contains(active));
+        }
 
         function normalizePhotosArray(rawPhotos) {
             if (!rawPhotos) return [];
@@ -516,20 +558,22 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            applyThemeUI();
             syncFromCloud();
             if (sessionStorage.getItem('flowvyn_admin_unlocked') === 'true') {
                 showWorkspace();
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         });
 
         function syncFromCloud() {
+            if (!db) return;
             try {
                 db.ref('flowvyn_rgi_admin_security').on('value', (snap) => {
                     if (snap.exists() && snap.val().adminPin) {
                         localStorage.setItem('flowvyn_rgi_admin_pin', String(snap.val().adminPin).trim());
                         const pinEl = document.getElementById('secAdminPin');
-                        if (pinEl) pinEl.value = getAdminPin();
+                        if (pinEl && document.activeElement !== pinEl) pinEl.value = getAdminPin();
                     }
                 });
 
@@ -540,7 +584,11 @@
                             password: String(snap.val().password).trim()
                         };
                         localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify(cloudCreds));
-                        populateSecurityForms();
+                        const userEl = document.getElementById('secSysUser');
+                        const passEl = document.getElementById('secSysPass');
+                        if (document.activeElement !== userEl && document.activeElement !== passEl) {
+                            populateSecurityForms();
+                        }
                     }
                 });
 
@@ -558,9 +606,15 @@
                         try {
                             localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(landingState));
                         } catch (storageErr) {}
-                        const creditEl = document.getElementById('cfgCreditText');
-                        if (creditEl && document.activeElement !== creditEl) {
-                            creditEl.value = landingState.creditText;
+                        if (!isEditingLandingText()) {
+                            document.getElementById('cfgGreetingTitle').value = landingState.greetingTitle || "";
+                            document.getElementById('cfgGreetingMessage').value = landingState.greetingMessage || "";
+                            document.getElementById('cfgHeroTitle').value = landingState.heroTitle || "";
+                            document.getElementById('cfgHeroSubtitle').value = landingState.heroSubtitle || "";
+                            document.getElementById('cfgVision').value = landingState.vision || "";
+                            document.getElementById('cfgMissions').value = (landingState.missions || []).join("\n");
+                            document.getElementById('cfgCreditText').value = landingState.creditText || DEFAULT_CREDIT_TEXT;
+                            renderCultureEditor();
                         }
                         renderGalleryGrid();
                     }
@@ -578,7 +632,7 @@
                 input.type = 'password';
                 icon.setAttribute('data-lucide', 'eye');
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function unlockAdminPage(e) {
@@ -611,7 +665,7 @@
             document.getElementById('adminWorkspace').classList.remove('hidden');
             document.getElementById('adminWorkspace').classList.add('flex');
             populateAllForms();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function switchSection(section) {
@@ -633,7 +687,7 @@
                     secEl.classList.add('hidden');
                 }
             });
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function populateAllForms() {
@@ -675,7 +729,7 @@
                 </div>
             `).join('');
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function syncCultureInputsToState() {
@@ -870,7 +924,7 @@
 
             if (photos.length === 0) {
                 grid.innerHTML = `<p class="text-slate-400 italic col-span-full py-4 text-center">Belum ada foto tersimpan. Pilih file gambar di atas untuk mengunggah foto.</p>`;
-                if (typeof lucide !== 'undefined') lucide.createIcons();
+                safeCreateIcons();
                 return;
             }
 
@@ -885,7 +939,7 @@
                 </div>
             `).join('');
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function persistLandingState(doneCallback) {
@@ -896,6 +950,11 @@
                     const liteState = { ...landingState, photos: [] };
                     localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(liteState));
                 } catch (err2) {}
+            }
+
+            if (!db) {
+                if (typeof doneCallback === 'function') doneCallback(null);
+                return;
             }
 
             try {
@@ -917,12 +976,14 @@
             try {
                 localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify(payload));
             } catch (storageErr) {}
-            try {
-                db.ref('flowvyn_rgi_auth_config').set({
-                    ...payload,
-                    updatedAt: new Date().toISOString()
-                });
-            } catch (err) {}
+            if (db) {
+                try {
+                    db.ref('flowvyn_rgi_auth_config').set({
+                        ...payload,
+                        updatedAt: new Date().toISOString()
+                    });
+                } catch (err) {}
+            }
 
             showFeedback('feedbackSysCreds', `Akun sistem diperbarui (${username}).`);
         }
@@ -931,12 +992,14 @@
             try {
                 localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify(DEFAULT_SYS_CREDS));
             } catch (storageErr) {}
-            try {
-                db.ref('flowvyn_rgi_auth_config').set({
-                    ...DEFAULT_SYS_CREDS,
-                    updatedAt: new Date().toISOString()
-                });
-            } catch (err) {}
+            if (db) {
+                try {
+                    db.ref('flowvyn_rgi_auth_config').set({
+                        ...DEFAULT_SYS_CREDS,
+                        updatedAt: new Date().toISOString()
+                    });
+                } catch (err) {}
+            }
             populateSecurityForms();
             showFeedback('feedbackSysCreds', 'Akun sistem dikembalikan ke pengaturan awal.');
         }
@@ -949,18 +1012,21 @@
             try {
                 localStorage.setItem('flowvyn_rgi_admin_pin', newPin);
             } catch (storageErr) {}
-            try {
-                db.ref('flowvyn_rgi_admin_security').set({
-                    adminPin: newPin,
-                    updatedAt: new Date().toISOString()
-                });
-            } catch (err) {}
+            if (db) {
+                try {
+                    db.ref('flowvyn_rgi_admin_security').set({
+                        adminPin: newPin,
+                        updatedAt: new Date().toISOString()
+                    });
+                } catch (err) {}
+            }
 
             showFeedback('feedbackAdminPin', 'Password khusus Modul Admin berhasil diperbarui.');
         }
 
         function showFeedback(elementId, message) {
             const el = document.getElementById(elementId);
+            if (!el) return;
             el.innerText = message;
             el.classList.remove('hidden');
             setTimeout(() => el.classList.add('hidden'), 4000);
