@@ -91,7 +91,7 @@
             </div>
 
             <div class="pt-2 flex flex-wrap justify-center gap-3">
-                <a href="index.html?login=1" class="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold shadow-xl shadow-emerald-600/20 transition-all flex items-center gap-2.5">
+                <a href="index.html" class="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold shadow-xl shadow-emerald-600/20 transition-all flex items-center gap-2.5">
                     <span>Masuk ke Portal Sistem</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
@@ -108,7 +108,7 @@
                         <i data-lucide="compass" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 block">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 block">Arah &amp; Tujuan</span>
                         <h2 class="text-lg font-bold text-white modal-title">Visi Ruang Grafis Indonesia</h2>
                     </div>
                 </div>
@@ -124,7 +124,7 @@
                         <i data-lucide="target" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-purple-400 block">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-purple-400 block">Langkah Strategis</span>
                         <h2 class="text-lg font-bold text-white modal-title">Misi Ruang Grafis Indonesia</h2>
                     </div>
                 </div>
@@ -151,7 +151,7 @@
                         <i data-lucide="sparkles" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Nilai Inti Tim</span>
                         <h2 class="text-lg font-bold text-white modal-title">Budaya Kerja Ruang Grafis Indonesia</h2>
                     </div>
                 </div>
@@ -234,7 +234,7 @@
         <div class="max-w-3xl w-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
             <img id="lightboxPhotoImg" src="" alt="Preview Foto" class="w-full max-h-[80vh] object-contain bg-slate-950">
             <div class="p-3.5 flex justify-end border-t border-slate-800">
-                <button onclick="closeGalleryLightbox()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl cursor-pointer">Tutup</button>
+                <button type="button" onclick="closeGalleryLightbox()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl cursor-pointer">Tutup</button>
             </div>
         </div>
     </div>
@@ -251,10 +251,17 @@
         const firebaseConfig = {
             databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
         };
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+            }
+        } catch (err) {
+            console.error("Landing Firebase init error:", err);
         }
-        const db = firebase.database();
 
         const DEFAULT_CREDIT_HEADING = "Dibuat dan Dirancang oleh TIM TERBAIK RGI";
         const DEFAULT_CREDIT_MEMBERS = "Habib · Andika · Oka · Fahmi · Nasamah · Shella · Annisa";
@@ -308,6 +315,18 @@
             { icon: "heart-handshake", color: "text-rose-400" },
             { icon: "zap", color: "text-teal-400" }
         ];
+
+        let currentPhotosCache = [];
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
 
         function normalizePhotosArray(rawPhotos) {
             if (!rawPhotos) return [];
@@ -374,7 +393,7 @@
             const labelEl = document.getElementById('themeLabel');
             if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function toggleThemeMode() {
@@ -470,10 +489,8 @@
                 `).join('');
             }
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
-
-        let currentPhotosCache = [];
 
         function openGalleryLightbox(index) {
             const p = currentPhotosCache[index];
@@ -490,6 +507,12 @@
             modal.classList.remove('flex');
         }
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeGalleryLightbox();
+            }
+        });
+
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, s => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -501,27 +524,29 @@
             const localData = getLandingState();
             renderLandingPage(localData);
 
-            try {
-                db.ref('flowvyn_rgi_landing_config').on('value', (snap) => {
-                    if (snap.exists()) {
-                        const cloudVal = snap.val();
-                        const merged = {
-                            ...DEFAULT_LANDING_DATA,
-                            ...cloudVal,
-                            creditText: parseCreditParts(cloudVal.creditText).raw,
-                            missions: Array.isArray(cloudVal.missions) ? cloudVal.missions : DEFAULT_LANDING_DATA.missions,
-                            culture: Array.isArray(cloudVal.culture) && cloudVal.culture.length ? cloudVal.culture : DEFAULT_LANDING_DATA.culture,
-                            photos: normalizePhotosArray(cloudVal.photos)
-                        };
-                        try {
-                            localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(merged));
-                        } catch (e) {}
-                        renderLandingPage(merged);
-                    }
-                });
-            } catch (e) {}
+            if (db) {
+                try {
+                    db.ref('flowvyn_rgi_landing_config').on('value', (snap) => {
+                        if (snap.exists()) {
+                            const cloudVal = snap.val();
+                            const merged = {
+                                ...DEFAULT_LANDING_DATA,
+                                ...cloudVal,
+                                creditText: parseCreditParts(cloudVal.creditText).raw,
+                                missions: Array.isArray(cloudVal.missions) ? cloudVal.missions : DEFAULT_LANDING_DATA.missions,
+                                culture: Array.isArray(cloudVal.culture) && cloudVal.culture.length ? cloudVal.culture : DEFAULT_LANDING_DATA.culture,
+                                photos: normalizePhotosArray(cloudVal.photos)
+                            };
+                            try {
+                                localStorage.setItem('flowvyn_rgi_landing_config', JSON.stringify(merged));
+                            } catch (e) {}
+                            renderLandingPage(merged);
+                        }
+                    });
+                } catch (e) {}
+            }
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         });
 
         if ('serviceWorker' in navigator) {
@@ -529,7 +554,7 @@
                 navigator.serviceWorker.register('./sw.js').catch((err) => {
                     console.error('SW gagal daftar:', err);
                 });
-            });
+            }, { once: true });
         }
     </script>
 </body>
