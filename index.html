@@ -3,15 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>
-        (function () {
-            const params = new URLSearchParams(window.location.search);
-            const hasLoginBypass = params.has('login') || window.location.hash === '#admin-panel';
-            if (!hasLoginBypass) {
-                window.location.replace('./landing.html');
-            }
-        })();
-    </script>
     <title>Login Portal Sistem - Flowvyn™ OS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -34,21 +25,27 @@
         html:not(.dark) .text-slate-400 { color: #475569; }
         html:not(.dark) input { background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
     </style>
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="icon-192.png">
-    <meta name="theme-color" content="#020617">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="theme-color" content="#020617">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between transition-colors font-sans selection:bg-purple-500 selection:text-white">
 
     <!-- TOPBAR -->
     <header class="border-b border-slate-900 bg-slate-950/85 backdrop-blur-md px-6 py-4">
-        <div class="max-w-6xl mx-auto w-full flex justify-between items-center">
+        <div class="max-w-6xl mx-auto w-full flex flex-wrap justify-between items-center gap-3">
             <a href="landing.html" class="flex items-center gap-2.5 text-xs font-semibold text-slate-300 hover:text-white transition">
                 <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i> Kembali ke Halaman Tim
             </a>
-            <a href="admin.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-2">
-                <i data-lucide="sliders" class="w-4 h-4"></i> Modul Admin
-            </a>
+            <div class="flex items-center gap-2">
+                <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
+                    <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                    <span id="themeLabel">Mode Terang</span>
+                </button>
+                <a href="admin.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4"></i> Modul Admin
+                </a>
+            </div>
         </div>
     </header>
 
@@ -112,12 +109,45 @@
         const firebaseConfig = {
             databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
         };
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+            }
+        } catch (err) {
+            console.error("Login Firebase init error:", err);
         }
-        const db = firebase.database();
 
         const DEFAULT_CREDS = { username: "admin", password: "123" };
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
+
+        function applyThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const iconEl = document.getElementById('themeIcon');
+            const labelEl = document.getElementById('themeLabel');
+            if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            safeCreateIcons();
+        }
+
+        function toggleThemeMode() {
+            const nextIsDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', nextIsDark);
+            localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
+            applyThemeUI();
+        }
 
         function getCredentials() {
             try {
@@ -145,32 +175,37 @@
                 return;
             }
 
-            try {
-                db.ref('flowvyn_rgi_auth_config').on('value', (snap) => {
-                    if (snap.exists()) {
-                        const val = snap.val();
-                        if (
-                            val &&
-                            typeof val.username === 'string' &&
-                            typeof val.password === 'string' &&
-                            val.username.trim() !== '' &&
-                            val.password.trim() !== ''
-                        ) {
-                            localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify({
-                                username: val.username.trim(),
-                                password: val.password.trim()
-                            }));
-                        }
-                    }
-                });
-            } catch (e) {}
+            applyThemeUI();
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (db) {
+                try {
+                    db.ref('flowvyn_rgi_auth_config').on('value', (snap) => {
+                        if (snap.exists()) {
+                            const val = snap.val();
+                            if (
+                                val &&
+                                typeof val.username === 'string' &&
+                                typeof val.password === 'string' &&
+                                val.username.trim() !== '' &&
+                                val.password.trim() !== ''
+                            ) {
+                                localStorage.setItem('flowvyn_rgi_auth_creds', JSON.stringify({
+                                    username: val.username.trim(),
+                                    password: val.password.trim()
+                                }));
+                            }
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            safeCreateIcons();
         });
 
         function togglePasswordVisibility() {
             const passwordInput = document.getElementById('loginPassword');
             const eyeIcon = document.getElementById('eyeIcon');
+            if (!passwordInput || !eyeIcon) return;
             if (passwordInput.type === 'password') {
                 passwordInput.type = 'text';
                 eyeIcon.setAttribute('data-lucide', 'eye-off');
@@ -178,7 +213,7 @@
                 passwordInput.type = 'password';
                 eyeIcon.setAttribute('data-lucide', 'eye');
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function handleLogin(event) {
@@ -217,7 +252,7 @@
                 navigator.serviceWorker.register('./sw.js').catch((err) => {
                     console.error('SW gagal daftar:', err);
                 });
-            });
+            }, { once: true });
         }
     </script>
 </body>
