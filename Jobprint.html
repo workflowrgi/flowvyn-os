@@ -54,9 +54,9 @@
         }
         window.dispatchEvent(new Event('firebase-ready'));
     </script>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <meta name="theme-color" content="#020617">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#020617">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors">
 
@@ -104,10 +104,12 @@
     <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
     <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
+        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
         <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
+        <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
         <a href="Jobprint.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Job Print</a>
         <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
-        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
+        <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
@@ -133,6 +135,60 @@
             </div>
         </div>
 
+        <!-- AKUMULASI CETAK KERTAS / STIKER (HARIAN, MINGGUAN, BULANAN) -->
+        <div class="bg-slate-900/50 surface-card border border-slate-800 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-white modal-title">Akumulasi Print Kertas &amp; Stiker</h2>
+                </div>
+                <span class="text-[11px] text-slate-400">Dihitung dari job yang sudah selesai / berjalan (sertakan angka qty pada keterangan/catatan, mis: <span class="text-emerald-400 font-mono">120 lbr stiker</span> atau <span class="text-sky-400 font-mono">500 kertas</span>)</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                <!-- Harian -->
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Hari Ini</span>
+                        <span id="labelTanggalHariIni" class="text-[10px] font-mono text-slate-400">-</span>
+                    </div>
+                    <div id="volHariIni" class="text-xl font-bold text-white modal-title tabular-nums font-mono">0 pcs/lbr</div>
+                    <div class="flex flex-wrap gap-2 text-[11px]">
+                        <span id="detailKertasHariIni" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono">Kertas: 0</span>
+                        <span id="detailStikerHariIni" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">Stiker: 0</span>
+                        <span id="jobsHariIni" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-mono">0 Job</span>
+                    </div>
+                </div>
+
+                <!-- Mingguan -->
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Minggu Ini</span>
+                        <span id="labelRentangMinggu" class="text-[10px] font-mono text-slate-400">-</span>
+                    </div>
+                    <div id="volMingguIni" class="text-xl font-bold text-white modal-title tabular-nums font-mono">0 pcs/lbr</div>
+                    <div class="flex flex-wrap gap-2 text-[11px]">
+                        <span id="detailKertasMinggu" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono">Kertas: 0</span>
+                        <span id="detailStikerMinggu" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">Stiker: 0</span>
+                        <span id="jobsMingguIni" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-mono">0 Job</span>
+                    </div>
+                </div>
+
+                <!-- Bulanan -->
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Bulan Ini</span>
+                        <span id="labelBulanIni" class="text-[10px] font-mono text-slate-400">-</span>
+                    </div>
+                    <div id="volBulanIni" class="text-xl font-bold text-white modal-title tabular-nums font-mono">0 pcs/lbr</div>
+                    <div class="flex flex-wrap gap-2 text-[11px]">
+                        <span id="detailKertasBulan" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono">Kertas: 0</span>
+                        <span id="detailStikerBulan" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">Stiker: 0</span>
+                        <span id="jobsBulanIni" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-mono">0 Job</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Tab & Filter -->
         <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800">
             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -148,7 +204,7 @@
 
         <!-- Tabel Utama Job Print -->
         <div class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl">
-            <table class="w-full text-xs text-left text-slate-300 min-w-[900px]">
+            <table class="w-full text-xs text-left text-slate-300 min-w-[980px]">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
                         <th class="py-3 px-3">No</th>
@@ -166,6 +222,24 @@
             </table>
         </div>
     </main>
+
+    <!-- POPOVER DETAIL / EDIT / SALIN KETERANGAN -->
+    <div id="ketRowPopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span id="ketPopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Detail &amp; Edit Keterangan</span>
+            <button type="button" onclick="closeKetPopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+        </div>
+        <textarea id="ketPopoverTextarea" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex items-center justify-between pt-0.5">
+            <button type="button" onclick="copyKetPopoverText()" class="px-2.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 border border-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1 transition">
+                <span>&#128203;</span> Salin
+            </button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="closeKetPopover()" class="px-2.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
+                <button type="button" onclick="saveKetPopoverText()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition">Simpan</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Floating Chat Button -->
     <div class="fixed bottom-6 right-6 z-40">
@@ -207,7 +281,7 @@
             <form id="formTambahPrint" onsubmit="simpanJobPrintManual(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Keterangan / Nama Job *</label>
-                    <input type="text" id="inputKeterangan" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Contoh: Cetak Banner Outdoor 3x1 Meter">
+                    <input type="text" id="inputKeterangan" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Contoh: Cetak 250 lembar Stiker Vinyl / Kertas A3+">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Operator Print</label>
@@ -215,7 +289,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Catatan / Instruksi Cetak</label>
-                    <textarea id="inputCatatan" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Jenis bahan, resolusi, jumlah cetak..."></textarea>
+                    <textarea id="inputCatatan" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" placeholder="Jenis bahan, jumlah lembar/pcs, resolusi..."></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
                     <button type="button" onclick="tutupModalTambahPrint()" class="px-4 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Batal</button>
@@ -232,7 +306,7 @@
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
-                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User & Posisi
+                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User &amp; Posisi
                 </h3>
                 <button type="button" onclick="closeUserManageModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
             </div>
@@ -251,7 +325,7 @@
             </form>
 
             <div>
-                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User & Posisi</p>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User &amp; Posisi</p>
                 <div id="manageUserListDisplay" class="max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
             </div>
 
@@ -269,6 +343,8 @@
             { name: 'AZAT', role: 'OPERATOR' },
             { name: 'ADMIN UTAMA', role: 'ADMIN' }
         ];
+
+        const PRINT_STATUS_ORDER = ['ANTRIAN', 'PROSES', 'SELESAI'];
 
         function normalizeUsers(raw) {
             if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USERS.slice();
@@ -288,6 +364,18 @@
         let globalChatList = JSON.parse(localStorage.getItem('flowvyn_print_global_chat') || '[]');
         if (!Array.isArray(globalChatList)) globalChatList = [];
         let currentTab = 'semua';
+        let activeKetKey = null;
+        let firebaseSyncInitialized = false;
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
 
         function applyThemeUI() {
             const isDark = document.documentElement.classList.contains('dark');
@@ -295,7 +383,7 @@
             const labelEl = document.getElementById('themeLabel');
             if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function toggleThemeMode() {
@@ -325,16 +413,23 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function escapeAttr(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
         window.addEventListener('firebase-ready', () => {
-            if (window.isFirebaseActive) {
+            if (window.isFirebaseActive && window.firebaseRefs && !firebaseSyncInitialized) {
+                firebaseSyncInitialized = true;
                 initFirebaseSync();
-            } else {
+            } else if (!window.isFirebaseActive) {
                 updateConnectionBadge(false, 'Mode Offline (Local Cache)');
-                setupUserDropdowns();
-                renderPrintData();
-                renderFloatingChatMessages();
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         });
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -345,15 +440,37 @@
                 currentUser = sessionUser;
                 saveUserPrefs();
             }
+
+            setupUserDropdowns();
+            renderPrintData();
+            renderFloatingChatMessages();
+            safeCreateIcons();
+
+            const tbody = document.getElementById('printTableBody');
+            if (tbody) {
+                tbody.addEventListener('click', (e) => {
+                    const eyeBtn = e.target.closest('.btn-eye-ket');
+                    if (eyeBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openKetPopover(eyeBtn, eyeBtn.getAttribute('data-job-key'));
+                    }
+                });
+            }
+
             setTimeout(() => {
                 if (!window.firebaseRefs) {
                     updateConnectionBadge(false, 'Mode Offline (Local Cache)');
-                    setupUserDropdowns();
-                    renderPrintData();
-                    renderFloatingChatMessages();
-                    if (typeof lucide !== 'undefined') lucide.createIcons();
                 }
-            }, 400);
+            }, 600);
+        });
+
+        document.addEventListener('click', (e) => {
+            const pop = document.getElementById('ketRowPopover');
+            if (!pop || pop.classList.contains('hidden')) return;
+            if (!pop.contains(e.target) && !e.target.closest('.btn-eye-ket')) {
+                closeKetPopover();
+            }
         });
 
         function initFirebaseSync() {
@@ -401,7 +518,7 @@
             localStorage.setItem('flowvyn_print_jobs', JSON.stringify(printJobs));
             if (window.isFirebaseActive && window.db && job && job.key) {
                 const { ref, set } = window.firebaseRefs;
-                set(ref(window.db, `flowvyn_print_jobs/${job.key}`), job);
+                set(ref(window.db, `flowvyn_print_jobs/${job.key}`), job).catch((err) => console.error(err));
             }
         }
 
@@ -409,7 +526,7 @@
             localStorage.setItem('flowvyn_print_jobs', JSON.stringify(printJobs));
             if (window.isFirebaseActive && window.db) {
                 const { ref, remove } = window.firebaseRefs;
-                remove(ref(window.db, `flowvyn_print_jobs/${key}`));
+                remove(ref(window.db, `flowvyn_print_jobs/${key}`)).catch((err) => console.error(err));
             }
         }
 
@@ -417,7 +534,7 @@
             localStorage.setItem('flowvyn_print_global_chat', JSON.stringify(globalChatList));
             if (window.isFirebaseActive && window.db) {
                 const { ref, push } = window.firebaseRefs;
-                push(ref(window.db, 'flowvyn_print_global_chat'), chatObj);
+                push(ref(window.db, 'flowvyn_print_global_chat'), chatObj).catch((err) => console.error(err));
             }
         }
 
@@ -473,6 +590,243 @@
             const ampm = hours >= 12 ? 'PM' : 'AM';
             hours = hours % 12 || 12;
             return `${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+        }
+
+        // --- PARSING TANGGAL & VOLUME KERTAS / STIKER ---
+        function parseJobDateObj(job) {
+            const raw = job.waktuSelesai || job.waktuMasuk || '';
+            const match = String(raw).match(/(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            }
+            return null;
+        }
+
+        function extractPrintQuantity(job) {
+            if (!job) return 0;
+            if (typeof job.qtyCetak === 'number' && job.qtyCetak > 0) return job.qtyCetak;
+
+            const combined = `${job.jumlah || ''} ${job.keterangan || ''} ${job.catatan || ''}`;
+            const unitMatch = combined.match(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(?:lembar|lbr|pcs|buah|sheet|kertas|stiker|sticker|roll|meter|m)\b/i);
+            if (unitMatch) {
+                const num = parseInt(unitMatch[1].replace(/[.,]/g, ''), 10);
+                if (!isNaN(num)) return num;
+            }
+
+            const numMatch = String(job.jumlah || '').match(/(\d{1,3}(?:[.,]\d{3})*|\d+)/);
+            if (numMatch) {
+                const num = parseInt(numMatch[1].replace(/[.,]/g, ''), 10);
+                if (!isNaN(num)) return num;
+            }
+            return 0;
+        }
+
+        function classifyMediaType(job) {
+            const text = `${job.bahan || ''} ${job.keterangan || ''} ${job.catatan || ''}`.toLowerCase();
+            if (text.includes('stiker') || text.includes('sticker') || text.includes('vinyl') || text.includes('ritrama') || text.includes('kromo') || text.includes('transparan')) {
+                return 'stiker';
+            }
+            return 'kertas';
+        }
+
+        function updatePrintAccumulations() {
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const dayOfWeek = (now.getDay() + 6) % 7;
+            const weekStart = new Date(todayStart);
+            weekStart.setDate(todayStart.getDate() - dayOfWeek);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+            const stats = {
+                day: { total: 0, kertas: 0, stiker: 0, jobs: 0 },
+                week: { total: 0, kertas: 0, stiker: 0, jobs: 0 },
+                month: { total: 0, kertas: 0, stiker: 0, jobs: 0 }
+            };
+
+            printJobs.forEach(job => {
+                const d = parseJobDateObj(job);
+                if (!d) return;
+                const isCountableStatus = job.status === 'SELESAI' || job.status === 'PROSES';
+                if (!isCountableStatus) return;
+
+                const qty = extractPrintQuantity(job);
+                const media = classifyMediaType(job);
+
+                if (d.getTime() === todayStart.getTime()) {
+                    stats.day.jobs += 1;
+                    stats.day.total += qty;
+                    stats.day[media] += qty;
+                }
+                if (d >= weekStart && d <= weekEnd) {
+                    stats.week.jobs += 1;
+                    stats.week.total += qty;
+                    stats.week[media] += qty;
+                }
+                if (d >= monthStart && d <= monthEnd) {
+                    stats.month.jobs += 1;
+                    stats.month.total += qty;
+                    stats.month[media] += qty;
+                }
+            });
+
+            const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+            const fmtDateShort = (dt) => `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+
+            const lblToday = document.getElementById('labelTanggalHariIni');
+            const lblWeek = document.getElementById('labelRentangMinggu');
+            const lblMonth = document.getElementById('labelBulanIni');
+            if (lblToday) lblToday.innerText = getFormattedDate();
+            if (lblWeek) lblWeek.innerText = `${fmtDateShort(weekStart)} - ${fmtDateShort(weekEnd)}`;
+            if (lblMonth) lblMonth.innerText = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+            document.getElementById('volHariIni').innerText = `${fmt(stats.day.total)} lbr/pcs`;
+            document.getElementById('detailKertasHariIni').innerText = `Kertas: ${fmt(stats.day.kertas)}`;
+            document.getElementById('detailStikerHariIni').innerText = `Stiker: ${fmt(stats.day.stiker)}`;
+            document.getElementById('jobsHariIni').innerText = `${stats.day.jobs} Job`;
+
+            document.getElementById('volMingguIni').innerText = `${fmt(stats.week.total)} lbr/pcs`;
+            document.getElementById('detailKertasMinggu').innerText = `Kertas: ${fmt(stats.week.kertas)}`;
+            document.getElementById('detailStikerMinggu').innerText = `Stiker: ${fmt(stats.week.stiker)}`;
+            document.getElementById('jobsMingguIni').innerText = `${stats.week.jobs} Job`;
+
+            document.getElementById('volBulanIni').innerText = `${fmt(stats.month.total)} lbr/pcs`;
+            document.getElementById('detailKertasBulan').innerText = `Kertas: ${fmt(stats.month.kertas)}`;
+            document.getElementById('detailStikerBulan').innerText = `Stiker: ${fmt(stats.month.stiker)}`;
+            document.getElementById('jobsBulanIni').innerText = `${stats.month.jobs} Job`;
+        }
+
+        // --- POPOVER DETAIL / EDIT / SALIN KETERANGAN ---
+        function openKetPopover(triggerEl, jobKey) {
+            const job = printJobs.find(j => String(j.key) === String(jobKey));
+            const pop = document.getElementById('ketRowPopover');
+            const ta = document.getElementById('ketPopoverTextarea');
+            const title = document.getElementById('ketPopoverTitle');
+            if (!job || !pop || !ta) return;
+
+            if (activeKetKey === String(jobKey) && !pop.classList.contains('hidden')) {
+                closeKetPopover();
+                return;
+            }
+
+            activeKetKey = String(jobKey);
+            if (title) title.innerText = `Keterangan • ${job.operator || 'Job Print'}`;
+            ta.value = job.keterangan || '';
+
+            pop.classList.remove('hidden');
+            pop.classList.add('block');
+
+            const rect = triggerEl.getBoundingClientRect();
+            const popRect = pop.getBoundingClientRect();
+            const margin = 8;
+            let left = Math.max(margin, Math.min(rect.left, window.innerWidth - popRect.width - margin));
+            let top = rect.bottom + 6;
+            if (top + popRect.height > window.innerHeight - margin) {
+                top = Math.max(margin, rect.top - popRect.height - 6);
+            }
+            pop.style.left = `${Math.round(left)}px`;
+            pop.style.top = `${Math.round(top)}px`;
+            ta.focus();
+        }
+
+        function closeKetPopover() {
+            const pop = document.getElementById('ketRowPopover');
+            if (pop) {
+                pop.classList.remove('block');
+                pop.classList.add('hidden');
+            }
+            activeKetKey = null;
+        }
+
+        function saveKetPopoverText() {
+            if (!activeKetKey) return;
+            const ta = document.getElementById('ketPopoverTextarea');
+            const val = (ta ? ta.value : '').trim();
+            updatePrintField(activeKetKey, 'keterangan', val);
+            closeKetPopover();
+        }
+
+        function copyKetPopoverText() {
+            const text = document.getElementById('ketPopoverTextarea')?.value || '';
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('Keterangan berhasil disalin!'));
+            }
+        }
+
+        function copyKeteranganByKey(key) {
+            const job = printJobs.find(j => String(j.key) === String(key));
+            const text = job ? (job.keterangan || '') : '';
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('Keterangan disalin ke clipboard!'));
+            }
+        }
+
+        // --- STATUS BADGES & TERUSKAN KE CUTTING ---
+        function getPrintStatusBadge(status) {
+            const st = String(status || 'ANTRIAN').toUpperCase();
+            if (st === 'SELESAI') {
+                return { label: '✓ SELESAI', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/60' };
+            }
+            if (st === 'PROSES') {
+                return { label: '▶ PROSES CETAK', cls: 'bg-sky-500/20 text-sky-300 border-sky-400/60' };
+            }
+            return { label: '⏳ ANTRIAN', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/60' };
+        }
+
+        function cyclePrintStatusBadge(key) {
+            const job = printJobs.find(j => String(j.key) === String(key));
+            if (!job) return;
+            const cur = String(job.status || 'ANTRIAN').toUpperCase();
+            const idx = PRINT_STATUS_ORDER.indexOf(cur);
+            const next = PRINT_STATUS_ORDER[(idx + 1) % PRINT_STATUS_ORDER.length];
+            updatePrintField(key, 'status', next);
+        }
+
+        function teruskanKeCutting(key) {
+            const job = printJobs.find(j => String(j.key) === String(key));
+            if (!job) return;
+
+            const nowDate = getFormattedDate();
+            const nowTime = getFormattedTime();
+            job.status = 'SELESAI';
+            if (!job.jamMulai) job.jamMulai = nowTime;
+            job.jamSelesai = nowTime;
+            job.waktuSelesai = nowDate;
+            saveJobToCloud(job);
+
+            const cuttingItem = {
+                key: 'CUT-' + Date.now(),
+                sourcePrintKey: job.key,
+                keterangan: job.keterangan || '',
+                sumberDesain: job.sumberDesain || '',
+                operator: job.operator || currentUser,
+                mesin: 'Mesin Cutting 1 (Innovatec)',
+                status: 'ANTRIAN',
+                waktuMasuk: nowDate,
+                jamMulai: '',
+                jamSelesai: '',
+                createdAt: Date.now()
+            };
+
+            try {
+                const cutCache = JSON.parse(localStorage.getItem('flowvyn_cutting_jobs') || '[]');
+                if (Array.isArray(cutCache)) {
+                    cutCache.unshift(cuttingItem);
+                    localStorage.setItem('flowvyn_cutting_jobs', JSON.stringify(cutCache));
+                }
+            } catch (e) {}
+
+            if (window.isFirebaseActive && window.db) {
+                const { ref, set } = window.firebaseRefs;
+                set(ref(window.db, `flowvyn_cutting_jobs/${cuttingItem.key}`), cuttingItem).catch((err) => console.error(err));
+            }
+
+            renderPrintData();
+            showToast(`"${job.keterangan}" diteruskan ke Job Cutting!`);
         }
 
         function toggleCurrentTime(key, field) {
@@ -562,7 +916,7 @@
                 localStorage.setItem('flowvyn_print_global_chat', JSON.stringify(globalChatList));
                 if (window.isFirebaseActive && window.db) {
                     const { ref, remove } = window.firebaseRefs;
-                    remove(ref(window.db, 'flowvyn_print_global_chat'));
+                    remove(ref(window.db, 'flowvyn_print_global_chat')).catch((err) => console.error(err));
                 }
                 renderFloatingChatMessages();
                 showToast('Chat dibersihkan!', 'info');
@@ -574,7 +928,7 @@
                 showToast('Tidak ada data job print untuk diekspor!', 'info');
                 return;
             }
-            let csvContent = "No,Keterangan Job,Ref Desain,Operator Print,Status,Waktu Masuk,Jam Mulai,Jam Selesai,Waktu Selesai\n";
+            let csvContent = "\uFEFFNo,Keterangan Job,Ref Desain,Operator Print,Status,QtyCetak,Media,Waktu Masuk,Jam Mulai,Jam Selesai,Waktu Selesai\n";
             printJobs.forEach((j, index) => {
                 const row = [
                     index + 1,
@@ -582,6 +936,8 @@
                     `"${(j.sumberDesain || '').replace(/"/g, '""')}"`,
                     `"${(j.operator || '').replace(/"/g, '""')}"`,
                     `"${(j.status || '').replace(/"/g, '""')}"`,
+                    extractPrintQuantity(j),
+                    classifyMediaType(j),
                     `"${(j.waktuMasuk || '').replace(/"/g, '""')}"`,
                     `"${(j.jamMulai || '').replace(/"/g, '""')}"`,
                     `"${(j.jamSelesai || '').replace(/"/g, '""')}"`,
@@ -612,6 +968,8 @@
             document.getElementById('statProses').innerText = printJobs.filter(j => j.status === 'PROSES').length;
             document.getElementById('statSelesai').innerText = printJobs.filter(j => j.status === 'SELESAI').length;
 
+            updatePrintAccumulations();
+
             let filtered = printJobs.filter(job => currentTab === 'semua' ? job.status !== 'SELESAI' : job.status === 'SELESAI');
             if (keyword) {
                 filtered = filtered.filter(j =>
@@ -632,32 +990,48 @@
             }
 
             tbody.innerHTML = filtered.map((job, index) => {
-                const safeKey = escapeHtml(job.key);
-                const safeKet = escapeHtml(job.keterangan || '-');
+                const safeKey = escapeAttr(job.key);
+                const safeKet = escapeAttr(job.keterangan || '');
                 const jamMulaiText = job.jamMulai || 'Klik Set';
                 const jamSelesaiText = job.jamSelesai || 'Klik Set';
                 const opSelectOptions = operatorsList.includes(job.operator)
                     ? operatorsList
                     : (job.operator ? [job.operator, ...operatorsList] : operatorsList);
+                const badgeInfo = getPrintStatusBadge(job.status);
 
                 return `
                     <tr class="hover:bg-slate-900/60 transition">
                         <td class="px-3 py-3.5 font-mono text-slate-500">${index + 1}</td>
-                        <td class="px-3 py-3.5 font-medium text-white modal-title">
-                            <div>${safeKet}</div>
-                            ${job.sumberDesain ? `<div class="text-[10px] text-emerald-400 font-mono mt-0.5">Ref Desain: ${escapeHtml(job.sumberDesain)}</div>` : ''}
+                        <td class="px-3 py-3.5 min-w-[240px] max-w-[340px] font-medium text-white modal-title">
+                            <div class="flex items-center gap-1.5">
+                                <input
+                                    type="text"
+                                    value="${safeKet}"
+                                    title="${safeKet}"
+                                    onchange="updatePrintField('${safeKey}', 'keterangan', this.value)"
+                                    class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-semibold text-white modal-title focus:outline-none"
+                                >
+                                <button
+                                    type="button"
+                                    data-job-key="${safeKey}"
+                                    class="btn-eye-ket shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/40 rounded-lg text-xs leading-none transition cursor-pointer"
+                                    title="Lihat / Edit / Salin Keterangan"
+                                >&#128065;</button>
+                            </div>
+                            ${job.sumberDesain ? `<div class="text-[10px] text-emerald-400 font-mono mt-0.5 px-2">Ref Desain: ${escapeHtml(job.sumberDesain)}</div>` : ''}
                         </td>
                         <td class="px-3 py-3.5">
                             <select onchange="updatePrintField('${safeKey}', 'operator', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200 focus:outline-none cursor-pointer">
-                                ${opSelectOptions.map(op => `<option value="${escapeHtml(op)}" ${job.operator === op ? 'selected' : ''}>${escapeHtml(op)}</option>`).join('')}
+                                ${opSelectOptions.map(op => `<option value="${escapeAttr(op)}" ${job.operator === op ? 'selected' : ''}>${escapeHtml(op)}</option>`).join('')}
                             </select>
                         </td>
-                        <td class="px-3 py-3.5">
-                            <select onchange="updatePrintField('${safeKey}', 'status', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs font-semibold ${job.status === 'SELESAI' ? 'text-emerald-400' : job.status === 'PROSES' ? 'text-blue-400' : 'text-amber-400'} focus:outline-none cursor-pointer">
-                                <option value="ANTRIAN" ${job.status === 'ANTRIAN' ? 'selected' : ''}>ANTRIAN</option>
-                                <option value="PROSES" ${job.status === 'PROSES' ? 'selected' : ''}>PROSES CETAK</option>
-                                <option value="SELESAI" ${job.status === 'SELESAI' ? 'selected' : ''}>SELESAI</option>
-                            </select>
+                        <td class="px-3 py-3.5 whitespace-nowrap">
+                            <button
+                                type="button"
+                                onclick="cyclePrintStatusBadge('${safeKey}')"
+                                class="px-2.5 py-1 rounded-full border text-[10px] font-bold tracking-wide transition hover:opacity-85 cursor-pointer ${badgeInfo.cls}"
+                                title="Klik untuk ganti status: ANTRIAN → PROSES CETAK → SELESAI"
+                            >${escapeHtml(badgeInfo.label)}</button>
                         </td>
                         <td class="px-3 py-3.5 font-mono text-[11px] text-slate-400">${escapeHtml(job.waktuMasuk || '-')}</td>
                         <td class="px-3 py-3.5 font-mono text-[11px] text-blue-400 cursor-pointer hover:underline" onclick="toggleCurrentTime('${safeKey}', 'jamMulai')">${escapeHtml(jamMulaiText)}</td>
@@ -667,14 +1041,18 @@
                                 <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Chat
                             </button>
                         </td>
-                        <td class="px-3 py-3.5 text-center">
-                            <button type="button" onclick="deletePrintJob('${safeKey}')" class="px-2.5 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition text-[11px] cursor-pointer">Hapus</button>
+                        <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="teruskanKeCutting('${safeKey}')" class="px-2.5 py-1 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Teruskan ke Job Cutting">&rarr; Cutting</button>
+                                <button type="button" onclick="copyKeteranganByKey('${safeKey}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[11px] transition cursor-pointer" title="Salin Keterangan">Salin</button>
+                                <button type="button" onclick="deletePrintJob('${safeKey}')" class="px-2.5 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition text-[11px] cursor-pointer">Hapus</button>
+                            </div>
                         </td>
                     </tr>
                 `;
             }).join('');
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function bukaModalTambahPrint() {
@@ -682,7 +1060,7 @@
             setupUserDropdowns();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function tutupModalTambahPrint() {
@@ -707,6 +1085,7 @@
             const newJob = {
                 key: 'PRT-' + Date.now(),
                 keterangan,
+                catatan,
                 operator,
                 status: 'ANTRIAN',
                 waktuMasuk: getFormattedDate(),
@@ -731,6 +1110,7 @@
                     job.waktuSelesai = getFormattedDate();
                 } else if (field === 'status' && value === 'PROSES' && !job.jamMulai) {
                     job.jamMulai = getFormattedTime();
+                    if (!job.waktuMasuk) job.waktuMasuk = getFormattedDate();
                 }
                 saveJobToCloud(job);
                 renderPrintData();
@@ -740,6 +1120,7 @@
 
         function deletePrintJob(key) {
             if (confirm('Yakin ingin menghapus job print ini?')) {
+                if (activeKetKey === String(key)) closeKetPopover();
                 printJobs = printJobs.filter(j => j.key !== key);
                 deleteJobFromCloud(key);
                 renderPrintData();
@@ -768,7 +1149,7 @@
             localStorage.setItem('antrian_desain_users', JSON.stringify(userList));
             if (window.isFirebaseActive && window.db) {
                 const { ref, set } = window.firebaseRefs;
-                set(ref(window.db, 'flowvyn_shared_users'), userList);
+                set(ref(window.db, 'flowvyn_shared_users'), userList).catch((err) => console.error(err));
             }
         }
 
@@ -778,7 +1159,7 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             renderManageUserList();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeUserManageModal() {
