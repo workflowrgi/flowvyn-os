@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flowvyn-rgi-v4';
+const CACHE_NAME = 'flowvyn-rgi-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
