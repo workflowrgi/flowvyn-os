@@ -18,22 +18,121 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
-        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
-        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
-        html:not(.dark) header h1, html:not(.dark) .modal-title { color: #0f172a; }
-        html:not(.dark) nav { background-color: #ffffff; border-color: #e2e8f0; }
-        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
-        html:not(.dark) .surface-muted { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
-        html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea {
-            background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a;
+        :root {
+            --sp-bg: #020617;
+            --sp-header: rgba(15, 23, 42, 0.85);
+            --sp-nav: #0f172a;
+            --sp-card: rgba(15, 23, 42, 0.72);
+            --sp-muted: #1e293b;
+            --sp-input: #020617;
+            --sp-thead: rgba(2, 6, 23, 0.75);
+            --sp-row-hover: rgba(30, 41, 59, 0.45);
+            --sp-border: #1e293b;
+            --sp-text: #f1f5f9;
+            --sp-text-strong: #ffffff;
+            --sp-text-muted: #94a3b8;
+            --sp-accent: #10b981;
+            --sp-accent-text: #34d399;
         }
-        html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
-        html:not(.dark) tbody tr { border-color: #e2e8f0; }
-        html:not(.dark) tbody tr:hover { background-color: #f8fafc; }
+
+        body {
+            background-color: var(--sp-bg) !important;
+            color: var(--sp-text) !important;
+        }
+
+        header {
+            background-color: var(--sp-header) !important;
+            border-color: var(--sp-border) !important;
+        }
+
+        nav {
+            background-color: var(--sp-nav) !important;
+            border-color: var(--sp-border) !important;
+        }
+
+        .surface-card {
+            background-color: var(--sp-card) !important;
+            border-color: var(--sp-border) !important;
+            color: var(--sp-text) !important;
+        }
+
+        .surface-muted {
+            background-color: var(--sp-muted) !important;
+            border-color: var(--sp-border) !important;
+            color: var(--sp-text) !important;
+        }
+
+        header h1, .modal-title {
+            color: var(--sp-text-strong) !important;
+        }
+
+        .text-slate-400, .text-slate-500 {
+            color: var(--sp-text-muted) !important;
+        }
+
+        .text-slate-200, .text-slate-300 {
+            color: var(--sp-text) !important;
+        }
+
+        input:not([type="color"]):not([type="checkbox"]),
+        select,
+        textarea {
+            background-color: var(--sp-input) !important;
+            border-color: var(--sp-border) !important;
+            color: var(--sp-text-strong) !important;
+        }
+
+        select option {
+            background-color: var(--sp-nav) !important;
+            color: var(--sp-text-strong) !important;
+        }
+
+        thead, thead tr {
+            background-color: var(--sp-thead) !important;
+            color: var(--sp-text-muted) !important;
+            border-color: var(--sp-border) !important;
+        }
+
+        tbody, tbody tr {
+            border-color: var(--sp-border) !important;
+        }
+
+        tbody tr:hover {
+            background-color: var(--sp-row-hover) !important;
+        }
+
+        html.custom-light-theme .text-emerald-400,
+        html.custom-light-theme .text-emerald-300 {
+            color: #047857 !important;
+        }
+        html.custom-light-theme .text-sky-400,
+        html.custom-light-theme .text-sky-300 {
+            color: #0369a1 !important;
+        }
+        html.custom-light-theme .text-amber-400,
+        html.custom-light-theme .text-amber-300 {
+            color: #b45309 !important;
+        }
+        html.custom-light-theme .text-indigo-300 {
+            color: #4338ca !important;
+        }
+        html.custom-light-theme .text-rose-400 {
+            color: #be123c !important;
+        }
+        html.custom-light-theme .vendor-badge-inactive {
+            background-color: var(--sp-muted) !important;
+            color: var(--sp-text-muted) !important;
+            border-color: var(--sp-border) !important;
+            opacity: 0.9 !important;
+        }
+        html.custom-light-theme .vendor-badge-active {
+            background-color: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
     </style>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <meta name="theme-color" content="#020617">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#020617">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors font-sans">
 
@@ -41,7 +140,7 @@
     <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
         <div class="max-w-[98%] mx-auto w-full flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
+                <div class="w-9 h-9 bg-slate-900 surface-muted border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
                     <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
                 </div>
                 <div>
@@ -60,6 +159,25 @@
                         <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
+
+                <!-- COLOR PICKER & PRESET TEMA -->
+                <div class="flex items-center gap-1.5 bg-slate-900 surface-muted border border-slate-800 px-2.5 py-1.5 rounded-xl" title="Pilih Warna Tampilan Dashboard">
+                    <i data-lucide="palette" class="w-3.5 h-3.5 text-pink-400 shrink-0"></i>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="applyCustomThemeColor('#020617')" class="w-4 h-4 rounded-full border border-slate-500 cursor-pointer hover:scale-110 transition" style="background:#020617" title="Gelap Default"></button>
+                        <button type="button" onclick="applyCustomThemeColor('#f8fafc')" class="w-4 h-4 rounded-full border border-slate-400 cursor-pointer hover:scale-110 transition" style="background:#f8fafc" title="Terang Bersih"></button>
+                        <button type="button" onclick="applyCustomThemeColor('#fce7f3')" class="w-4 h-4 rounded-full border border-pink-400 cursor-pointer hover:scale-110 transition" style="background:#fce7f3" title="Rose Pink Pastel"></button>
+                        <button type="button" onclick="applyCustomThemeColor('#f3e8ff')" class="w-4 h-4 rounded-full border border-purple-400 cursor-pointer hover:scale-110 transition" style="background:#f3e8ff" title="Lavender Pastel"></button>
+                        <button type="button" onclick="applyCustomThemeColor('#ffedd5')" class="w-4 h-4 rounded-full border border-orange-300 cursor-pointer hover:scale-110 transition" style="background:#ffedd5" title="Peach Cream"></button>
+                        <button type="button" onclick="applyCustomThemeColor('#dcfce7')" class="w-4 h-4 rounded-full border border-emerald-400 cursor-pointer hover:scale-110 transition" style="background:#dcfce7" title="Mint Pastel"></button>
+                        <button type="button" onclick="applyCustomThemeColor('#e0f2fe')" class="w-4 h-4 rounded-full border border-sky-400 cursor-pointer hover:scale-110 transition" style="background:#e0f2fe" title="Sky Blue Pastel"></button>
+                    </div>
+                    <label class="inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer pl-1 border-l border-slate-700/50" title="Pilih warna bebas">
+                        <input type="color" id="dashboardColorPicker" value="#020617" oninput="applyCustomThemeColor(this.value)" class="w-5 h-5 p-0 border-0 bg-transparent rounded cursor-pointer">
+                    </label>
+                    <button type="button" onclick="resetCustomThemeColor()" class="text-[10px] text-slate-400 hover:text-rose-400 px-1 cursor-pointer" title="Reset Warna Default">Reset</button>
+                </div>
+
                 <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                     <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                     <span id="themeLabel">Mode Terang</span>
@@ -77,19 +195,21 @@
         </div>
     </header>
 
-    <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
+    <!-- SUB NAVBAR ANTAR MODUL -->
     <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
-        <a href="antriandesain.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Antrian Desain</a>
-        <a href="Jobprint.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Job Print</a>
-        <a href="Jobcutting.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
         <a href="Statusproduksi.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Status Produksi</a>
+        <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
+        <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
+        <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+        <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
+        <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 p-4 sm:p-6 max-w-[98%] mx-auto w-full space-y-6">
-        
+
         <!-- KARTU STATISTIK RINGKASAN -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-5 rounded-2xl">
@@ -115,7 +235,7 @@
             <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                 <button type="button" onclick="setFilter('aktif')" id="btnFilterAktif" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer">Job Aktif</button>
                 <button type="button" onclick="setFilter('selesai')" id="btnFilterSelesai" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Selesai</button>
-                
+
                 <div class="flex items-center gap-1.5 ml-0 sm:ml-2 bg-slate-950 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl">
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider">Outlet:</span>
                     <select id="filterOutletSelect" onchange="renderProduksiData()" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
@@ -140,7 +260,7 @@
         <!-- TABEL UTAMA STATUS PRODUKSI -->
         <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs min-w-[1250px]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1380px]">
                     <thead>
                         <tr class="bg-slate-950/60 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
                             <th class="p-3.5 text-center w-12">No</th>
@@ -151,12 +271,11 @@
                             <th class="p-3.5">Order Masuk</th>
                             <th class="p-3.5">Deadline</th>
                             <th class="p-3.5">Ket Kasir</th>
-                            <th class="p-3.5 text-center">File Siap Print</th>
-                            <th class="p-3.5 text-center">File Master</th>
+                            <th class="p-3.5 text-center">Siap Pracetak</th>
                             <th class="p-3.5">Waktu Masuk</th>
                             <th class="p-3.5">Waktu Selesai</th>
-                            <th class="p-3.5">Vendor</th>
-                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5">Vendor (Multi)</th>
+                            <th class="p-3.5">Status &amp; Tahapan</th>
                             <th class="p-3.5 text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -166,7 +285,52 @@
         </div>
     </main>
 
-    <!-- FLOATING CHAT PANEL -->
+    <!-- POP-UP AUTENTIKASI LOCK DEADLINE (USER & PASSWORD) -->
+    <div id="deadlineAuthModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
+        <div class="bg-slate-900 surface-card border border-amber-500/40 rounded-2xl w-full max-w-xs p-4 shadow-2xl text-slate-100 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <span>🔓</span> Buka Kunci Deadline
+                </span>
+                <button type="button" onclick="closeDeadlineAuthModal()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+            </div>
+            <form id="deadlineAuthForm" onsubmit="submitDeadlineAuth(event)" class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">User</label>
+                    <input type="text" id="authDeadlineUser" required autocomplete="username" placeholder="Masukkan user..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Password</label>
+                    <input type="password" id="authDeadlinePw" required autocomplete="current-password" placeholder="Masukkan password..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <p id="authDeadlineError" class="text-[11px] text-rose-400 hidden">User atau password salah.</p>
+                <div class="flex justify-end gap-1.5 pt-1">
+                    <button type="button" onclick="closeDeadlineAuthModal()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
+                    <button type="submit" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-[11px] font-bold cursor-pointer transition">Buka Kunci</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- POPOVER LOKAL DESKRIPSI (MUNCUL DI DEKAT BARIS YANG DIKLIK) -->
+    <div id="descRowPopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span id="descPopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Detail &amp; Edit Deskripsi</span>
+            <button type="button" onclick="closeDescPopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+        </div>
+        <textarea id="descPopoverTextarea" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex items-center justify-between pt-0.5">
+            <button type="button" onclick="copyDescPopoverText()" class="px-2.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 border border-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1 transition">
+                <span>&#128203;</span> Salin
+            </button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="closeDescPopover()" class="px-2.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
+                <button type="button" onclick="saveDescPopoverText()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING CHAT PANEL (TANPA LAMPIRAN) -->
     <div id="floatingChatPanel" class="fixed bottom-24 right-6 w-80 md:w-96 bg-slate-900 surface-card border border-slate-800 rounded-2xl shadow-2xl hidden flex-col z-50 overflow-hidden">
         <div class="bg-slate-950 surface-muted px-4 py-3 border-b border-slate-800 flex justify-between items-center">
             <span class="text-xs font-bold text-white modal-title flex items-center gap-2">
@@ -178,17 +342,8 @@
             </div>
         </div>
         <div id="chatMessages" class="p-3 h-64 overflow-y-auto space-y-3 bg-slate-900/50 text-xs"></div>
-        <div id="chatPreviewContainer" class="px-3 pt-2 hidden bg-slate-950 border-t border-slate-800 items-center justify-between">
-            <div class="flex items-center gap-2">
-                <img id="chatPreviewImg" src="" alt="Preview lampiran" class="w-10 h-10 object-cover rounded-lg border border-slate-700">
-                <span id="chatPreviewName" class="text-[11px] text-slate-300 truncate max-w-[180px]"></span>
-            </div>
-            <button type="button" onclick="removeChatAttachment()" class="text-slate-400 hover:text-rose-400 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>
         <div class="p-3 bg-slate-950 surface-muted border-t border-slate-800 flex items-center gap-2">
-            <input type="file" id="chatFileInput" class="hidden" onchange="handleChatFileSelect(event)" accept="image/*">
-            <button type="button" onclick="document.getElementById('chatFileInput').click()" class="p-2 text-slate-400 hover:text-emerald-400 transition cursor-pointer"><i data-lucide="paperclip" class="w-4 h-4"></i></button>
-            <input type="text" id="chatInput" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Ketik pesan atau Ctrl+V screenshot..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+            <input type="text" id="chatInput" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Ketik pesan diskusi..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
             <button type="button" onclick="sendChatMessage()" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition cursor-pointer"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
         </div>
     </div>
@@ -199,82 +354,88 @@
 
     <!-- MODAL TAMBAH JOB PRODUKSI -->
     <div id="modalTambahProduksi" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 sticky top-0 z-10">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
                     <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Tambah Job Produksi Baru
                 </h3>
                 <button type="button" onclick="tutupModalTambahProduksi()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="formTambahProduksi" onsubmit="simpanJobProduksiManual(event)" class="p-5 space-y-4 text-xs">
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-slate-400">Outlet</label>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-slate-400 font-semibold">Outlet *</label>
                             <div class="space-x-2">
-                                <button type="button" onclick="tambahOpsiDropdown('inputOutlet')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
-                                <button type="button" onclick="hapusOpsiDropdown('inputOutlet')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Clear</button>
+                                <button type="button" onclick="tambahOpsiBadgeModal('outlet')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
+                                <button type="button" onclick="hapusOpsiBadgeModal('outlet')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Hapus</button>
                             </div>
                         </div>
-                        <select id="inputOutlet" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500"></select>
+                        <div id="modalOutletBadges" class="flex flex-wrap gap-1.5 bg-slate-950 surface-muted border border-slate-800 rounded-xl p-2.5 min-h-[42px]"></div>
                     </div>
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-slate-400">Bahan</label>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-slate-400 font-semibold">Bahan *</label>
                             <div class="space-x-2">
-                                <button type="button" onclick="tambahOpsiDropdown('inputBahan')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
-                                <button type="button" onclick="hapusOpsiDropdown('inputBahan')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Clear</button>
+                                <button type="button" onclick="tambahOpsiBadgeModal('bahan')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
+                                <button type="button" onclick="hapusOpsiBadgeModal('bahan')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Hapus</button>
                             </div>
                         </div>
-                        <select id="inputBahan" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500"></select>
+                        <div id="modalBahanBadges" class="flex flex-wrap gap-1.5 bg-slate-950 surface-muted border border-slate-800 rounded-xl p-2.5 min-h-[42px]"></div>
                     </div>
                 </div>
+
                 <div>
-                    <label class="block text-slate-400 mb-1">Deskripsi Pesanan *</label>
+                    <label class="block text-slate-400 mb-1 font-semibold">Deskripsi Pesanan *</label>
                     <textarea id="inputDeskripsi" rows="3" required placeholder="Nama customer & spesifikasi lengkap..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-slate-400 mb-1">Jumlah</label>
-                        <input type="text" id="inputJumlah" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                        <label class="block text-slate-400 mb-1 font-semibold">Jumlah</label>
+                        <input type="text" id="inputJumlah" placeholder="Contoh: 500 pcs" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
-                        <label class="block text-slate-400 mb-1">Deadline</label>
-                        <input type="text" id="inputDeadline" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-slate-400">Ket Kasir</label>
-                            <div class="space-x-1">
-                                <button type="button" onclick="tambahOpsiDropdown('inputKetKasir')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+Tambah</button>
-                                <button type="button" onclick="hapusOpsiDropdown('inputKetKasir')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times;Clear</button>
-                            </div>
-                        </div>
-                        <select id="inputKetKasir" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500"></select>
+                        <label class="block text-slate-400 mb-1 font-semibold">Deadline</label>
+                        <input type="date" id="inputDeadline" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-slate-400">Vendor</label>
-                            <div class="space-x-2">
-                                <button type="button" onclick="tambahOpsiDropdown('inputVendor')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
-                                <button type="button" onclick="hapusOpsiDropdown('inputVendor')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Clear</button>
-                            </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-slate-400 font-semibold">Ket Kasir *</label>
+                        <div class="space-x-2">
+                            <button type="button" onclick="tambahOpsiBadgeModal('ketKasir')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
+                            <button type="button" onclick="hapusOpsiBadgeModal('ketKasir')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Hapus</button>
                         </div>
-                        <select id="inputVendor" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500"></select>
                     </div>
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-slate-400">Status Awal</label>
-                            <div class="space-x-2">
-                                <button type="button" onclick="tambahOpsiDropdown('inputStatus')" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah</button>
-                                <button type="button" onclick="hapusOpsiDropdown('inputStatus')" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Clear</button>
-                            </div>
-                        </div>
-                        <select id="inputStatus" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500"></select>
-                    </div>
+                    <div id="modalKetKasirBadges" class="flex flex-wrap gap-1.5 bg-slate-950 surface-muted border border-slate-800 rounded-xl p-2.5 min-h-[42px]"></div>
                 </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-slate-400 font-semibold">Vendor (Bisa Pilih Lebih Dari Satu)</label>
+                        <div class="space-x-2">
+                            <button type="button" onclick="tambahOpsiVendorModal()" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Tambah Vendor</button>
+                            <button type="button" onclick="resetModalVendorSelection()" class="text-[10px] text-rose-400 hover:underline cursor-pointer">&times; Reset Pilihan</button>
+                        </div>
+                    </div>
+                    <div id="modalVendorBadges" class="flex flex-wrap gap-1.5 bg-slate-950 surface-muted border border-slate-800 rounded-xl p-2.5"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
+                    <div class="bg-slate-950 surface-muted border border-amber-500/30 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Status Awal (Order Baru):</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50">antrian</span>
+                    </div>
+                    <label class="flex items-center gap-2 bg-slate-950 surface-muted border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="inputSiapPracetak" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                        <span class="text-xs font-semibold text-emerald-400">Tandai Siap Pracetak</span>
+                    </label>
+                </div>
+
+                <p id="modalFormError" class="text-[11px] text-rose-400 hidden"></p>
+
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" onclick="tutupModalTambahProduksi()" class="px-4 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-xl font-semibold cursor-pointer">Batal</button>
                     <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow cursor-pointer">Simpan Job</button>
@@ -288,7 +449,7 @@
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
-                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User & Posisi
+                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Kelola User &amp; Posisi
                 </h3>
                 <button type="button" onclick="closeUserManageModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
             </div>
@@ -305,18 +466,13 @@
                 <button type="submit" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">+ Tambah User</button>
             </form>
             <div>
-                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User & Posisi</p>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Daftar User &amp; Posisi</p>
                 <div id="manageUserListDisplay" class="max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
             </div>
             <div class="flex justify-end border-t border-slate-800 pt-3">
                 <button type="button" onclick="closeUserManageModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
             </div>
         </div>
-    </div>
-
-    <!-- LIGHTBOX MODAL -->
-    <div id="lightboxModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden items-center justify-center p-4" onclick="closeLightbox()">
-        <img id="lightboxImg" src="" alt="Pratinjau gambar diskusi" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl border border-slate-800">
     </div>
 
     <script>
@@ -335,6 +491,10 @@
             console.error("Firebase init error:", err);
         }
 
+        const DEADLINE_LOCK_USER = "rgiadmin";
+        const DEADLINE_LOCK_PW = "11111";
+        const INITIAL_ORDER_STATUS = "antrian";
+
         const DEFAULT_USERS = [
             { name: 'FAHMI', role: 'OPERATOR' },
             { name: 'ANDIKA', role: 'OPERATOR' },
@@ -351,6 +511,132 @@
             status: ["antrian", "bahan", "cetak", "poly", "print", "selesai"]
         };
 
+        const VENDOR_ACTIVE_THEMES = [
+            "vendor-badge-active bg-indigo-500/20 text-indigo-300 border-indigo-400/70 ring-1 ring-indigo-400/30 font-bold opacity-100",
+            "vendor-badge-active bg-cyan-500/20 text-cyan-300 border-cyan-400/70 ring-1 ring-cyan-400/30 font-bold opacity-100",
+            "vendor-badge-active bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/70 ring-1 ring-fuchsia-400/30 font-bold opacity-100",
+            "vendor-badge-active bg-teal-500/20 text-teal-300 border-teal-400/70 ring-1 ring-teal-400/30 font-bold opacity-100",
+            "vendor-badge-active bg-amber-500/20 text-amber-300 border-amber-400/70 ring-1 ring-amber-400/30 font-bold opacity-100",
+            "vendor-badge-active bg-emerald-500/20 text-emerald-300 border-emerald-400/70 ring-1 ring-emerald-400/30 font-bold opacity-100"
+        ];
+        const VENDOR_INACTIVE_CLS = "vendor-badge-inactive bg-slate-900/60 text-slate-500 border-slate-800/80 opacity-60 hover:opacity-95 hover:text-slate-300";
+
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon warning:', err);
+            }
+        }
+
+        // --- COLOR PICKER & AUTO-CONTRAST ENGINE ---
+        function hexToRgb(hex) {
+            const clean = String(hex || '').replace('#', '').trim();
+            if (clean.length !== 6) return { r: 2, g: 6, b: 23 };
+            return {
+                r: parseInt(clean.slice(0, 2), 16),
+                g: parseInt(clean.slice(2, 4), 16),
+                b: parseInt(clean.slice(4, 6), 16)
+            };
+        }
+
+        function mixRgb(c1, c2, weight) {
+            const w = Math.max(0, Math.min(1, weight));
+            return {
+                r: Math.round(c1.r * (1 - w) + c2.r * w),
+                g: Math.round(c1.g * (1 - w) + c2.g * w),
+                b: Math.round(c1.b * (1 - w) + c2.b * w)
+            };
+        }
+
+        function rgbToStr(c, alpha = 1) {
+            return alpha < 1
+                ? `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`
+                : `rgb(${c.r}, ${c.g}, ${c.b})`;
+        }
+
+        function getRelativeLuminance(rgb) {
+            const transform = (v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * transform(rgb.r) + 0.7152 * transform(rgb.g) + 0.0722 * transform(rgb.b);
+        }
+
+        function applyCustomThemeColor(hexColor, save = true) {
+            const base = hexToRgb(hexColor);
+            const luminance = getRelativeLuminance(base);
+            const isLightBg = luminance > 0.36;
+            const white = { r: 255, g: 255, b: 255 };
+            const black = { r: 15, g: 23, b: 42 };
+            const root = document.documentElement;
+
+            if (isLightBg) {
+                const cardBg = mixRgb(base, white, 0.72);
+                const navBg = mixRgb(base, white, 0.82);
+                const mutedBg = mixRgb(base, black, 0.06);
+                const inputBg = mixRgb(base, white, 0.90);
+                const theadBg = mixRgb(base, black, 0.09);
+                const hoverBg = mixRgb(base, black, 0.05);
+                const borderCol = mixRgb(base, black, 0.18);
+
+                root.classList.remove('dark');
+                root.classList.add('custom-light-theme');
+                root.style.setProperty('--sp-bg', hexColor);
+                root.style.setProperty('--sp-header', rgbToStr(navBg, 0.92));
+                root.style.setProperty('--sp-nav', rgbToStr(navBg));
+                root.style.setProperty('--sp-card', rgbToStr(cardBg, 0.94));
+                root.style.setProperty('--sp-muted', rgbToStr(mutedBg));
+                root.style.setProperty('--sp-input', rgbToStr(inputBg));
+                root.style.setProperty('--sp-thead', rgbToStr(theadBg));
+                root.style.setProperty('--sp-row-hover', rgbToStr(hoverBg));
+                root.style.setProperty('--sp-border', rgbToStr(borderCol));
+                root.style.setProperty('--sp-text', '#1e293b');
+                root.style.setProperty('--sp-text-strong', '#0f172a');
+                root.style.setProperty('--sp-text-muted', '#475569');
+            } else {
+                const cardBg = mixRgb(base, white, 0.07);
+                const navBg = mixRgb(base, white, 0.05);
+                const mutedBg = mixRgb(base, white, 0.11);
+                const inputBg = mixRgb(base, black, 0.35);
+                const theadBg = mixRgb(base, black, 0.25);
+                const hoverBg = mixRgb(base, white, 0.09);
+                const borderCol = mixRgb(base, white, 0.16);
+
+                root.classList.add('dark');
+                root.classList.remove('custom-light-theme');
+                root.style.setProperty('--sp-bg', hexColor);
+                root.style.setProperty('--sp-header', rgbToStr(navBg, 0.88));
+                root.style.setProperty('--sp-nav', rgbToStr(navBg));
+                root.style.setProperty('--sp-card', rgbToStr(cardBg, 0.85));
+                root.style.setProperty('--sp-muted', rgbToStr(mutedBg));
+                root.style.setProperty('--sp-input', rgbToStr(inputBg));
+                root.style.setProperty('--sp-thead', rgbToStr(theadBg));
+                root.style.setProperty('--sp-row-hover', rgbToStr(hoverBg));
+                root.style.setProperty('--sp-border', rgbToStr(borderCol));
+                root.style.setProperty('--sp-text', '#f1f5f9');
+                root.style.setProperty('--sp-text-strong', '#ffffff');
+                root.style.setProperty('--sp-text-muted', '#94a3b8');
+            }
+
+            const picker = document.getElementById('dashboardColorPicker');
+            if (picker && /^#[0-9a-f]{6}$/i.test(hexColor)) {
+                picker.value = hexColor;
+            }
+            if (save) {
+                localStorage.setItem('status_produksi_custom_bg', hexColor);
+                localStorage.setItem('antrian_desain_theme', isLightBg ? 'light' : 'dark');
+            }
+            applyThemeUI();
+        }
+
+        function resetCustomThemeColor() {
+            localStorage.removeItem('status_produksi_custom_bg');
+            applyCustomThemeColor('#020617', true);
+        }
+
         function normalizeUsers(raw) {
             if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USERS.slice();
             return raw.map(u => {
@@ -362,6 +648,17 @@
             }).filter(u => u.name);
         }
 
+        function getJobVendorsArray(job) {
+            if (!job) return [];
+            if (Array.isArray(job.vendors)) {
+                return job.vendors.map(v => String(v || '').trim()).filter(Boolean);
+            }
+            if (typeof job.vendor === 'string' && job.vendor.trim()) {
+                return job.vendor.split(',').map(v => v.trim()).filter(Boolean);
+            }
+            return [];
+        }
+
         function loadOptionsMaster() {
             try {
                 const raw = localStorage.getItem('rgi_status_produksi_options');
@@ -371,7 +668,7 @@
                         outlet: Array.isArray(parsed.outlet) && parsed.outlet.length ? parsed.outlet : [...DEFAULT_OPTIONS_MASTER.outlet],
                         bahan: Array.isArray(parsed.bahan) && parsed.bahan.length ? parsed.bahan : [...DEFAULT_OPTIONS_MASTER.bahan],
                         ketKasir: Array.isArray(parsed.ketKasir) && parsed.ketKasir.length ? parsed.ketKasir : [...DEFAULT_OPTIONS_MASTER.ketKasir],
-                        vendor: Array.isArray(parsed.vendor) && parsed.vendor.length ? parsed.vendor : [...DEFAULT_OPTIONS_MASTER.vendor],
+                        vendor: Array.isArray(parsed.vendor) ? parsed.vendor : [...DEFAULT_OPTIONS_MASTER.vendor],
                         status: Array.isArray(parsed.status) && parsed.status.length ? parsed.status : [...DEFAULT_OPTIONS_MASTER.status]
                     };
                 }
@@ -382,7 +679,7 @@
         function saveOptionsMaster() {
             localStorage.setItem('rgi_status_produksi_options', JSON.stringify(optionsMaster));
             try {
-                if (db) db.ref('rgi_status_produksi_options').set(optionsMaster);
+                if (db) db.ref('rgi_status_produksi_options').set(optionsMaster).catch(() => {});
             } catch (e) {}
         }
 
@@ -395,7 +692,8 @@
         function loadProduksiCache() {
             try {
                 const raw = localStorage.getItem('rgi_status_produksi_cache');
-                return raw ? JSON.parse(raw) : [];
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
             } catch (e) {
                 return [];
             }
@@ -404,10 +702,15 @@
         let currentFilter = 'aktif';
         let userList = normalizeUsers(JSON.parse(localStorage.getItem('antrian_desain_users_v2') || 'null'));
         let currentUser = localStorage.getItem('antrian_desain_user') || (userList[0] ? userList[0].name : "ADMIN UTAMA");
-        let produksiJobs = [];
+        let produksiJobs = loadProduksiCache();
         let globalChatList = [];
-        let chatAttachmentBase64 = null;
         let optionsMaster = loadOptionsMaster();
+        let modalSelectedOutlet = '';
+        let modalSelectedBahan = '';
+        let modalSelectedKetKasir = '';
+        let modalSelectedVendors = [];
+        let activePopoverJobId = null;
+        let pendingUnlockJobId = null;
 
         function updateConnectionBadge(connected, label) {
             const dot = document.getElementById('firebaseStatusDot');
@@ -444,18 +747,23 @@
             const labelEl = document.getElementById('themeLabel');
             if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function toggleThemeMode() {
             const nextIsDark = !document.documentElement.classList.contains('dark');
-            document.documentElement.classList.toggle('dark', nextIsDark);
-            localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
-            applyThemeUI();
+            applyCustomThemeColor(nextIsDark ? '#020617' : '#f8fafc', true);
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            applyThemeUI();
+            const savedCustomBg = localStorage.getItem('status_produksi_custom_bg');
+            if (savedCustomBg) {
+                applyCustomThemeColor(savedCustomBg, false);
+            } else {
+                const isDark = document.documentElement.classList.contains('dark');
+                applyCustomThemeColor(isDark ? '#020617' : '#f8fafc', false);
+            }
+
             const sessionUser = (sessionStorage.getItem('rgi_user_name') || '').trim().toUpperCase();
             if (sessionUser && !userList.some(u => u.name === sessionUser)) {
                 userList.unshift({ name: sessionUser, role: 'ADMIN' });
@@ -464,12 +772,34 @@
             }
             initUsersDropdown();
             populateOutletFilterDropdown();
-            populateAllModalDropdowns();
-            produksiJobs = loadProduksiCache();
+            resetModalBadgesState();
+            renderAllModalBadges();
+
+            const tbody = document.getElementById("tableBodyProduksi");
+            if (tbody) {
+                tbody.addEventListener("click", (e) => {
+                    const eyeBtn = e.target.closest(".btn-eye-desc");
+                    if (eyeBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const jobId = eyeBtn.getAttribute("data-job-id");
+                        openDescPopover(eyeBtn, jobId);
+                    }
+                });
+            }
+
             renderProduksiData();
             updateStatistics();
             initFirebaseListeners();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
+        });
+
+        document.addEventListener("click", (e) => {
+            const popover = document.getElementById("descRowPopover");
+            if (!popover || popover.classList.contains("hidden")) return;
+            if (!popover.contains(e.target) && !e.target.closest(".btn-eye-desc")) {
+                closeDescPopover();
+            }
         });
 
         function saveUserPrefs() {
@@ -477,7 +807,7 @@
             localStorage.setItem('antrian_desain_current_user', currentUser);
             localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
             try {
-                if (db) db.ref('flowvyn_shared_users').set(userList);
+                if (db) db.ref('flowvyn_shared_users').set(userList).catch(() => {});
             } catch (e) {}
         }
 
@@ -508,25 +838,191 @@
             }
         }
 
-        function populateAllModalDropdowns() {
-            populateDropdownElement('inputOutlet', optionsMaster.outlet, "Pilih Outlet");
-            populateDropdownElement('inputBahan', optionsMaster.bahan, "Pilih Bahan");
-            populateDropdownElement('inputKetKasir', optionsMaster.ketKasir, "Pilih Ket Kasir");
-            populateDropdownElement('inputVendor', optionsMaster.vendor, "Pilih Vendor");
-            populateDropdownElement('inputStatus', optionsMaster.status, "Pilih Status Awal");
+        // --- BADGES UNTUK OUTLET, BAHAN, KET KASIR & VENDOR DI MODAL TAMBAH ---
+        function resetModalBadgesState() {
+            modalSelectedOutlet = '';
+            modalSelectedBahan = '';
+            modalSelectedKetKasir = '';
+            modalSelectedVendors = [];
+            const errEl = document.getElementById('modalFormError');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
         }
 
-        function populateDropdownElement(elementId, items, placeholder) {
-            const el = document.getElementById(elementId);
-            if (!el) return;
-            let html = `<option value="" disabled selected class="bg-slate-900 text-slate-500">-- ${escapeHtml(placeholder)} --</option>`;
-            html += items.map(item => `<option value="${escapeHtml(item)}" class="bg-slate-900 text-white">${escapeHtml(item)}</option>`).join('');
-            el.innerHTML = html;
+        function getSingleBadgeSelection(fieldKey) {
+            if (fieldKey === 'outlet') return modalSelectedOutlet;
+            if (fieldKey === 'bahan') return modalSelectedBahan;
+            if (fieldKey === 'ketKasir') return modalSelectedKetKasir;
+            return '';
+        }
+
+        function setSingleBadgeSelection(fieldKey, val) {
+            if (fieldKey === 'outlet') modalSelectedOutlet = val;
+            if (fieldKey === 'bahan') modalSelectedBahan = val;
+            if (fieldKey === 'ketKasir') modalSelectedKetKasir = val;
+        }
+
+        function getSingleBadgeContainerId(fieldKey) {
+            if (fieldKey === 'outlet') return 'modalOutletBadges';
+            if (fieldKey === 'bahan') return 'modalBahanBadges';
+            if (fieldKey === 'ketKasir') return 'modalKetKasirBadges';
+            return '';
+        }
+
+        function renderSingleSelectBadges(fieldKey) {
+            const containerId = getSingleBadgeContainerId(fieldKey);
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const list = optionsMaster[fieldKey] || [];
+            const selectedVal = getSingleBadgeSelection(fieldKey);
+
+            container.innerHTML = list.map((item, idx) => {
+                const isSelected = selectedVal === item;
+                const activeCls = VENDOR_ACTIVE_THEMES[idx % VENDOR_ACTIVE_THEMES.length];
+                return `
+                    <button
+                        type="button"
+                        onclick="selectSingleBadgeModal('${fieldKey}', '${escapeAttr(item)}')"
+                        aria-pressed="${isSelected}"
+                        class="px-2.5 py-1 rounded-md border text-[11px] leading-tight transition cursor-pointer ${isSelected ? activeCls : VENDOR_INACTIVE_CLS}"
+                    >${escapeHtml(item)}</button>
+                `;
+            }).join('');
+        }
+
+        function selectSingleBadgeModal(fieldKey, val) {
+            const current = getSingleBadgeSelection(fieldKey);
+            setSingleBadgeSelection(fieldKey, current === val ? '' : val);
+            renderSingleSelectBadges(fieldKey);
+        }
+
+        function tambahOpsiBadgeModal(fieldKey) {
+            const labelMap = { outlet: 'outlet', bahan: 'bahan', ketKasir: 'keterangan kasir' };
+            const newOpt = prompt(`Masukkan ${labelMap[fieldKey] || fieldKey} baru:`);
+            if (newOpt && newOpt.trim() !== "") {
+                const cleanVal = newOpt.trim();
+                if (!optionsMaster[fieldKey].includes(cleanVal)) {
+                    optionsMaster[fieldKey].push(cleanVal);
+                    saveOptionsMaster();
+                    if (fieldKey === 'outlet') populateOutletFilterDropdown();
+                }
+                setSingleBadgeSelection(fieldKey, cleanVal);
+                renderSingleSelectBadges(fieldKey);
+            }
+        }
+
+        function hapusOpsiBadgeModal(fieldKey) {
+            const selectedVal = getSingleBadgeSelection(fieldKey);
+            if (!selectedVal) {
+                alert("Klik terlebih dahulu badge yang ingin dihapus.");
+                return;
+            }
+            if (confirm(`Hapus opsi "${selectedVal}" dari daftar pilihan?`)) {
+                optionsMaster[fieldKey] = (optionsMaster[fieldKey] || []).filter(item => item !== selectedVal);
+                setSingleBadgeSelection(fieldKey, '');
+                saveOptionsMaster();
+                if (fieldKey === 'outlet') populateOutletFilterDropdown();
+                renderSingleSelectBadges(fieldKey);
+            }
+        }
+
+        function renderAllModalBadges() {
+            renderSingleSelectBadges('outlet');
+            renderSingleSelectBadges('bahan');
+            renderSingleSelectBadges('ketKasir');
+            renderModalVendorBadges();
+        }
+
+        function renderModalVendorBadges() {
+            const container = document.getElementById('modalVendorBadges');
+            if (!container) return;
+            const list = optionsMaster.vendor || [];
+            container.innerHTML = list.map((v, idx) => {
+                const isSelected = modalSelectedVendors.includes(v);
+                const activeCls = VENDOR_ACTIVE_THEMES[idx % VENDOR_ACTIVE_THEMES.length];
+                return `
+                    <span class="inline-flex items-center rounded-md border text-[11px] leading-tight overflow-hidden ${isSelected ? activeCls : VENDOR_INACTIVE_CLS}">
+                        <button
+                            type="button"
+                            onclick="toggleModalVendor('${escapeAttr(v)}')"
+                            aria-pressed="${isSelected}"
+                            class="px-2 py-1 transition cursor-pointer"
+                        >${escapeHtml(v)}</button>
+                        <button
+                            type="button"
+                            onclick="removeVendorOption('${escapeAttr(v)}')"
+                            class="px-1.5 py-1 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold"
+                            title="Hapus vendor dari daftar"
+                        >&times;</button>
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function toggleModalVendor(vendorName) {
+            if (modalSelectedVendors.includes(vendorName)) {
+                modalSelectedVendors = modalSelectedVendors.filter(x => x !== vendorName);
+            } else {
+                modalSelectedVendors.push(vendorName);
+            }
+            renderModalVendorBadges();
+        }
+
+        function resetModalVendorSelection() {
+            modalSelectedVendors = [];
+            renderModalVendorBadges();
+        }
+
+        function tambahOpsiVendorModal() {
+            const newOpt = prompt("Masukkan nama vendor baru:");
+            if (newOpt && newOpt.trim() !== "") {
+                const cleanVal = newOpt.trim();
+                if (!optionsMaster.vendor.includes(cleanVal)) {
+                    optionsMaster.vendor.push(cleanVal);
+                    saveOptionsMaster();
+                }
+                if (!modalSelectedVendors.includes(cleanVal)) {
+                    modalSelectedVendors.push(cleanVal);
+                }
+                renderModalVendorBadges();
+            }
+        }
+
+        function removeVendorOption(vendorName) {
+            if (!confirm(`Hapus vendor "${vendorName}" dari daftar vendor dan semua job?`)) return;
+            optionsMaster.vendor = (optionsMaster.vendor || []).filter(v => v !== vendorName);
+            modalSelectedVendors = modalSelectedVendors.filter(v => v !== vendorName);
+            saveOptionsMaster();
+
+            produksiJobs.forEach(job => {
+                const cur = getJobVendorsArray(job);
+                if (cur.includes(vendorName)) {
+                    const next = cur.filter(v => v !== vendorName);
+                    job.vendors = next;
+                    job.vendor = next.join(', ');
+                    if (db) {
+                        db.ref('rgi_status_produksi_jobs/' + job.id).update({
+                            vendors: next,
+                            vendor: next.join(', ')
+                        }).catch(() => {});
+                    }
+                }
+            });
+            saveProduksiCache();
+            renderModalVendorBadges();
+            renderProduksiData();
+        }
+
+        function removeVendorFromJob(jobId, vendorName) {
+            removeVendorOption(vendorName);
         }
 
         function switchUser(val) {
             currentUser = val;
             saveUserPrefs();
+            renderProduksiData();
         }
 
         function openUserManageModal() {
@@ -534,7 +1030,7 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             renderManageUserList();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeUserManageModal() {
@@ -572,6 +1068,7 @@
             saveUserPrefs();
             initUsersDropdown();
             renderManageUserList();
+            renderProduksiData();
             nameInput.value = '';
         }
 
@@ -580,6 +1077,7 @@
             userList[idx].role = newRole;
             saveUserPrefs();
             initUsersDropdown();
+            renderProduksiData();
         }
 
         function deleteUserManage(idx) {
@@ -590,16 +1088,18 @@
                 saveUserPrefs();
                 initUsersDropdown();
                 renderManageUserList();
+                renderProduksiData();
             }
         }
 
         function bukaModalTambahProduksi() {
             const modal = document.getElementById('modalTambahProduksi');
             if (modal) {
-                populateAllModalDropdowns();
+                resetModalBadgesState();
+                renderAllModalBadges();
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                if (typeof lucide !== 'undefined') lucide.createIcons();
+                safeCreateIcons();
             }
         }
 
@@ -608,9 +1108,11 @@
             if (modal) {
                 modal.classList.remove('flex');
                 modal.classList.add('hidden');
-                document.getElementById('formTambahProduksi').reset();
-                populateAllModalDropdowns();
             }
+            const form = document.getElementById('formTambahProduksi');
+            if (form) form.reset();
+            resetModalBadgesState();
+            renderAllModalBadges();
         }
 
         function toggleChatPanel() {
@@ -618,8 +1120,34 @@
             if (panel) {
                 panel.classList.toggle('hidden');
                 panel.classList.toggle('flex');
-                if (typeof lucide !== 'undefined') lucide.createIcons();
+                safeCreateIcons();
             }
+        }
+
+        function syncJobToProduksiFinishing(job) {
+            if (!job || !db) return;
+            const candidateIds = Array.from(new Set([
+                'PF-' + String(job.id),
+                String(job.id),
+                String(job.sourceJobId || '')
+            ].filter(Boolean)));
+            const patch = {
+                outlet: job.outlet || '-',
+                deskripsi: job.deskripsi || '',
+                bahan: job.bahan || '-',
+                jumlah: job.jumlah || '-',
+                deadline: job.deadline || '',
+                catatan: job.catatanProduksi || '',
+                updatedAt: Date.now()
+            };
+            candidateIds.forEach((cid) => {
+                ['rgi_produksi_finishing_jobs/', 'rgi_finishing_jobs/'].forEach((prefix) => {
+                    const targetRef = db.ref(prefix + cid);
+                    targetRef.once('value').then((snap) => {
+                        if (snap.exists()) targetRef.update(patch).catch(() => {});
+                    }).catch(() => {});
+                });
+            });
         }
 
         function initFirebaseListeners() {
@@ -633,7 +1161,7 @@
                 const data = snapshot.val();
                 produksiJobs = data ? Object.entries(data).map(([key, item]) => ({
                     ...(item || {}),
-                    id: (item && item.id) ? item.id : key
+                    id: String((item && item.id) ? item.id : key)
                 })) : [];
                 saveProduksiCache();
                 renderProduksiData();
@@ -650,11 +1178,12 @@
                         outlet: Array.isArray(val.outlet) && val.outlet.length ? val.outlet : optionsMaster.outlet,
                         bahan: Array.isArray(val.bahan) && val.bahan.length ? val.bahan : optionsMaster.bahan,
                         ketKasir: Array.isArray(val.ketKasir) && val.ketKasir.length ? val.ketKasir : optionsMaster.ketKasir,
-                        vendor: Array.isArray(val.vendor) && val.vendor.length ? val.vendor : optionsMaster.vendor,
+                        vendor: Array.isArray(val.vendor) ? val.vendor : optionsMaster.vendor,
                         status: Array.isArray(val.status) && val.status.length ? val.status : optionsMaster.status
                     };
                     localStorage.setItem('rgi_status_produksi_options', JSON.stringify(optionsMaster));
                     populateOutletFilterDropdown();
+                    renderAllModalBadges();
                     renderProduksiData();
                 }
             });
@@ -664,6 +1193,7 @@
                     userList = normalizeUsers(snapshot.val());
                     localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
                     initUsersDropdown();
+                    renderProduksiData();
                 }
             });
 
@@ -672,6 +1202,87 @@
                 globalChatList = data ? Object.values(data) : [];
                 renderChatMessages();
             });
+
+            db.ref('rgi_pracetak_jobs').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (!data || !Array.isArray(produksiJobs) || produksiJobs.length === 0) return;
+                const pracetakMap = {};
+                Object.values(data).forEach(p => {
+                    if (p && p.sourceJobId) pracetakMap[String(p.sourceJobId)] = p;
+                });
+                let changed = false;
+                produksiJobs.forEach(job => {
+                    const p = pracetakMap[String(job.id)];
+                    if (p) {
+                        if (p.statusPracetak && job.pracetakStatus !== p.statusPracetak) {
+                            job.pracetakStatus = p.statusPracetak;
+                            changed = true;
+                        }
+                        if (p.sentToFinishing && job.finishingStatus !== 'Antrian Finishing' && job.finishingStatus !== 'Selesai') {
+                            job.finishingStatus = 'Antrian Finishing';
+                            changed = true;
+                        }
+                    }
+                });
+                if (changed) {
+                    saveProduksiCache();
+                    renderProduksiData();
+                    updateStatistics();
+                }
+            });
+        }
+
+        function openDeadlineAuthModal(jobId) {
+            pendingUnlockJobId = String(jobId);
+            const modal = document.getElementById('deadlineAuthModal');
+            const userInput = document.getElementById('authDeadlineUser');
+            const pwInput = document.getElementById('authDeadlinePw');
+            const errEl = document.getElementById('authDeadlineError');
+            if (errEl) errEl.classList.add('hidden');
+            if (userInput) userInput.value = '';
+            if (pwInput) pwInput.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (userInput) userInput.focus();
+            }
+        }
+
+        function closeDeadlineAuthModal() {
+            const modal = document.getElementById('deadlineAuthModal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+            pendingUnlockJobId = null;
+        }
+
+        function submitDeadlineAuth(e) {
+            e.preventDefault();
+            const uVal = (document.getElementById('authDeadlineUser')?.value || '').trim();
+            const pVal = (document.getElementById('authDeadlinePw')?.value || '').trim();
+            const errEl = document.getElementById('authDeadlineError');
+
+            if (uVal === DEADLINE_LOCK_USER && pVal === DEADLINE_LOCK_PW) {
+                const targetId = pendingUnlockJobId;
+                closeDeadlineAuthModal();
+                if (targetId) {
+                    applyJobUpdateLocal(targetId, { deadlineLocked: false });
+                }
+            } else if (errEl) {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function toggleDeadlineLock(id) {
+            const job = produksiJobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+            const isLocked = job.deadlineLocked !== false;
+            if (isLocked) {
+                openDeadlineAuthModal(id);
+            } else {
+                applyJobUpdateLocal(id, { deadlineLocked: true });
+            }
         }
 
         function renderProduksiData() {
@@ -686,9 +1297,12 @@
                 const statusJob = (job.status || '').toLowerCase();
                 const statusMatch = currentFilter === 'aktif' ? statusJob !== 'selesai' : statusJob === 'selesai';
                 const outletMatch = selectedOutletFilter === 'SEMUA' || (job.outlet || '').toUpperCase() === selectedOutletFilter;
+                const jobVendorsStr = getJobVendorsArray(job).join(' ').toLowerCase();
                 const searchMatch = (job.deskripsi || '').toLowerCase().includes(searchVal) ||
-                                    (job.vendor || '').toLowerCase().includes(searchVal) ||
-                                    (job.outlet || '').toLowerCase().includes(searchVal);
+                                    jobVendorsStr.includes(searchVal) ||
+                                    (job.outlet || '').toLowerCase().includes(searchVal) ||
+                                    (job.finishingStatus || '').toLowerCase().includes(searchVal) ||
+                                    (job.ringkasanTahapan || '').toLowerCase().includes(searchVal);
 
                 let dateMatch = true;
                 if (currentFilter === 'selesai' && (startDateVal || endDateVal) && job.waktuSelesai && job.waktuSelesai !== '-') {
@@ -714,21 +1328,20 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="15" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map((job, idx) => {
                 const safeId = escapeHtml(job.id);
-                const safeDesc = escapeHtml(job.deskripsi || '-');
+                const safeDesc = escapeHtml(job.deskripsi || '');
                 const safeJumlah = escapeHtml(job.jumlah || '-');
-                const safeDeadline = escapeHtml(job.deadline || '-');
-                const siapRaw = job.fileSiapPrint ? (typeof job.fileSiapPrint === 'string' ? `✓ ${job.fileSiapPrint}` : '✓ Terupload') : '+ Tambah File';
-                const masterRaw = job.fileMaster ? (typeof job.fileMaster === 'string' ? `✓ ${job.fileMaster}` : '✓ Terupload') : '+ Tambah File';
-                const siapLabel = escapeHtml(siapRaw);
-                const masterLabel = escapeHtml(masterRaw);
-                const siapTitle = escapeAttr(siapRaw);
-                const masterTitle = escapeAttr(masterRaw);
+                const selectedVendors = getJobVendorsArray(job);
+                const isSiapPracetak = Boolean(job.siapPracetak);
+                const pracetakStatusLabel = job.pracetakStatus || '';
+                const finishingBadge = job.finishingStatus || '';
+                const tahapanDetail = job.ringkasanTahapan || '';
+                const isDeadlineLocked = job.deadlineLocked !== false;
 
                 const outletOptions = optionsMaster.outlet.includes(job.outlet)
                     ? optionsMaster.outlet
@@ -739,12 +1352,38 @@
                 const ketKasirOptions = optionsMaster.ketKasir.includes(job.ketKasir)
                     ? optionsMaster.ketKasir
                     : (job.ketKasir ? [job.ketKasir, ...optionsMaster.ketKasir] : optionsMaster.ketKasir);
-                const vendorOptions = optionsMaster.vendor.includes(job.vendor)
-                    ? optionsMaster.vendor
-                    : (job.vendor ? [job.vendor, ...optionsMaster.vendor] : optionsMaster.vendor);
-                const statusOptions = optionsMaster.status.includes(job.status)
-                    ? optionsMaster.status
-                    : (job.status ? [job.status, ...optionsMaster.status] : optionsMaster.status);
+
+                const vendorListForRow = Array.from(new Set([...optionsMaster.vendor, ...selectedVendors]));
+                const vendorBadgesHtml = vendorListForRow.map((v, vIdx) => {
+                    const isActive = selectedVendors.includes(v);
+                    const activeCls = VENDOR_ACTIVE_THEMES[vIdx % VENDOR_ACTIVE_THEMES.length];
+                    return `
+                        <span class="inline-flex items-center rounded-md border text-[10px] leading-tight overflow-hidden whitespace-nowrap ${isActive ? activeCls : VENDOR_INACTIVE_CLS}">
+                            <button
+                                type="button"
+                                onclick="toggleJobVendorBadge('${safeId}', '${escapeAttr(v)}')"
+                                aria-pressed="${isActive}"
+                                class="px-2 py-0.5 transition cursor-pointer"
+                            >${escapeHtml(v)}</button>
+                            <button
+                                type="button"
+                                onclick="removeVendorFromJob('${safeId}', '${escapeAttr(v)}')"
+                                class="px-1 py-0.5 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold"
+                                title="Hapus vendor ini"
+                            >&times;</button>
+                        </span>
+                    `;
+                }).join('');
+
+                const pfBadgeCls = finishingBadge.toLowerCase().includes('selesai')
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                    : finishingBadge.toLowerCase().includes('proses')
+                    ? 'bg-sky-500/15 text-sky-300 border-sky-500/40'
+                    : 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+
+                const lockBtnCls = isDeadlineLocked
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
 
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
@@ -755,8 +1394,22 @@
                                 <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
                             </select>
                         </td>
-                        <td data-job-id="${safeId}" data-field="deskripsi" onclick="editFieldTextFromCell(this)" class="p-3.5 font-semibold text-white modal-title max-w-xs truncate cursor-pointer hover:text-emerald-400 transition" title="Klik untuk ubah deskripsi">
-                            ${safeDesc}
+                        <td class="p-3.5 min-w-[230px] max-w-[280px]">
+                            <div class="flex items-center gap-1.5">
+                                <input
+                                    type="text"
+                                    value="${safeDesc}"
+                                    title="${safeDesc}"
+                                    onchange="updateJobField('${safeId}', 'deskripsi', this.value)"
+                                    class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-semibold text-white modal-title focus:outline-none"
+                                >
+                                <button
+                                    type="button"
+                                    data-job-id="${safeId}"
+                                    class="btn-eye-desc shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/40 rounded-lg text-xs leading-none transition cursor-pointer"
+                                    title="Lihat / Edit Deskripsi Lengkap"
+                                >&#128065;</button>
+                            </div>
                         </td>
                         <td class="p-3.5">
                             <select onchange="updateJobField('${safeId}', 'bahan', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer">
@@ -767,9 +1420,23 @@
                         <td data-job-id="${safeId}" data-field="jumlah" onclick="editFieldTextFromCell(this)" class="p-3.5 text-emerald-400 font-mono cursor-pointer hover:text-white transition">
                             ${safeJumlah}
                         </td>
-                        <td class="p-3.5 text-[11px] text-slate-300 font-mono">${escapeHtml(job.orderMasuk || '-')}</td>
-                        <td data-job-id="${safeId}" data-field="deadline" onclick="editFieldTextFromCell(this)" class="p-3.5 text-[11px] text-amber-300 font-mono cursor-pointer hover:text-white transition">
-                            ${safeDeadline}
+                        <td class="p-3.5 text-[11px] text-slate-300 font-mono whitespace-nowrap">${escapeHtml(job.orderMasuk || '-')}</td>
+                        <td class="p-3.5 whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <input
+                                    type="date"
+                                    value="${escapeHtml(job.deadline || '')}"
+                                    ${isDeadlineLocked ? 'disabled' : ''}
+                                    onchange="updateJobField('${safeId}', 'deadline', this.value)"
+                                    class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="toggleDeadlineLock('${safeId}')"
+                                    class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}"
+                                    title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka (User & Password)' : 'Deadline Terbuka - Klik untuk Kunci'}"
+                                >${isDeadlineLocked ? '🔒' : '🔓'}</button>
+                            </div>
                         </td>
                         <td class="p-3.5">
                             <select onchange="updateJobField('${safeId}', 'ketKasir', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 font-semibold focus:outline-none focus:border-emerald-500 cursor-pointer">
@@ -777,32 +1444,37 @@
                                 <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
                             </select>
                         </td>
-                        <td class="p-3.5 text-center">
-                            <button type="button" onclick="triggerUpload('${safeId}', 'siapprint')" class="px-2.5 py-1 ${job.fileSiapPrint ? 'bg-emerald-950/70 text-emerald-400 border border-emerald-700/50' : 'bg-slate-800 surface-muted text-slate-300'} hover:bg-slate-700 rounded-lg text-[11px] transition cursor-pointer max-w-[140px] truncate" title="${siapTitle}">
-                                ${siapLabel}
-                            </button>
-                        </td>
-                        <td class="p-3.5 text-center">
-                            <button type="button" onclick="triggerUpload('${safeId}', 'master')" class="px-2.5 py-1 ${job.fileMaster ? 'bg-emerald-950/70 text-emerald-400 border border-emerald-700/50' : 'bg-slate-800 surface-muted text-slate-300'} hover:bg-slate-700 rounded-lg text-[11px] transition cursor-pointer max-w-[140px] truncate" title="${masterTitle}">
-                                ${masterLabel}
-                            </button>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <div class="flex flex-col items-center gap-1">
+                                <button
+                                    type="button"
+                                    onclick="toggleSiapPracetak('${safeId}')"
+                                    aria-pressed="${isSiapPracetak}"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${isSiapPracetak
+                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 shadow-sm'
+                                        : 'bg-slate-900/70 surface-muted text-slate-400 border-slate-700 hover:text-slate-200'}"
+                                    title="Klik untuk menandai file siap pracetak"
+                                >${isSiapPracetak ? '✓ Siap Pracetak' : 'Belum Siap'}</button>
+                                ${pracetakStatusLabel ? `<span class="text-[10px] text-sky-400 font-medium">${escapeHtml(pracetakStatusLabel)}</span>` : ''}
+                            </div>
                         </td>
                         <td class="p-3.5 text-[11px] text-slate-400 font-mono">${escapeHtml(job.waktuMasuk || '-')}</td>
                         <td class="p-3.5 text-[11px] text-slate-400 font-mono">${escapeHtml(job.waktuSelesai || '-')}</td>
-                        <td class="p-3.5">
-                            <select onchange="updateJobField('${safeId}', 'vendor', this.value)" class="bg-slate-900 border border-slate-700 text-indigo-300 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer">
-                                ${vendorOptions.map(opt => `<option value="${escapeHtml(opt)}" class="bg-slate-900 text-white" ${job.vendor === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
-                            </select>
+                        <td class="p-3.5 min-w-[230px] max-w-[300px]">
+                            <div class="flex flex-wrap items-center gap-1">
+                                ${vendorBadgesHtml}
+                                <button type="button" onclick="addVendorToJob('${safeId}')" class="px-1.5 py-0.5 rounded-md border border-dashed border-slate-700 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition cursor-pointer" title="Tambah Vendor Baru">+ Vendor</button>
+                            </div>
                         </td>
-                        <td class="p-3.5">
-                            <select onchange="updateJobField('${safeId}', 'status', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer">
-                                ${statusOptions.map(opt => `<option value="${escapeHtml(opt)}" class="bg-slate-900 text-white" ${job.status === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
-                            </select>
+                        <td class="p-3.5 min-w-[190px]">
+                            <div class="flex flex-col gap-1.5">
+                                ${finishingBadge ? `<a href="ProduksiFinishing.html" title="${escapeAttr(tahapanDetail || finishingBadge)}" class="inline-block w-fit px-2 py-0.5 rounded border text-[10px] font-semibold transition hover:opacity-85 ${pfBadgeCls}">${escapeHtml(finishingBadge)}</a>` : `<span class="text-[11px] text-slate-500">-</span>`}
+                                ${tahapanDetail ? `<span class="text-[10px] text-slate-400 leading-snug">${escapeHtml(tahapanDetail)}</span>` : ''}
+                            </div>
                         </td>
-                        <td class="p-3.5 text-center">
+                        <td class="p-3.5 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="kirimKePracetak('${safeId}')" class="px-2.5 py-1 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Salin Job Order ke Dashboard Pracetak">&rarr; Pracetak</button>
                                 <button type="button" onclick="copyDescriptionById('${safeId}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[11px] transition cursor-pointer" title="Salin Deskripsi">Salin</button>
                                 <button type="button" onclick="deleteJob('${safeId}')" class="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[11px] transition cursor-pointer" title="Hapus Job">Clear</button>
                             </div>
@@ -810,18 +1482,214 @@
                     </tr>
                 `;
             }).join('');
+
+            safeCreateIcons();
+        }
+
+        // --- INTEGRASI PRACETAK ---
+        function toggleSiapPracetak(id) {
+            const job = produksiJobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+            const nextState = !Boolean(job.siapPracetak);
+            applyJobUpdateLocal(id, { siapPracetak: nextState });
+            if (nextState) {
+                pushJobToPracetakStore(job, true);
+            }
+        }
+
+        function kirimKePracetak(id) {
+            const job = produksiJobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+            applyJobUpdateLocal(id, {
+                siapPracetak: true,
+                pracetakStatus: job.pracetakStatus || 'Menunggu Cek'
+            });
+            pushJobToPracetakStore(job, false);
+        }
+
+        function pushJobToPracetakStore(job, silent) {
+            const pracetakId = 'PRC-' + String(job.id);
+            const payload = {
+                id: pracetakId,
+                sourceModule: 'Status Produksi',
+                sourceJobId: String(job.id),
+                outlet: job.outlet || '-',
+                deskripsi: job.deskripsi || '',
+                bahan: job.bahan || '-',
+                jumlah: job.jumlah || '-',
+                deadline: job.deadline || '',
+                qc: { cmyk: false, ukuran: false, bleed: false, fontRes: false, layout: false },
+                catatanQc: '',
+                pemeriksa: '',
+                statusPracetak: job.pracetakStatus || 'Antrian',
+                waktuLolos: '-',
+                createdAt: Date.now()
+            };
+
+            try {
+                const cached = JSON.parse(localStorage.getItem('rgi_pracetak_cache') || '[]');
+                const existsIdx = cached.findIndex(item => String(item.id) === pracetakId);
+                if (existsIdx >= 0) {
+                    cached[existsIdx] = {
+                        ...cached[existsIdx],
+                        deskripsi: payload.deskripsi,
+                        bahan: payload.bahan,
+                        jumlah: payload.jumlah,
+                        deadline: payload.deadline,
+                        outlet: payload.outlet,
+                        statusPracetak: cached[existsIdx].statusPracetak || payload.statusPracetak
+                    };
+                } else {
+                    cached.unshift(payload);
+                }
+                localStorage.setItem('rgi_pracetak_cache', JSON.stringify(cached));
+            } catch (e) {}
+
+            if (db) {
+                const ref = db.ref('rgi_pracetak_jobs/' + pracetakId);
+                ref.once('value').then((snap) => {
+                    const writeOp = snap.exists()
+                        ? ref.update({
+                            outlet: payload.outlet,
+                            deskripsi: payload.deskripsi,
+                            bahan: payload.bahan,
+                            jumlah: payload.jumlah,
+                            deadline: payload.deadline
+                        })
+                        : ref.set(payload);
+
+                    return writeOp.then(() => {
+                        if (!silent) alert("Job order berhasil disalin ke Dashboard Pracetak!");
+                    });
+                }).catch((err) => {
+                    console.error("Gagal menyalin ke Firebase rgi_pracetak_jobs:", err);
+                    if (!silent) {
+                        alert("Tersimpan di cache lokal, namun gagal sync ke Firebase (" + (err && (err.message || err.code) ? (err.message || err.code) : "cek Firebase Rules") + ").");
+                    }
+                });
+            } else if (!silent) {
+                alert("Job order disalin ke Pracetak (mode offline).");
+            }
+        }
+
+        // --- POPOVER LOKAL DESKRIPSI PER BARIS ---
+        function openDescPopover(triggerEl, jobId) {
+            const job = produksiJobs.find(j => String(j.id) === String(jobId));
+            const popover = document.getElementById("descRowPopover");
+            const textarea = document.getElementById("descPopoverTextarea");
+            const titleEl = document.getElementById("descPopoverTitle");
+            if (!job || !popover || !textarea) return;
+
+            if (activePopoverJobId === String(jobId) && !popover.classList.contains("hidden")) {
+                closeDescPopover();
+                return;
+            }
+
+            activePopoverJobId = String(jobId);
+            if (titleEl) titleEl.innerText = `Deskripsi • ${job.outlet || 'Job'}`;
+            textarea.value = job.deskripsi || '';
+
+            popover.classList.remove("hidden");
+            popover.classList.add("block");
+
+            const rect = triggerEl.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const margin = 8;
+
+            let left = rect.left;
+            if (left + popRect.width > window.innerWidth - margin) {
+                left = window.innerWidth - popRect.width - margin;
+            }
+            if (left < margin) left = margin;
+
+            let top = rect.bottom + 6;
+            if (top + popRect.height > window.innerHeight - margin) {
+                top = rect.top - popRect.height - 6;
+            }
+            if (top < margin) top = margin;
+
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
+            textarea.focus();
+        }
+
+        function closeDescPopover() {
+            const popover = document.getElementById("descRowPopover");
+            if (popover) {
+                popover.classList.remove("block");
+                popover.classList.add("hidden");
+            }
+            activePopoverJobId = null;
+        }
+
+        function saveDescPopoverText() {
+            if (!activePopoverJobId) return;
+            const textarea = document.getElementById("descPopoverTextarea");
+            const newDesc = (textarea ? textarea.value : '').trim();
+            applyJobUpdateLocal(activePopoverJobId, { deskripsi: newDesc });
+            closeDescPopover();
+        }
+
+        function copyDescPopoverText() {
+            const text = document.getElementById("descPopoverTextarea")?.value || '';
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => alert("Deskripsi berhasil disalin!"));
+            } else {
+                alert("Clipboard tidak didukung pada browser ini.");
+            }
+        }
+
+        // --- MULTI VENDOR BADGES ---
+        function toggleJobVendorBadge(jobId, vendorName) {
+            const job = produksiJobs.find(j => String(j.id) === String(jobId));
+            if (!job) return;
+            let current = getJobVendorsArray(job);
+            if (current.includes(vendorName)) {
+                current = current.filter(v => v !== vendorName);
+            } else {
+                current.push(vendorName);
+            }
+            applyJobUpdateLocal(jobId, {
+                vendors: current,
+                vendor: current.join(', ')
+            });
+        }
+
+        function addVendorToJob(jobId) {
+            const newOpt = prompt("Masukkan nama vendor baru:");
+            if (newOpt && newOpt.trim() !== "") {
+                const cleanVal = newOpt.trim();
+                if (!optionsMaster.vendor.includes(cleanVal)) {
+                    optionsMaster.vendor.push(cleanVal);
+                    saveOptionsMaster();
+                }
+                const job = produksiJobs.find(j => String(j.id) === String(jobId));
+                if (!job) return;
+                const current = getJobVendorsArray(job);
+                if (!current.includes(cleanVal)) current.push(cleanVal);
+                applyJobUpdateLocal(jobId, {
+                    vendors: current,
+                    vendor: current.join(', ')
+                });
+            }
         }
 
         function applyJobUpdateLocal(id, updateObj) {
-            const target = produksiJobs.find(j => j.id === id);
+            let updatedJob = null;
+            const target = produksiJobs.find(j => String(j.id) === String(id));
             if (target) {
                 Object.assign(target, updateObj);
+                updatedJob = target;
                 saveProduksiCache();
                 renderProduksiData();
                 updateStatistics();
             }
             if (db) {
-                db.ref('rgi_status_produksi_jobs/' + id).update(updateObj);
+                db.ref('rgi_status_produksi_jobs/' + id).update(updateObj).catch(() => {});
+            }
+            if (updatedJob) {
+                syncJobToProduksiFinishing(updatedJob);
             }
         }
 
@@ -862,48 +1730,11 @@
         function editFieldTextFromCell(el) {
             const id = el.dataset.jobId;
             const field = el.dataset.field;
-            const job = produksiJobs.find(j => j.id === id);
+            const job = produksiJobs.find(j => String(j.id) === String(id));
             const currentVal = job ? (job[field] || '') : '';
             let newVal = prompt(`Ubah nilai ${field.toUpperCase()}:`, currentVal);
             if (newVal !== null) {
                 applyJobUpdateLocal(id, { [field]: newVal.trim() });
-            }
-        }
-
-        function tambahOpsiDropdown(elementId) {
-            let fieldKey = elementId === 'inputOutlet' ? 'outlet' :
-                           elementId === 'inputBahan' ? 'bahan' :
-                           elementId === 'inputKetKasir' ? 'ketKasir' :
-                           elementId === 'inputVendor' ? 'vendor' : 'status';
-            
-            let newOptionText = prompt("Masukkan pilihan/nama baru:");
-            if (newOptionText && newOptionText.trim() !== "") {
-                let cleanVal = newOptionText.trim();
-                if (!optionsMaster[fieldKey].includes(cleanVal)) {
-                    optionsMaster[fieldKey].push(cleanVal);
-                    saveOptionsMaster();
-                    if (fieldKey === 'outlet') populateOutletFilterDropdown();
-                }
-                populateDropdownElement(elementId, optionsMaster[fieldKey], "Pilih " + fieldKey);
-                document.getElementById(elementId).value = cleanVal;
-            }
-        }
-
-        function hapusOpsiDropdown(elementId) {
-            let fieldKey = elementId === 'inputOutlet' ? 'outlet' :
-                           elementId === 'inputBahan' ? 'bahan' :
-                           elementId === 'inputKetKasir' ? 'ketKasir' :
-                           elementId === 'inputVendor' ? 'vendor' : 'status';
-            
-            let el = document.getElementById(elementId);
-            let valToRemove = el.value;
-            if (!valToRemove) return;
-
-            if (confirm(`Apakah Anda ingin menghapus opsi "${valToRemove}" dari daftar pilihan?`)) {
-                optionsMaster[fieldKey] = optionsMaster[fieldKey].filter(item => item !== valToRemove);
-                saveOptionsMaster();
-                if (fieldKey === 'outlet') populateOutletFilterDropdown();
-                populateDropdownElement(elementId, optionsMaster[fieldKey], "Pilih " + fieldKey);
             }
         }
 
@@ -953,63 +1784,99 @@
             renderProduksiData();
         }
 
-        function triggerUpload(id, type) {
-            const fileInput = document.createElement('input');
-            fileInput.type = 'file';
-            fileInput.onchange = e => {
-                const file = e.target.files[0];
-                if (file) {
-                    let updateObj = {};
-                    if (type === 'siapprint') updateObj.fileSiapPrint = file.name;
-                    if (type === 'master') updateObj.fileMaster = file.name;
-                    applyJobUpdateLocal(id, updateObj);
+        function simpanJobProduksiManual(e) {
+            if (e && typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+
+            const errEl = document.getElementById('modalFormError');
+            const showFormError = (msg) => {
+                if (errEl) {
+                    errEl.textContent = msg;
+                    errEl.classList.remove('hidden');
+                } else {
+                    alert(msg);
                 }
             };
-            fileInput.click();
-        }
 
-        function simpanJobProduksiManual(e) {
-            e.preventDefault();
+            const deskInput = document.getElementById('inputDeskripsi');
+            const jumlahInput = document.getElementById('inputJumlah');
+            const deadlineInput = document.getElementById('inputDeadline');
+            const siapPracetakInput = document.getElementById('inputSiapPracetak');
+
+            const deskripsi = deskInput ? deskInput.value.trim() : '';
+            if (!modalSelectedOutlet) {
+                showFormError("Pilih salah satu badge Outlet terlebih dahulu.");
+                return;
+            }
+            if (!modalSelectedBahan) {
+                showFormError("Pilih salah satu badge Bahan terlebih dahulu.");
+                return;
+            }
+            if (!deskripsi) {
+                showFormError("Deskripsi Pesanan wajib diisi.");
+                if (deskInput) deskInput.focus();
+                return;
+            }
+            if (!modalSelectedKetKasir) {
+                showFormError("Pilih salah satu badge Ket Kasir terlebih dahulu.");
+                return;
+            }
+
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+
             const now = new Date();
-            const dateIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-            const timeStr = dateIso + '/' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            let initialStatus = document.getElementById('inputStatus').value;
-            
+            const dateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const timeStr = dateIso + '/' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const selectedVendors = Array.isArray(modalSelectedVendors) ? [...modalSelectedVendors] : [];
+            const siapPracetak = Boolean(siapPracetakInput && siapPracetakInput.checked);
+
             const newJob = {
                 id: 'PROD-' + Date.now(),
-                outlet: document.getElementById('inputOutlet').value,
-                bahan: document.getElementById('inputBahan').value,
-                deskripsi: document.getElementById('inputDeskripsi').value.trim(),
-                jumlah: document.getElementById('inputJumlah').value.trim(),
+                outlet: modalSelectedOutlet,
+                bahan: modalSelectedBahan,
+                deskripsi: deskripsi,
+                jumlah: jumlahInput ? jumlahInput.value.trim() : '',
                 orderMasuk: dateIso,
-                deadline: document.getElementById('inputDeadline').value.trim(),
-                ketKasir: document.getElementById('inputKetKasir').value,
-                fileSiapPrint: false,
-                fileMaster: false,
+                deadline: deadlineInput ? deadlineInput.value.trim() : '',
+                deadlineLocked: true,
+                ketKasir: modalSelectedKetKasir,
+                siapPracetak: siapPracetak,
+                pracetakStatus: siapPracetak ? 'Menunggu Cek' : '',
                 waktuMasuk: timeStr,
-                waktuSelesai: initialStatus.toLowerCase() === 'selesai' ? timeStr : '-',
-                vendor: document.getElementById('inputVendor').value,
-                status: initialStatus
+                waktuSelesai: '-',
+                vendors: selectedVendors,
+                vendor: selectedVendors.join(', '),
+                status: INITIAL_ORDER_STATUS
             };
 
+            if (!Array.isArray(produksiJobs)) produksiJobs = [];
             produksiJobs.unshift(newJob);
-            saveProduksiCache();
-            renderProduksiData();
-            updateStatistics();
+
+            try { saveProduksiCache(); } catch (err) { console.warn('Cache warning:', err); }
+            try { renderProduksiData(); } catch (err) { console.error('Render error:', err); }
+            try { updateStatistics(); } catch (err) { console.error('Stat error:', err); }
+
+            if (siapPracetak) {
+                try { pushJobToPracetakStore(newJob, true); } catch (err) { console.warn('Pracetak sync warning:', err); }
+            }
 
             if (db) {
-                db.ref('rgi_status_produksi_jobs/' + newJob.id).set(newJob).then(() => {
-                    tutupModalTambahProduksi();
-                }).catch(() => {
-                    tutupModalTambahProduksi();
-                });
+                const writePromise = db.ref('rgi_status_produksi_jobs/' + newJob.id).set(newJob);
+                const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 2500));
+                Promise.race([writePromise, timeoutPromise])
+                    .catch((err) => console.error('Firebase write error:', err))
+                    .finally(() => tutupModalTambahProduksi());
             } else {
                 tutupModalTambahProduksi();
             }
         }
 
         function copyDescriptionById(id) {
-            const job = produksiJobs.find(j => j.id === id);
+            const job = produksiJobs.find(j => String(j.id) === String(id));
             const text = job ? (job.deskripsi || '') : '';
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => {
@@ -1024,80 +1891,43 @@
 
         function deleteJob(id) {
             if (confirm("Apakah Anda yakin ingin menghapus (clear) job produksi ini?")) {
-                produksiJobs = produksiJobs.filter(j => j.id !== id);
+                if (activePopoverJobId === String(id)) closeDescPopover();
+                produksiJobs = produksiJobs.filter(j => String(j.id) !== String(id));
                 saveProduksiCache();
                 renderProduksiData();
                 updateStatistics();
                 if (db) {
-                    db.ref('rgi_status_produksi_jobs/' + id).remove();
+                    db.ref('rgi_status_produksi_jobs/' + id).remove().catch(() => {});
+                    ['PF-' + String(id), String(id)].forEach((cid) => {
+                        db.ref('rgi_produksi_finishing_jobs/' + cid).once('value').then((s) => {
+                            if (s.exists()) db.ref('rgi_produksi_finishing_jobs/' + cid).remove().catch(() => {});
+                        }).catch(() => {});
+                        db.ref('rgi_finishing_jobs/' + cid).once('value').then((s) => {
+                            if (s.exists()) db.ref('rgi_finishing_jobs/' + cid).remove().catch(() => {});
+                        }).catch(() => {});
+                    });
                 }
             }
-        }
-
-        window.addEventListener('paste', function(e) {
-            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].type.indexOf('image') !== -1) {
-                    const blob = items[i].getAsFile();
-                    const reader = new FileReader();
-                    reader.onload = function(event) {
-                        chatAttachmentBase64 = event.target.result;
-                        document.getElementById('chatPreviewImg').src = chatAttachmentBase64;
-                        document.getElementById('chatPreviewName').innerText = "Screenshot terlampir";
-                        document.getElementById('chatPreviewContainer').classList.remove('hidden');
-                        document.getElementById('chatPreviewContainer').classList.add('flex');
-                        const panel = document.getElementById('floatingChatPanel');
-                        panel.classList.remove('hidden');
-                        panel.classList.add('flex');
-                    };
-                    reader.readAsDataURL(blob);
-                }
-            }
-        });
-
-        function handleChatFileSelect(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    chatAttachmentBase64 = event.target.result;
-                    document.getElementById('chatPreviewImg').src = chatAttachmentBase64;
-                    document.getElementById('chatPreviewName').innerText = file.name;
-                    document.getElementById('chatPreviewContainer').classList.remove('hidden');
-                    document.getElementById('chatPreviewContainer').classList.add('flex');
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function removeChatAttachment() {
-            chatAttachmentBase64 = null;
-            const fileInput = document.getElementById('chatFileInput');
-            if (fileInput) fileInput.value = '';
-            document.getElementById('chatPreviewContainer').classList.remove('flex');
-            document.getElementById('chatPreviewContainer').classList.add('hidden');
         }
 
         function sendChatMessage() {
             const textInput = document.getElementById('chatInput');
-            const text = textInput.value.trim();
-            if (!text && !chatAttachmentBase64) return;
+            const text = textInput ? textInput.value.trim() : '';
+            if (!text) return;
 
             const chatMsg = {
                 sender: currentUser,
                 text: text,
-                image: chatAttachmentBase64 || null,
                 time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
             };
 
             if (db) {
-                db.ref('flowvyn_produksi_global_chat').push(chatMsg);
+                db.ref('flowvyn_produksi_global_chat').push(chatMsg).catch(() => {});
             } else {
                 globalChatList.push(chatMsg);
                 renderChatMessages();
             }
-            textInput.value = '';
-            removeChatAttachment();
+            if (textInput) textInput.value = '';
         }
 
         function renderChatMessages() {
@@ -1107,26 +1937,22 @@
                 container.innerHTML = `<p class="text-center text-slate-500 italic py-4">Belum ada diskusi.</p>`;
                 return;
             }
-            container.innerHTML = globalChatList.map(msg => {
-                const safeImgSrc = msg.image ? escapeAttr(msg.image) : '';
-                return `
-                    <div class="bg-slate-950/60 surface-muted p-2.5 rounded-xl border border-slate-800 space-y-1">
-                        <div class="flex justify-between text-[10px] text-slate-400">
-                            <span class="font-semibold text-emerald-400">${escapeHtml(msg.sender)}</span>
-                            <span>${escapeHtml(msg.time)}</span>
-                        </div>
-                        <p class="text-slate-200">${escapeHtml(msg.text || '')}</p>
-                        ${msg.image ? `<img src="${safeImgSrc}" alt="Lampiran gambar" onclick="openLightbox(this.src)" class="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-90 transition mt-1 border border-slate-700">` : ''}
+            container.innerHTML = globalChatList.map(msg => `
+                <div class="bg-slate-950/60 surface-muted p-2.5 rounded-xl border border-slate-800 space-y-1">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span class="font-semibold text-emerald-400">${escapeHtml(msg.sender)}</span>
+                        <span>${escapeHtml(msg.time)}</span>
                     </div>
-                `;
-            }).join('');
+                    <p class="text-slate-200">${escapeHtml(msg.text || '')}</p>
+                </div>
+            `).join('');
             container.scrollTop = container.scrollHeight;
         }
 
         function clearChat() {
             if (confirm("Hapus seluruh riwayat chat produksi?")) {
                 if (db) {
-                    db.ref('flowvyn_produksi_global_chat').remove();
+                    db.ref('flowvyn_produksi_global_chat').remove().catch(() => {});
                 } else {
                     globalChatList = [];
                     renderChatMessages();
@@ -1134,21 +1960,12 @@
             }
         }
 
-        function openLightbox(src) {
-            document.getElementById('lightboxImg').src = src;
-            document.getElementById('lightboxModal').classList.remove('hidden');
-            document.getElementById('lightboxModal').classList.add('flex');
-        }
-
-        function closeLightbox() {
-            document.getElementById('lightboxModal').classList.remove('flex');
-            document.getElementById('lightboxModal').classList.add('hidden');
-        }
-
         function exportLaporanCSV() {
-            let csv = "No,Outlet,Deskripsi,Bahan,Jumlah,OrderMasuk,Deadline,KetKasir,FileSiapPrint,FileMaster,WaktuMasuk,WaktuSelesai,Vendor,Status\n";
+            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,Jumlah,OrderMasuk,Deadline,KetKasir,SiapPracetak,WaktuMasuk,WaktuSelesai,Vendor,TahapanProduksiFinishing\n";
             produksiJobs.forEach((j, i) => {
-                csv += `"${i+1}","${(j.outlet||'').replace(/"/g, '""')}","${(j.deskripsi||'').replace(/"/g, '""')}","${(j.bahan||'').replace(/"/g, '""')}","${(j.jumlah||'').replace(/"/g, '""')}","${(j.orderMasuk||'').replace(/"/g, '""')}","${(j.deadline||'').replace(/"/g, '""')}","${(j.ketKasir||'').replace(/"/g, '""')}","${String(j.fileSiapPrint || '').replace(/"/g, '""')}","${String(j.fileMaster || '').replace(/"/g, '""')}","${(j.waktuMasuk||'').replace(/"/g, '""')}","${(j.waktuSelesai||'').replace(/"/g, '""')}","${(j.vendor||'').replace(/"/g, '""')}","${(j.status||'').replace(/"/g, '""')}"\n`;
+                const vendorStr = getJobVendorsArray(j).join(' | ');
+                const stageStr = j.ringkasanTahapan || j.finishingStatus || '-';
+                csv += `"${i+1}","${(j.outlet||'').replace(/"/g, '""')}","${(j.deskripsi||'').replace(/"/g, '""')}","${(j.bahan||'').replace(/"/g, '""')}","${(j.jumlah||'').replace(/"/g, '""')}","${(j.orderMasuk||'').replace(/"/g, '""')}","${(j.deadline||'').replace(/"/g, '""')}","${(j.ketKasir||'').replace(/"/g, '""')}","${j.siapPracetak?'Ya':'Belum'}","${(j.waktuMasuk||'').replace(/"/g, '""')}","${(j.waktuSelesai||'').replace(/"/g, '""')}","${vendorStr.replace(/"/g, '""')}","${stageStr.replace(/"/g, '""')}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
