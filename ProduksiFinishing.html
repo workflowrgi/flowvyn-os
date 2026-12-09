@@ -18,23 +18,99 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
-        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
-        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        /* Mode Terang: Kontras tinggi & keterbacaan jelas */
+        html:not(.dark) body { background-color: #f1f5f9; color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.96); border-color: #cbd5e1; color: #0f172a; }
         html:not(.dark) header h1, html:not(.dark) .modal-title { color: #0f172a; }
-        html:not(.dark) nav { background-color: #ffffff; border-color: #e2e8f0; }
-        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
-        html:not(.dark) .surface-muted { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+        html:not(.dark) header p { color: #475569; }
+        html:not(.dark) nav { background-color: #ffffff; border-color: #cbd5e1; }
+        html:not(.dark) nav a { color: #334155; }
+        html:not(.dark) nav a:hover { color: #0f172a; }
+        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+        html:not(.dark) .surface-muted { background-color: #e2e8f0; border-color: #cbd5e1; color: #1e293b; }
+        html:not(.dark) .hint-banner { background-color: #ffffff; border-color: #cbd5e1; color: #334155; }
+        html:not(.dark) .hint-banner strong { color: #0f172a; }
+        html:not(.dark) .text-slate-400 { color: #475569 !important; }
+        html:not(.dark) .text-slate-300 { color: #1e293b !important; }
+        html:not(.dark) .text-slate-200 { color: #0f172a !important; }
+        html:not(.dark) .text-slate-500 { color: #475569 !important; }
+        html:not(.dark) .text-amber-300 { color: #b45309 !important; }
+        html:not(.dark) .text-sky-300 { color: #0369a1 !important; }
+        html:not(.dark) .text-emerald-300 { color: #047857 !important; }
         html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea {
-            background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a;
+            background-color: #ffffff; border-color: #94a3b8; color: #0f172a;
         }
-        html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+        html:not(.dark) input::placeholder, html:not(.dark) textarea::placeholder {
+            color: #64748b;
+        }
+        html:not(.dark) thead { background-color: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
         html:not(.dark) tbody tr { border-color: #e2e8f0; }
         html:not(.dark) tbody tr:hover { background-color: #f8fafc; }
+
+        /* Badge di Mode Terang */
+        html:not(.dark) .stage-badge-none {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
+        }
+        html:not(.dark) .stage-badge-proses {
+            background-color: #e0f2fe !important;
+            color: #0369a1 !important;
+            border-color: #38bdf8 !important;
+        }
+        html:not(.dark) .stage-badge-selesai {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+            border-color: #34d399 !important;
+        }
+        html:not(.dark) .complete-all-badge {
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+            border-color: #10b981 !important;
+        }
+        html:not(.dark) .complete-all-badge.is-active {
+            background-color: #a7f3d0 !important;
+            color: #064e3b !important;
+            border-color: #059669 !important;
+        }
+        html:not(.dark) .op-badge-idle {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
+        }
+        html:not(.dark) .op-badge-active {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+            border-color: #10b981 !important;
+        }
+        html:not(.dark) .tab-btn-idle {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+        html:not(.dark) .tab-btn-idle:hover {
+            background-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        html:not(.dark) .lam-toggle-btn {
+            background-color: #fef3c7 !important;
+            color: #92400e !important;
+            border-color: #f59e0b !important;
+        }
 
         .mobile-touch-btn {
             min-height: 40px;
             padding-top: 8px;
             padding-bottom: 8px;
+        }
+
+        .mobile-chip-btn {
+            min-height: 34px;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+
+        .mobile-job-card {
+            scroll-margin-top: 118px;
         }
 
         /* Simulasi layar HP saat Mobile Preview aktif di PC */
@@ -97,11 +173,14 @@
                         <i id="mobilePreviewIcon" data-lucide="smartphone" class="w-4 h-4"></i>
                         <span id="mobilePreviewLabel">Mobile Preview</span>
                     </button>
-                    <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
+                    <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                         <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                         <span id="themeLabel">Mode Terang</span>
                     </button>
-                    <button type="button" onclick="exportProduksiCSV()" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-emerald-400 rounded-xl shadow border border-slate-700 transition flex items-center gap-2 cursor-pointer">
+                    <button type="button" onclick="bukaModalClearSelesai()" class="px-3.5 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-600 dark:text-rose-300 border border-rose-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-2 cursor-pointer" title="Bersihkan data job selesai per rentang tanggal">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Selesai
+                    </button>
+                    <button type="button" onclick="exportProduksiCSV()" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-emerald-600 dark:text-emerald-400 rounded-xl shadow border border-slate-700 transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
                     </button>
                     <button type="button" onclick="bukaModalTambahJob()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer">
@@ -122,7 +201,7 @@
             <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
             <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
             <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
-            <a href="ProduksiFinishing.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Produksi &amp; Finishing</a>
+            <a href="ProduksiFinishing.html" class="text-emerald-500 dark:text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Produksi &amp; Finishing</a>
             <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
         </nav>
 
@@ -137,43 +216,47 @@
                 </div>
                 <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
                     <p class="text-xs text-slate-400">Sedang Dikerjakan (Proses)</p>
-                    <h3 id="statProses" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
+                    <h3 id="statProses" class="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1 tabular-nums">0</h3>
                 </div>
                 <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
-                    <p class="text-xs text-slate-400">Menunggu / Belum Mulai</p>
-                    <h3 id="statAntrian" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
+                    <p class="text-xs text-slate-400">Menunggu / Berjalan</p>
+                    <h3 id="statAntrian" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1 tabular-nums">0</h3>
                 </div>
                 <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl">
-                    <p class="text-xs text-slate-400">Selesai Seluruh Tahap</p>
-                    <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
+                    <p class="text-xs text-slate-400">Selesai &amp; Masuk Laporan</p>
+                    <h3 id="statSelesai" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">0</h3>
                 </div>
             </div>
 
             <!-- PETUNJUK SINGKAT -->
-            <div class="bg-slate-900/40 surface-muted border border-slate-800/80 rounded-2xl px-4 py-3 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
-                <span><strong class="text-slate-200">Cara cepat:</strong> Tap badge tahap untuk mengubah <span class="text-slate-300 font-semibold">-</span> &rarr; <span class="text-sky-400 font-semibold">Proses</span> &rarr; <span class="text-emerald-400 font-semibold">✓ Selesai</span>. Gunakan <span class="text-emerald-400 font-semibold">+ Tahap</span> atau <span class="text-emerald-400 font-semibold">+ Progres</span> untuk update cepat.</span>
+            <div class="hint-banner bg-slate-900/40 border border-slate-800/80 rounded-2xl px-4 py-3 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                <span><strong class="text-slate-200">Cara cepat:</strong> Tap ikon mata <span class="text-sky-600 dark:text-sky-400 font-semibold">&#128065;</span> pada kartu HP untuk fokus membuka tahapan &amp; operator satu job order. Tap badge tahap untuk mengubah <span class="text-slate-300 font-semibold">-</span> &rarr; <span class="text-sky-600 dark:text-sky-400 font-semibold">Proses</span> &rarr; <span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Selesai</span> (otomatis hitung durasi).</span>
             </div>
 
             <!-- FILTER & SEARCH -->
             <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-900/50 surface-card p-4 rounded-2xl border border-slate-800">
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <button type="button" onclick="setFilterTab('aktif')" id="btnTabAktif" class="mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer">Sedang Berjalan</button>
-                    <button type="button" onclick="setFilterTab('selesai')" id="btnTabSelesai" class="mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Selesai</button>
-                    <button type="button" onclick="setFilterTab('semua')" id="btnTabSemua" class="mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Semua</button>
+                    <button type="button" onclick="setFilterTab('selesai')" id="btnTabSelesai" class="tab-btn-idle mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer">Selesai</button>
+                    <button type="button" onclick="setFilterTab('semua')" id="btnTabSemua" class="tab-btn-idle mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer">Semua</button>
 
                     <div class="flex items-center gap-1.5 bg-slate-950 surface-muted border border-slate-800 px-3 py-2 rounded-xl">
                         <span class="text-[10px] text-slate-400 uppercase tracking-wider">Tahap:</span>
-                        <select id="filterTahapSelect" onchange="renderTable()" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
+                        <select id="filterTahapSelect" onchange="renderTable()" class="bg-transparent text-slate-900 dark:text-white text-xs font-semibold focus:outline-none cursor-pointer">
                             <option value="SEMUA" class="bg-slate-900 text-white">Semua Tahap</option>
                         </select>
                     </div>
 
                     <div class="flex items-center gap-1.5 bg-slate-950 surface-muted border border-slate-800 px-3 py-2 rounded-xl">
                         <span class="text-[10px] text-slate-400 uppercase tracking-wider">Outlet:</span>
-                        <select id="filterOutletSelect" onchange="renderTable()" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
+                        <select id="filterOutletSelect" onchange="renderTable()" class="bg-transparent text-slate-900 dark:text-white text-xs font-semibold focus:outline-none cursor-pointer">
                             <option value="SEMUA" class="bg-slate-900 text-white">Semua Outlet</option>
                         </select>
                     </div>
+
+                    <button id="btnInlineClearSelesai" type="button" onclick="bukaModalClearSelesai()" class="hidden mobile-touch-btn px-3 text-xs font-semibold rounded-xl bg-rose-600/15 hover:bg-rose-600/25 text-rose-600 dark:text-rose-300 border border-rose-500/40 transition items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Rentang Tanggal
+                    </button>
                 </div>
 
                 <div class="mp-full-w w-full md:w-72">
@@ -181,8 +264,8 @@
                 </div>
             </div>
 
-            <!-- 1. TAMPILAN KARTU KHUSUS HP (TANPA SCROLL HORIZONTAL) -->
-            <div id="mobileCardsProduksi" class="mp-mobile-only space-y-3 md:hidden"></div>
+            <!-- 1. TAMPILAN KARTU KHUSUS HP (TERTUTUP + IKON MATA FOKUS 1 JOB) -->
+            <div id="mobileCardsProduksi" class="mp-mobile-only space-y-2 md:hidden"></div>
 
             <!-- 2. TAMPILAN TABEL KHUSUS TABLET / DESKTOP -->
             <div id="desktopTableWrapper" class="mp-desktop-only hidden md:block bg-slate-900/60 surface-card border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
@@ -210,15 +293,71 @@
         </main>
     </div>
 
+    <!-- MODAL CLEAR DATA SELESAI PER RENTANG TANGGAL -->
+    <div id="modalClearSelesai" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 surface-muted">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i> Clear Data Selesai per Rentang Tanggal
+                </h3>
+                <button type="button" onclick="tutupModalClearSelesai()" class="text-slate-400 hover:text-rose-500 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-slate-400 leading-relaxed">
+                    Hanya job berstatus <strong class="text-emerald-600 dark:text-emerald-400">Selesai</strong> dalam rentang tanggal di bawah yang akan dihapus dari Firebase &amp; cache lokal agar database tetap ringan. Job yang masih berjalan tidak akan tersentuh.
+                </p>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-semibold">Dari Tanggal</label>
+                        <input type="date" id="clearTglMulai" onchange="updateClearRangePreview()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-mono focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-semibold">Sampai Tanggal</label>
+                        <input type="date" id="clearTglAkhir" onchange="updateClearRangePreview()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-mono focus:outline-none focus:border-rose-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-400 mb-1 font-semibold">Acuan Tanggal Job</label>
+                    <select id="clearDateBasis" onchange="updateClearRangePreview()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-semibold focus:outline-none focus:border-rose-500">
+                        <option value="auto">Otomatis (Tgl Selesai / Tgl Masuk / Tgl Dibuat)</option>
+                        <option value="completedAt">Tanggal Selesai</option>
+                        <option value="tglMasuk">Tanggal Masuk Order</option>
+                        <option value="deadline">Tanggal Deadline</option>
+                    </select>
+                </div>
+
+                <div id="clearRangeSummaryBox" class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-400">Job Selesai Terpilih:</span>
+                        <span id="clearMatchedCount" class="text-sm font-bold text-rose-500 dark:text-rose-400 tabular-nums">0 job</span>
+                    </div>
+                    <p id="clearMatchedListPreview" class="text-[11px] text-slate-400 line-clamp-2"></p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="exportMatchedCompletedCSV()" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-600 dark:text-emerald-400 border border-slate-700 rounded-xl font-semibold flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup CSV
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="tutupModalClearSelesai()" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-xl font-semibold cursor-pointer">Batal</button>
+                        <button type="button" onclick="eksekusiClearSelesaiRentang()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold shadow cursor-pointer">Hapus Data Selesai</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- POPOVER TAMBAH TAHAPAN PRODUKSI & FINISHING -->
     <div id="stagePopover" class="fixed hidden z-[65] w-80 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-4 space-y-3 text-slate-100">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <span id="stagePopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Tambah Tahapan</span>
-            <button type="button" onclick="closeStagePopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+            <span id="stagePopoverTitle" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Tambah Tahapan</span>
+            <button type="button" onclick="closeStagePopover()" class="text-slate-400 hover:text-rose-500 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
         </div>
         <div class="text-xs">
             <label class="block text-[10px] text-slate-400 mb-1">Nama Tahapan Produksi / Finishing Baru</label>
-            <input type="text" id="stageNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();saveStagePopover();}" placeholder="Mis: Print/Cetak, Laminasi, Pond, Packing..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+            <input type="text" id="stageNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();saveStagePopover();}" placeholder="Mis: Print/Cetak, Laminasi, Pond, Packing..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
         </div>
         <div class="flex items-center justify-end gap-1.5 pt-1">
             <button type="button" onclick="closeStagePopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
@@ -229,29 +368,29 @@
     <!-- POPOVER PROGRES HARIAN / CAPAIAN SORE & OPERATOR -->
     <div id="progressPopover" class="fixed hidden z-[65] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-4 space-y-3 text-slate-100">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <span id="progressPopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Update Progres Sore &amp; Operator</span>
-            <button type="button" onclick="closeProgressPopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+            <span id="progressPopoverTitle" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Update Progres Sore &amp; Operator</span>
+            <button type="button" onclick="closeProgressPopover()" class="text-slate-400 hover:text-rose-500 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
         </div>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div>
                 <label class="block text-[10px] text-slate-400 mb-1">Selesai / Capaian Hari Ini</label>
-                <input type="text" id="progCapaianInput" oninput="recalcPopoverSisa()" placeholder="Mis: 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-emerald-300 font-mono focus:outline-none focus:border-emerald-500">
+                <input type="text" id="progCapaianInput" oninput="recalcPopoverSisa()" placeholder="Mis: 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-emerald-600 dark:text-emerald-300 font-mono focus:outline-none focus:border-emerald-500">
             </div>
             <div>
                 <label class="block text-[10px] text-slate-400 mb-1">Sisa Qty (Otomatis)</label>
-                <input type="text" id="progSisaInput" placeholder="Otomatis terhitung" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-amber-300 font-mono focus:outline-none focus:border-emerald-500">
+                <input type="text" id="progSisaInput" placeholder="Otomatis terhitung" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-amber-600 dark:text-amber-300 font-mono focus:outline-none focus:border-emerald-500">
             </div>
         </div>
         <div class="text-xs space-y-1.5">
             <div class="flex items-center justify-between">
-                <label class="text-[10px] text-slate-400">Operator / Pekerja (Tap Badge)</label>
-                <button type="button" onclick="addOperatorBadgeFlow()" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Input</button>
+                <label class="text-[10px] text-slate-400">Operator / Pekerja (Tap Badge - Multi)</label>
+                <button type="button" onclick="addOperatorBadgeFlow()" class="text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">+ Input</button>
             </div>
             <div id="popoverOperatorBadges" class="flex flex-wrap gap-1.5 bg-slate-950 surface-muted border border-slate-800 rounded-lg p-2 min-h-[38px]"></div>
         </div>
         <div class="text-xs">
             <label class="block text-[10px] text-slate-400 mb-1">Rencana Besok / Langkah Selanjutnya</label>
-            <input type="text" id="progNextActionInput" placeholder="Mis: Lanjut ngepond 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+            <input type="text" id="progNextActionInput" placeholder="Mis: Lanjut ngepond 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
         </div>
         <div class="flex items-center justify-end gap-1.5 pt-1">
             <button type="button" onclick="closeProgressPopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
@@ -262,10 +401,10 @@
     <!-- POPOVER CATATAN / KENDALA -->
     <div id="notePopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-sky-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <span id="notePopoverTitle" class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">Catatan Produksi / Kendala</span>
-            <button type="button" onclick="closeNotePopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
+            <span id="notePopoverTitle" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">Catatan Produksi / Kendala</span>
+            <button type="button" onclick="closeNotePopover()" class="text-slate-400 hover:text-rose-500 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
         </div>
-        <textarea id="notePopoverTextarea" rows="4" placeholder="Contoh: Baru selesai Print & Laminasi + potong, besok tinggal rounded & packing..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
+        <textarea id="notePopoverTextarea" rows="4" placeholder="Contoh: Baru selesai Print & Laminasi + potong, besok tinggal rounded & packing..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
         <div class="flex items-center justify-end gap-1.5 pt-0.5">
             <button type="button" onclick="closeNotePopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
             <button type="button" onclick="saveNotePopover()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition">Simpan</button>
@@ -275,17 +414,17 @@
     <!-- MODAL TAMBAH JOB MANUAL -->
     <div id="modalTambahJob" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 surface-muted">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
-                    <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i> Tambah Job Produksi &amp; Finishing
+                    <i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i> Tambah Job Produksi &amp; Finishing
                 </h3>
-                <button type="button" onclick="tutupModalTambahJob()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <button type="button" onclick="tutupModalTambahJob()" class="text-slate-400 hover:text-rose-500 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="formTambahJob" onsubmit="simpanJobManual(event)" class="p-5 space-y-4 text-xs">
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-slate-400 mb-1">Outlet</label>
-                        <select id="inputOutlet" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500">
+                        <select id="inputOutlet" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 font-semibold focus:outline-none focus:border-emerald-500">
                             <option value="RGI">RGI</option>
                             <option value="EPP">EPP</option>
                             <option value="EB">EB</option>
@@ -317,8 +456,8 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-slate-400 mb-1">Operator / Pekerja</label>
-                        <input type="text" id="inputOperator" placeholder="Nama operator / pekerja..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                        <label class="block text-slate-400 mb-1">Operator / Pekerja (Pisah koma jika >1)</label>
+                        <input type="text" id="inputOperator" placeholder="Contoh: Riyan, Om Rudi" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-slate-400 mb-1">Rencana Besok / Tahap Lanjut</label>
@@ -363,8 +502,257 @@
         let activeNoteJobId = null;
         let activeProgressJobId = null;
         let activeStageJobId = null;
-        let popoverSelectedOperator = '';
+        let popoverSelectedOperators = [];
         let isMobilePreviewActive = false;
+        let focusedMobileJobId = null;
+
+        function toggleFocusMobileJob(jobId) {
+            const key = String(jobId);
+            if (focusedMobileJobId === key) {
+                focusedMobileJobId = null;
+                renderTable();
+                return;
+            }
+            focusedMobileJobId = key;
+            renderTable();
+            requestAnimationFrame(() => {
+                const container = document.getElementById('mobileCardsProduksi');
+                if (!container) return;
+                const cards = container.querySelectorAll('.mobile-job-card');
+                const targetCard = Array.from(cards).find(el => el.getAttribute('data-job-id') === key);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
+
+        function getNowTimeLabel(ts = Date.now()) {
+            return new Date(ts).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatStageDuration(startTs, endTs) {
+            if (!startTs || !endTs || endTs < startTs) return '';
+            const totalMins = Math.max(1, Math.round((endTs - startTs) / 60000));
+            const jam = Math.floor(totalMins / 60);
+            const menit = totalMins % 60;
+            if (jam > 0 && menit > 0) return `${jam} jam ${menit} menit`;
+            if (jam > 0) return `${jam} jam`;
+            return `${menit} menit`;
+        }
+
+        function toLocalIsoDate(ts) {
+            if (!ts) return '';
+            const d = new Date(Number(ts));
+            if (Number.isNaN(d.getTime())) return '';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function extractIsoDate(val) {
+            if (!val) return '';
+            if (typeof val === 'number') return toLocalIsoDate(val);
+            const str = String(val).trim();
+            const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (match) return match[1];
+            const parsed = Date.parse(str);
+            return Number.isNaN(parsed) ? '' : toLocalIsoDate(parsed);
+        }
+
+        function getJobComparableDate(job, basis = 'auto') {
+            if (!job) return '';
+            if (basis === 'completedAt') {
+                return extractIsoDate(job.completedAt) || extractIsoDate(job.updatedAt) || extractIsoDate(job.tglMasuk) || extractIsoDate(job.createdAt);
+            }
+            if (basis === 'tglMasuk') {
+                return extractIsoDate(job.tglMasuk) || extractIsoDate(job.createdAt);
+            }
+            if (basis === 'deadline') {
+                return extractIsoDate(job.deadline) || extractIsoDate(job.tglMasuk) || extractIsoDate(job.createdAt);
+            }
+            return extractIsoDate(job.completedAt) || extractIsoDate(job.tglMasuk) || extractIsoDate(job.createdAt) || extractIsoDate(job.deadline);
+        }
+
+        function getMatchedCompletedJobsInRange(startDate, endDate, basis = 'auto') {
+            return jobs.filter(job => {
+                if (getJobSummary(job).state !== 'selesai') return false;
+                const jobDate = getJobComparableDate(job, basis);
+                if (!jobDate) return false;
+                if (startDate && jobDate < startDate) return false;
+                if (endDate && jobDate > endDate) return false;
+                return true;
+            });
+        }
+
+        function bukaModalClearSelesai() {
+            const modal = document.getElementById('modalClearSelesai');
+            if (!modal) return;
+            const startEl = document.getElementById('clearTglMulai');
+            const endEl = document.getElementById('clearTglAkhir');
+
+            const completedJobs = jobs.filter(j => getJobSummary(j).state === 'selesai');
+            const dates = completedJobs.map(j => getJobComparableDate(j, 'auto')).filter(Boolean).sort();
+            const todayIso = toLocalIsoDate(Date.now());
+
+            if (startEl && !startEl.value) {
+                startEl.value = dates.length ? dates[0] : todayIso;
+            }
+            if (endEl && !endEl.value) {
+                endEl.value = todayIso;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateClearRangePreview();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function tutupModalClearSelesai() {
+            const modal = document.getElementById('modalClearSelesai');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function updateClearRangePreview() {
+            const startDate = document.getElementById('clearTglMulai')?.value || '';
+            const endDate = document.getElementById('clearTglAkhir')?.value || '';
+            const basis = document.getElementById('clearDateBasis')?.value || 'auto';
+            const matched = getMatchedCompletedJobsInRange(startDate, endDate, basis);
+
+            const countEl = document.getElementById('clearMatchedCount');
+            const previewEl = document.getElementById('clearMatchedListPreview');
+            if (countEl) {
+                countEl.innerText = `${matched.length} job`;
+                countEl.className = `text-sm font-bold tabular-nums ${matched.length > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}`;
+            }
+            if (previewEl) {
+                if (!matched.length) {
+                    previewEl.innerText = 'Tidak ada job selesai dalam rentang tanggal ini.';
+                } else {
+                    const sample = matched.slice(0, 4).map(j => `${j.outlet || '-'}: ${j.deskripsi || '-'}`).join(' • ');
+                    previewEl.innerText = matched.length > 4 ? `${sample} (+${matched.length - 4} lainnya)` : sample;
+                }
+            }
+        }
+
+        function exportMatchedCompletedCSV() {
+            const startDate = document.getElementById('clearTglMulai')?.value || '';
+            const endDate = document.getElementById('clearTglAkhir')?.value || '';
+            const basis = document.getElementById('clearDateBasis')?.value || 'auto';
+            const matched = getMatchedCompletedJobsInRange(startDate, endDate, basis);
+
+            if (!matched.length) {
+                alert('Tidak ada job selesai dalam rentang tanggal tersebut untuk di-backup.');
+                return;
+            }
+
+            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,TglMasuk,Deadline,Operator,CapaianSore,NextAction,PosisiTerakhir,DetailTahapanWaktu,Catatan\n";
+            matched.forEach((j, i) => {
+                const sum = getJobSummary(j).label;
+                const opsStr = getJobOperatorsArray(j).join(', ');
+                const stageDetail = formatStagesText(j);
+                csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${opsStr.replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${(j.nextAction||'').replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${stageDetail.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_Selesai_${startDate || 'awal'}_sd_${endDate || 'akhir'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function eksekusiClearSelesaiRentang() {
+            const startDate = document.getElementById('clearTglMulai')?.value || '';
+            const endDate = document.getElementById('clearTglAkhir')?.value || '';
+            const basis = document.getElementById('clearDateBasis')?.value || 'auto';
+
+            if (startDate && endDate && startDate > endDate) {
+                alert('Tanggal mulai tidak boleh lebih besar dari tanggal sampai.');
+                return;
+            }
+
+            const matched = getMatchedCompletedJobsInRange(startDate, endDate, basis);
+            if (!matched.length) {
+                alert('Tidak ada data job selesai yang cocok dengan rentang tanggal tersebut.');
+                return;
+            }
+
+            const labelRentang = `${startDate || 'awal'} s/d ${endDate || 'akhir'}`;
+            if (!confirm(`Hapus permanen ${matched.length} job berstatus Selesai pada rentang ${labelRentang} dari Firebase & cache lokal?`)) {
+                return;
+            }
+
+            const matchedIds = new Set(matched.map(j => String(j.id)));
+            jobs = jobs.filter(j => !matchedIds.has(String(j.id)));
+            saveCache();
+            populateOutletFilter();
+            renderTable();
+            updateStats();
+            updateClearRangePreview();
+            tutupModalClearSelesai();
+
+            if (db) {
+                matched.forEach(j => {
+                    const id = String(j.id);
+                    db.ref('rgi_finishing_jobs/' + id).remove().catch(() => {});
+                    db.ref('rgi_produksi_finishing_jobs/' + id).remove().catch(() => {});
+                    const linkedProdId = String(j.sourceJobId || j.id);
+                    if (linkedProdId && linkedProdId !== id) {
+                        db.ref('rgi_status_produksi_jobs/' + linkedProdId).update({
+                            finishingStatus: '',
+                            statusProduksi: '',
+                            updatedAt: Date.now()
+                        }).catch(() => {});
+                    }
+                });
+            }
+        }
+
+        function getJobOperatorsArray(job) {
+            if (!job) return [];
+            if (Array.isArray(job.operators)) {
+                return job.operators.map(o => String(o || '').trim()).filter(Boolean);
+            }
+            if (typeof job.operator === 'string' && job.operator.trim()) {
+                return job.operator.split(',').map(o => o.trim()).filter(Boolean);
+            }
+            return [];
+        }
+
+        function getStageTimeInfo(job, stageKey) {
+            const meta = (job && job.stageMeta && job.stageMeta[stageKey]) ? job.stageMeta[stageKey] : null;
+            const mode = (job && job.stages && job.stages[stageKey]) || 'none';
+            if (!meta || mode === 'none') return { mainText: '', durationText: '' };
+
+            const ops = Array.isArray(meta.operators) && meta.operators.length
+                ? meta.operators.join(', ')
+                : '';
+
+            let timeStr = '';
+            let durationText = '';
+            if (mode === 'proses' && meta.startLabel) {
+                timeStr = `Mulai ${meta.startLabel}`;
+            } else if (mode === 'selesai') {
+                if (meta.startLabel && meta.finishLabel) {
+                    timeStr = `${meta.startLabel} - ${meta.finishLabel}`;
+                } else if (meta.finishLabel) {
+                    timeStr = `Selesai ${meta.finishLabel}`;
+                }
+                durationText = meta.durationText || formatStageDuration(meta.startedAt, meta.finishedAt);
+            }
+
+            return {
+                mainText: [timeStr, ops].filter(Boolean).join(' • '),
+                durationText
+            };
+        }
 
         function applyMobilePreviewUI() {
             document.body.classList.toggle('force-mobile-preview', isMobilePreviewActive);
@@ -374,7 +762,7 @@
             if (btn) {
                 btn.className = isMobilePreviewActive
                     ? 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white border border-indigo-400 rounded-xl text-xs font-semibold shadow transition cursor-pointer'
-                    : 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer';
+                    : 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer';
             }
             if (icon) icon.setAttribute('data-lucide', isMobilePreviewActive ? 'monitor' : 'smartphone');
             if (label) label.innerText = isMobilePreviewActive ? 'Tampilan PC' : 'Mobile Preview';
@@ -484,9 +872,9 @@
         }
 
         function formatDeadlineInfo(deadlineStr = '') {
-            if (!deadlineStr) return { dateText: '-', daysText: '', cls: 'text-amber-300' };
+            if (!deadlineStr) return { dateText: '-', daysText: '', cls: 'text-amber-600 dark:text-amber-300' };
             const match = String(deadlineStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-            if (!match) return { dateText: String(deadlineStr), daysText: '', cls: 'text-amber-300' };
+            if (!match) return { dateText: String(deadlineStr), daysText: '', cls: 'text-amber-600 dark:text-amber-300' };
 
             const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
             const now = new Date();
@@ -494,12 +882,12 @@
             const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
 
             if (diffDays > 0) {
-                return { dateText: deadlineStr, daysText: `${diffDays} hari lagi`, cls: 'text-amber-300' };
+                return { dateText: deadlineStr, daysText: `${diffDays} hari lagi`, cls: 'text-amber-600 dark:text-amber-300' };
             }
             if (diffDays === 0) {
-                return { dateText: deadlineStr, daysText: 'Hari ini', cls: 'text-orange-400 font-bold' };
+                return { dateText: deadlineStr, daysText: 'Hari ini', cls: 'text-orange-600 dark:text-orange-400 font-bold' };
             }
-            return { dateText: deadlineStr, daysText: `Terlewat ${Math.abs(diffDays)} hari`, cls: 'text-rose-400 font-bold' };
+            return { dateText: deadlineStr, daysText: `Terlewat ${Math.abs(diffDays)} hari`, cls: 'text-rose-600 dark:text-rose-400 font-bold' };
         }
 
         function applyThemeUI() {
@@ -520,16 +908,44 @@
 
         function normalizeJob(item, fallbackKey) {
             const stages = {};
+            const stageMeta = {};
             stageDefinitions.forEach(s => {
                 stages[s.key] = (item && item.stages && item.stages[s.key]) ? item.stages[s.key] : 'none';
+                if (item && item.stageMeta && item.stageMeta[s.key]) {
+                    stageMeta[s.key] = { ...item.stageMeta[s.key] };
+                }
             });
+            const ops = getJobOperatorsArray(item);
+
+            const hasAnyDoneStage = Object.values(stages).some(v => v === 'selesai');
+            const wasLegacyCompleted = Boolean(
+                item && (
+                    item.status === 'selesai' ||
+                    item.statusProduksi === 'Selesai' ||
+                    (typeof item.finishingStatus === 'string' && item.finishingStatus.toLowerCase().includes('selesai'))
+                )
+            );
+            const manualReopened = Boolean(item && item.manualReopened);
+
+            let resolvedCompleted = false;
+            if (item && typeof item.isArchivedCompleted === 'boolean') {
+                resolvedCompleted = item.isArchivedCompleted;
+            } else if (!manualReopened && (hasAnyDoneStage || wasLegacyCompleted)) {
+                resolvedCompleted = true;
+            }
+
             return {
                 ...(item || {}),
                 id: String((item && item.id) ? item.id : fallbackKey),
                 stages,
+                stageMeta,
+                operators: ops,
+                isArchivedCompleted: resolvedCompleted,
+                completedAt: (item && item.completedAt) ? item.completedAt : (resolvedCompleted ? ((item && (item.updatedAt || item.createdAt)) || Date.now()) : null),
+                manualReopened,
                 laminasiType: (item && item.laminasiType) ? item.laminasiType : 'Dof',
                 tglMasuk: (item && (item.tglMasuk || item.orderMasuk)) ? (item.tglMasuk || item.orderMasuk) : '',
-                operator: (item && item.operator) ? item.operator : '',
+                operator: ops.length ? ops.join(', ') : ((item && item.operator) ? item.operator : ''),
                 capaianSelesai: (item && item.capaianSelesai) ? item.capaianSelesai : '',
                 sisaQty: (item && item.sisaQty) ? item.sisaQty : '',
                 nextAction: (item && item.nextAction) ? item.nextAction : '',
@@ -562,24 +978,51 @@
 
         function getJobSummary(job) {
             const st = job.stages || {};
-            const vals = stageDefinitions.map(s => st[s.key] || 'none');
             const activeStages = stageDefinitions.filter(s => (st[s.key] || 'none') === 'proses');
             const doneStages = stageDefinitions.filter(s => (st[s.key] || 'none') === 'selesai');
-            const configuredCount = vals.filter(v => v !== 'none').length;
+
+            if (job.isArchivedCompleted) {
+                return {
+                    state: 'selesai',
+                    isCompleted: true,
+                    label: 'Selesai Semua ✓',
+                    cls: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 dark:border-emerald-400/70'
+                };
+            }
 
             if (activeStages.length > 0) {
                 const names = activeStages.map(s => s.key === 'laminasi' ? `Lam ${job.laminasiType || 'Dof'}` : s.label).join(', ');
-                return { state: 'proses', label: `Proses: ${names}`, cls: 'bg-sky-500/15 text-sky-300 border-sky-500/40' };
+                return {
+                    state: 'proses',
+                    isCompleted: false,
+                    label: `Proses: ${names}`,
+                    cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40'
+                };
             }
-            if (configuredCount > 0 && doneStages.length === configuredCount) {
-                return { state: 'selesai', label: 'Selesai Semua', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' };
-            }
+
             if (doneStages.length > 0) {
                 const lastDone = doneStages[doneStages.length - 1];
                 const lbl = lastDone.key === 'laminasi' ? `Lam ${job.laminasiType || 'Dof'}` : lastDone.label;
-                return { state: 'antrian', label: `Selesai: ${lbl}`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40' };
+                return {
+                    state: 'antrian',
+                    isCompleted: false,
+                    label: `Selesai: ${lbl}`,
+                    cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                };
             }
-            return { state: 'antrian', label: '', cls: '' };
+
+            return { state: 'antrian', isCompleted: false, label: '', cls: '' };
+        }
+
+        function toggleCompleteAllJob(id) {
+            const job = jobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+            const nextArchived = !Boolean(job.isArchivedCompleted);
+            applyJobUpdate(id, {
+                isArchivedCompleted: nextArchived,
+                manualReopened: !nextArchived,
+                completedAt: nextArchived ? Date.now() : null
+            });
         }
 
         function formatStagesText(job) {
@@ -590,11 +1033,15 @@
                 if (mode === 'none') return;
                 const name = s.key === 'laminasi' ? `${s.label} (${job.laminasiType || 'Dof'})` : s.label;
                 const mark = mode === 'selesai' ? '✓ Selesai' : '▶ Proses';
-                parts.push(`${name}: ${mark}`);
+                const info = getStageTimeInfo(job, s.key);
+                const detail = [info.mainText, info.durationText].filter(Boolean).join(' - ');
+                parts.push(`${name}: ${mark}${detail ? ` [${detail}]` : ''}`);
             });
             const base = parts.length ? parts.join(' | ') : '';
+            const ops = getJobOperatorsArray(job);
             const extras = [];
-            if (job.operator) extras.push(`Op: ${job.operator}`);
+            if (job.isArchivedCompleted) extras.push('Status: Selesai Semua');
+            if (ops.length) extras.push(`Op: ${ops.join(', ')}`);
             if (job.capaianSelesai) extras.push(`Capaian: ${job.capaianSelesai}`);
             if (job.nextAction) extras.push(`Next: ${job.nextAction}`);
             return [base, extras.join(' | ')].filter(Boolean).join(' • ');
@@ -605,6 +1052,7 @@
             const sum = getJobSummary(job);
             const targetProdId = String(job.sourceJobId || job.id);
             const statusLabel = sum.state === 'selesai' ? 'Selesai' : (sum.state === 'proses' ? 'Proses Produksi' : '');
+            const ops = getJobOperatorsArray(job);
 
             const prodPayload = {
                 id: targetProdId,
@@ -617,12 +1065,14 @@
                 pracetakStatus: 'Lolos Pracetak',
                 finishingStatus: sum.label,
                 produksiFinishingStages: job.stages || {},
+                produksiFinishingStageMeta: job.stageMeta || {},
                 laminasiType: job.laminasiType || 'Dof',
                 ringkasanTahapan: formatStagesText(job),
                 statusProduksi: statusLabel,
                 ...(sum.state === 'selesai' ? { status: 'selesai' } : {}),
                 catatanProduksi: job.catatan || '',
-                operatorProduksi: job.operator || '',
+                operatorProduksi: ops.join(', '),
+                operatorsProduksi: ops,
                 capaianProduksi: job.capaianSelesai || '',
                 nextActionProduksi: job.nextAction || '',
                 updatedAt: Date.now()
@@ -663,10 +1113,17 @@
         function setFilterTab(tab) {
             currentTab = tab;
             const activeCls = "mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer";
-            const inactiveCls = "mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer";
+            const inactiveCls = "tab-btn-idle mobile-touch-btn px-3.5 text-xs font-semibold rounded-xl bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer";
             document.getElementById('btnTabAktif').className = tab === 'aktif' ? activeCls : inactiveCls;
             document.getElementById('btnTabSelesai').className = tab === 'selesai' ? activeCls : inactiveCls;
             document.getElementById('btnTabSemua').className = tab === 'semua' ? activeCls : inactiveCls;
+
+            const inlineClear = document.getElementById('btnInlineClearSelesai');
+            if (inlineClear) {
+                inlineClear.classList.toggle('hidden', tab !== 'selesai');
+                inlineClear.classList.toggle('inline-flex', tab === 'selesai');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
             renderTable();
         }
 
@@ -721,8 +1178,24 @@
             if (targetJobId) {
                 const job = jobs.find(j => String(j.id) === String(targetJobId));
                 if (job) {
+                    const now = Date.now();
+                    const rowOps = getJobOperatorsArray(job);
                     const nextStages = { ...(job.stages || {}), [key]: 'proses' };
-                    applyJobUpdate(targetJobId, { stages: nextStages });
+                    const nextStageMeta = {
+                        ...(job.stageMeta || {}),
+                        [key]: {
+                            startedAt: now,
+                            startLabel: getNowTimeLabel(now),
+                            finishedAt: null,
+                            finishLabel: '',
+                            durationText: '',
+                            operators: rowOps.slice()
+                        }
+                    };
+                    applyJobUpdate(targetJobId, {
+                        stages: nextStages,
+                        stageMeta: nextStageMeta
+                    });
                     return;
                 }
             }
@@ -737,13 +1210,25 @@
             populateTahapFilter();
 
             jobs.forEach(job => {
+                let changed = false;
                 if (job.stages && Object.prototype.hasOwnProperty.call(job.stages, stageKey)) {
                     const nextStages = { ...job.stages };
                     delete nextStages[stageKey];
                     job.stages = nextStages;
+                    changed = true;
+                }
+                if (job.stageMeta && Object.prototype.hasOwnProperty.call(job.stageMeta, stageKey)) {
+                    const nextMeta = { ...job.stageMeta };
+                    delete nextMeta[stageKey];
+                    job.stageMeta = nextMeta;
+                    changed = true;
+                }
+                if (changed) {
                     if (db) {
                         db.ref('rgi_finishing_jobs/' + job.id + '/stages/' + stageKey).remove().catch(() => {});
                         db.ref('rgi_produksi_finishing_jobs/' + job.id + '/stages/' + stageKey).remove().catch(() => {});
+                        db.ref('rgi_finishing_jobs/' + job.id + '/stageMeta/' + stageKey).remove().catch(() => {});
+                        db.ref('rgi_produksi_finishing_jobs/' + job.id + '/stageMeta/' + stageKey).remove().catch(() => {});
                     }
                     syncToStatusProduksi(job);
                 }
@@ -757,14 +1242,29 @@
             operatorList = operatorList.filter(o => o !== opName);
             saveOperatorList();
 
-            if (popoverSelectedOperator === opName) {
-                popoverSelectedOperator = '';
+            if (popoverSelectedOperators.includes(opName)) {
+                popoverSelectedOperators = popoverSelectedOperators.filter(o => o !== opName);
             }
             renderPopoverOperatorBadges();
 
             jobs.forEach(job => {
-                if (job.operator === opName) {
-                    applyJobUpdate(job.id, { operator: '' });
+                const ops = getJobOperatorsArray(job);
+                if (ops.includes(opName)) {
+                    const nextOps = ops.filter(o => o !== opName);
+                    const nextStageMeta = { ...(job.stageMeta || {}) };
+                    Object.keys(nextStageMeta).forEach(k => {
+                        if (nextStageMeta[k] && Array.isArray(nextStageMeta[k].operators)) {
+                            nextStageMeta[k] = {
+                                ...nextStageMeta[k],
+                                operators: nextStageMeta[k].operators.filter(o => o !== opName)
+                            };
+                        }
+                    });
+                    applyJobUpdate(job.id, {
+                        operators: nextOps,
+                        operator: nextOps.join(', '),
+                        stageMeta: nextStageMeta
+                    });
                 }
             });
             renderTable();
@@ -773,16 +1273,16 @@
         function renderPopoverOperatorBadges() {
             const box = document.getElementById('popoverOperatorBadges');
             if (!box) return;
-            const list = Array.from(new Set([...operatorList, popoverSelectedOperator].filter(Boolean)));
+            const list = Array.from(new Set([...operatorList, ...popoverSelectedOperators].filter(Boolean)));
             if (!list.length) {
                 box.innerHTML = `<span class="text-[10px] text-slate-500 italic">Belum ada operator. Klik + Input.</span>`;
                 return;
             }
             box.innerHTML = list.map(op => {
-                const active = popoverSelectedOperator === op;
+                const active = popoverSelectedOperators.includes(op);
                 const cls = active
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold ring-1 ring-emerald-400/30'
-                    : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200';
+                    ? 'op-badge-active bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold ring-1 ring-emerald-400/30'
+                    : 'op-badge-idle bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200';
                 return `
                     <span class="inline-flex items-center rounded-md border text-[10px] transition ${cls}">
                         <button
@@ -794,7 +1294,7 @@
                         <button
                             type="button"
                             onclick="event.stopPropagation(); removeOperatorItem('${escapeAttr(op)}')"
-                            class="pr-1.5 pl-0.5 py-1 text-slate-500 hover:text-rose-400 font-bold leading-none cursor-pointer"
+                            class="pr-1.5 pl-0.5 py-1 text-slate-500 hover:text-rose-500 font-bold leading-none cursor-pointer"
                             title="Hapus ${escapeAttr(op)}"
                         >&times;</button>
                     </span>
@@ -803,11 +1303,15 @@
         }
 
         function selectPopoverOperator(opName) {
-            popoverSelectedOperator = popoverSelectedOperator === opName ? '' : opName;
+            if (popoverSelectedOperators.includes(opName)) {
+                popoverSelectedOperators = popoverSelectedOperators.filter(o => o !== opName);
+            } else {
+                popoverSelectedOperators.push(opName);
+            }
             renderPopoverOperatorBadges();
         }
 
-        function addOperatorBadgeFlow() {
+        function addOperatorBadgeFlow(jobIdForSync = null) {
             const name = prompt('Masukkan nama operator / pekerja:');
             if (!name || !name.trim()) return;
             const clean = name.trim();
@@ -815,7 +1319,13 @@
                 operatorList.push(clean);
                 saveOperatorList();
             }
-            popoverSelectedOperator = clean;
+            if (jobIdForSync) {
+                quickSelectRowOperator(jobIdForSync, clean);
+                return;
+            }
+            if (!popoverSelectedOperators.includes(clean)) {
+                popoverSelectedOperators.push(clean);
+            }
             renderPopoverOperatorBadges();
             renderTable();
         }
@@ -834,8 +1344,58 @@
         function quickSelectRowOperator(jobId, opName) {
             const job = jobs.find(j => String(j.id) === String(jobId));
             if (!job) return;
-            const nextOp = job.operator === opName ? '' : opName;
-            applyJobUpdate(jobId, { operator: nextOp });
+
+            let ops = getJobOperatorsArray(job);
+            const exists = ops.includes(opName);
+            ops = exists ? ops.filter(o => o !== opName) : [...ops, opName];
+
+            const now = Date.now();
+            const nowLabel = getNowTimeLabel(now);
+            const nextStageMeta = { ...(job.stageMeta || {}) };
+            stageDefinitions.forEach(s => {
+                if ((job.stages && job.stages[s.key]) === 'proses') {
+                    const m = { ...(nextStageMeta[s.key] || {}) };
+                    m.startedAt = m.startedAt || now;
+                    m.startLabel = m.startLabel || nowLabel;
+                    m.operators = ops.slice();
+                    nextStageMeta[s.key] = m;
+                }
+            });
+
+            applyJobUpdate(jobId, {
+                operators: ops,
+                operator: ops.join(', '),
+                stageMeta: nextStageMeta
+            });
+        }
+
+        function renderStageCaptionHtml(job, stageKey, mode, isMobile = false) {
+            const info = getStageTimeInfo(job, stageKey);
+            if (!info.mainText && !info.durationText) return '';
+            const sizeCls = isMobile ? 'text-[10px]' : 'text-[9px]';
+            const colorCls = mode === 'selesai' ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-300';
+            return `
+                <span class="flex flex-col leading-tight font-mono ${sizeCls}">
+                    ${info.mainText ? `<span class="${colorCls}">${escapeHtml(info.mainText)}</span>` : ''}
+                    ${info.durationText ? `<span class="text-amber-600 dark:text-amber-300 font-semibold">${escapeHtml(info.durationText)}</span>` : ''}
+                </span>
+            `;
+        }
+
+        function renderCompleteAllBadgeHtml(sum, safeId, isMobile = false) {
+            const sizeCls = isMobile ? 'mobile-chip-btn px-2.5 text-[11px]' : 'px-2 py-1 text-[10px]';
+            const cls = sum.isCompleted
+                ? 'complete-all-badge is-active bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500 dark:border-emerald-400 font-bold'
+                : 'complete-all-badge bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-semibold';
+            const label = sum.isCompleted ? '✓ Selesai Semua (Batal)' : '✓ Selesai Semua';
+            return `
+                <button
+                    type="button"
+                    onclick="toggleCompleteAllJob('${safeId}')"
+                    class="inline-flex items-center gap-1 rounded-lg border leading-tight transition cursor-pointer whitespace-nowrap ${sizeCls} ${cls}"
+                    title="Tandai job selesai & kirim ke laporan Selesai"
+                >${label}</button>
+            `;
         }
 
         function renderMobileCards(filtered) {
@@ -849,112 +1409,148 @@
 
             container.innerHTML = filtered.map((job) => {
                 const safeId = escapeHtml(job.id);
+                const isOpen = focusedMobileJobId === String(job.id);
                 const sum = getJobSummary(job);
                 const st = job.stages || {};
                 const remQty = computeRemainingQty(job.jumlah, job.capaianSelesai, job.sisaQty);
                 const dlInfo = formatDeadlineInfo(job.deadline);
+                const selectedOps = getJobOperatorsArray(job);
+                const opChipsSource = Array.from(new Set([...operatorList, ...selectedOps].filter(Boolean)));
+
+                const eyeBtnCls = isOpen
+                    ? 'bg-sky-600 text-white border-sky-400 shadow'
+                    : 'bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-600 border-slate-700 hover:border-sky-500/40';
+
+                const closedSummaryChips = [];
+                if (sum.label) {
+                    closedSummaryChips.push(`<span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold ${sum.cls}">${escapeHtml(sum.label)}</span>`);
+                }
+                if (selectedOps.length) {
+                    closedSummaryChips.push(`<span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold op-badge-active bg-emerald-500/15 text-emerald-300 border-emerald-500/40">Op: ${escapeHtml(selectedOps.join(', '))}</span>`);
+                }
+                if (job.capaianSelesai) {
+                    closedSummaryChips.push(`<span class="text-[10px] font-mono text-sky-600 dark:text-sky-300">Sore: ${escapeHtml(job.capaianSelesai)}</span>`);
+                }
 
                 const stageBtnsHtml = stageDefinitions.map(s => {
                     const mode = st[s.key] || 'none';
-                    let cls = 'bg-slate-900/80 text-slate-300 border-slate-700 hover:text-white';
+                    let cls = 'stage-badge-none bg-slate-900/80 text-slate-300 border-slate-700 hover:text-white';
                     let prefix = '';
                     if (mode === 'proses') {
-                        cls = 'bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold';
+                        cls = 'stage-badge-proses bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold';
                         prefix = '▶ ';
                     } else if (mode === 'selesai') {
-                        cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold';
+                        cls = 'stage-badge-selesai bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold';
                         prefix = '✓ ';
                     }
                     const lamToggle = s.key === 'laminasi'
-                        ? `<button type="button" onclick="toggleLaminasiType('${safeId}')" class="mobile-touch-btn px-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold cursor-pointer">${escapeHtml(job.laminasiType || 'Dof')}</button>`
+                        ? `<button type="button" onclick="toggleLaminasiType('${safeId}')" class="lam-toggle-btn mobile-chip-btn px-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[11px] font-semibold cursor-pointer">${escapeHtml(job.laminasiType || 'Dof')}</button>`
                         : '';
+                    const captionHtml = renderStageCaptionHtml(job, s.key, mode, true);
 
                     return `
-                        <span class="inline-flex items-center gap-1.5">
-                            <button
-                                type="button"
-                                onclick="cycleStage('${safeId}', '${escapeAttr(s.key)}')"
-                                class="mobile-touch-btn px-3 rounded-xl border text-xs transition cursor-pointer ${cls}"
-                            >${prefix}${escapeHtml(s.label)}</button>
-                            ${lamToggle}
+                        <span class="inline-flex flex-col items-start gap-0.5">
+                            <span class="inline-flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onclick="cycleStage('${safeId}', '${escapeAttr(s.key)}')"
+                                    class="mobile-chip-btn px-2.5 rounded-lg border text-[11px] transition cursor-pointer ${cls}"
+                                >${prefix}${escapeHtml(s.label)}</button>
+                                ${lamToggle}
+                            </span>
+                            ${captionHtml}
                         </span>
                     `;
                 }).join('');
 
-                const opChipsSource = Array.from(new Set([...operatorList, job.operator].filter(Boolean)));
                 const opBadgesHtml = opChipsSource.map(op => {
-                    const active = job.operator === op;
+                    const active = selectedOps.includes(op);
                     const cls = active
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold'
-                        : 'bg-slate-900/80 text-slate-400 border-slate-700 hover:text-slate-200';
+                        ? 'op-badge-active bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold'
+                        : 'op-badge-idle bg-slate-900/80 text-slate-400 border-slate-700 hover:text-slate-200';
                     return `
                         <button
                             type="button"
                             onclick="quickSelectRowOperator('${safeId}', '${escapeAttr(op)}')"
-                            class="mobile-touch-btn px-3 rounded-xl border text-xs transition cursor-pointer ${cls}"
+                            aria-pressed="${active}"
+                            class="mobile-chip-btn px-2.5 rounded-lg border text-[11px] transition cursor-pointer ${cls}"
                         >${escapeHtml(op)}</button>
                     `;
                 }).join('');
 
+                const completeAllMobileHtml = renderCompleteAllBadgeHtml(sum, safeId, true);
+
                 return `
-                    <div class="bg-slate-900/70 surface-card border border-slate-800 rounded-2xl p-4 space-y-3 shadow">
+                    <div data-job-id="${safeId}" class="mobile-job-card bg-slate-900/70 surface-card border ${isOpen ? 'border-sky-500/70 ring-1 ring-sky-500/30' : 'border-slate-800'} rounded-2xl p-3 space-y-2 shadow transition">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-emerald-400 font-bold text-[11px]">${escapeHtml(job.outlet || '-')}</span>
-                                    ${dlInfo.daysText ? `<span class="text-[11px] font-mono ${dlInfo.cls}">${escapeHtml(dlInfo.daysText)} (${escapeHtml(dlInfo.dateText)})</span>` : ''}
+                                <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-800 surface-muted text-emerald-600 dark:text-emerald-400 font-bold">${escapeHtml(job.outlet || '-')}</span>
+                                    ${dlInfo.daysText ? `<span class="font-mono ${dlInfo.cls}">${escapeHtml(dlInfo.daysText)} (${escapeHtml(dlInfo.dateText)})</span>` : ''}
                                 </div>
-                                <h4 class="text-sm font-bold text-white modal-title mt-1 leading-snug">${escapeHtml(job.deskripsi || '-')}</h4>
+                                <h4 class="text-xs sm:text-sm font-bold text-white modal-title mt-1 leading-snug">${escapeHtml(job.deskripsi || '-')}</h4>
+                                <p class="text-[11px] text-slate-400 mt-0.5 font-mono truncate">
+                                    ${escapeHtml(job.bahan || '-')} &bull; <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Order: ${escapeHtml(job.jumlah || '-')}</span>${remQty ? ` &bull; <span class="text-amber-600 dark:text-amber-300">Sisa: ${escapeHtml(remQty)}</span>` : ''}
+                                </p>
                             </div>
-                            <button type="button" onclick="deleteJob('${safeId}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-semibold cursor-pointer">Hapus</button>
-                        </div>
-
-                        <div class="text-[11px] text-slate-300 flex flex-wrap gap-x-3 gap-y-1 bg-slate-950/60 surface-muted px-3 py-2 rounded-xl border border-slate-800/80 font-mono">
-                            <span>Bahan: <strong class="text-white">${escapeHtml(job.bahan || '-')}</strong></span>
-                            <span>Order: <strong class="text-emerald-400">${escapeHtml(job.jumlah || '-')}</strong></span>
-                            ${remQty ? `<span>Sisa: <strong class="text-amber-300">${escapeHtml(remQty)}</strong></span>` : ''}
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tahapan (Tap untuk ubah)</span>
-                                <button type="button" data-job-id="${safeId}" class="btn-open-stage text-xs text-emerald-400 font-semibold hover:underline cursor-pointer">+ Tahap</button>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${stageBtnsHtml || `<span class="text-[11px] text-slate-500 italic">Belum ada tahap</span>`}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button
+                                    type="button"
+                                    onclick="toggleFocusMobileJob('${safeId}')"
+                                    aria-expanded="${isOpen}"
+                                    class="mobile-chip-btn px-2.5 rounded-lg border text-sm leading-none transition cursor-pointer ${eyeBtnCls}"
+                                    title="${isOpen ? 'Tutup detail job' : 'Buka & fokus ke job ini'}"
+                                >&#128065;</button>
+                                <button type="button" onclick="deleteJob('${safeId}')" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-semibold cursor-pointer">Hapus</button>
                             </div>
                         </div>
 
-                        ${(sum.label || job.nextAction) ? `
-                            <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                                ${sum.label ? `<span class="px-2.5 py-1 rounded-lg border font-semibold ${sum.cls}">${escapeHtml(sum.label)}</span>` : ''}
-                                ${job.nextAction ? `<span class="text-emerald-300 font-medium">Next: ${escapeHtml(job.nextAction)}</span>` : ''}
+                        ${!isOpen ? `
+                            ${(closedSummaryChips.length || job.catatan) ? `
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/60">
+                                    ${closedSummaryChips.join('')}
+                                    ${job.catatan ? `<span class="text-[11px] text-slate-400 truncate max-w-full">&bull; ${escapeHtml(job.catatan)}</span>` : ''}
+                                </div>
+                            ` : ''}
+                        ` : `
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800/70">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tahapan</span>
+                                    <button type="button" data-job-id="${safeId}" class="btn-open-stage text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer">+ Tahap</button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${stageBtnsHtml || `<span class="text-[11px] text-slate-500 italic">Belum ada tahapan. Tap + Tahap.</span>`}
+                                    ${completeAllMobileHtml}
+                                </div>
                             </div>
-                        ` : ''}
 
-                        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Operator &bull; Sore: <span class="text-emerald-400 font-mono">${escapeHtml(job.capaianSelesai || '-')}</span></span>
-                                <button type="button" data-job-id="${safeId}" class="btn-open-progress px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold cursor-pointer">+ Progres</button>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800/70">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Operator</span>
+                                    <div class="flex items-center gap-2.5">
+                                        <button type="button" onclick="addOperatorBadgeFlow('${safeId}')" class="text-[11px] text-slate-400 hover:text-emerald-500 font-semibold cursor-pointer">+ Op</button>
+                                        <button type="button" data-job-id="${safeId}" class="btn-open-progress text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer">+ Progres</button>
+                                    </div>
+                                </div>
+                                ${opBadgesHtml ? `<div class="flex flex-wrap gap-1.5">${opBadgesHtml}</div>` : `<p class="text-[11px] text-slate-500 italic">Tap + Op untuk tambah operator.</p>`}
                             </div>
-                            ${opBadgesHtml ? `<div class="flex flex-wrap gap-1.5">${opBadgesHtml}</div>` : ''}
-                        </div>
 
-                        <div class="flex items-center gap-2 pt-1">
-                            <input
-                                type="text"
-                                value="${escapeAttr(job.catatan || '')}"
-                                placeholder="Catatan / kendala..."
-                                onchange="updateJobField('${safeId}', 'catatan', this.value)"
-                                class="mobile-touch-btn flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
-                            >
-                            <button
-                                type="button"
-                                data-job-id="${safeId}"
-                                class="btn-eye-note mobile-touch-btn px-3 bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-400 border border-slate-700 hover:border-sky-500/40 rounded-xl text-sm leading-none transition cursor-pointer"
-                                title="Lihat / Edit Catatan Lengkap"
-                            >&#128065;</button>
-                        </div>
+                            <div class="flex items-center gap-1.5 pt-1">
+                                <input
+                                    type="text"
+                                    value="${escapeAttr(job.catatan || '')}"
+                                    placeholder="Catatan / kendala..."
+                                    onchange="updateJobField('${safeId}', 'catatan', this.value)"
+                                    class="mobile-chip-btn flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+                                >
+                                <button
+                                    type="button"
+                                    data-job-id="${safeId}"
+                                    class="btn-eye-note mobile-chip-btn px-2.5 bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-600 border border-slate-700 hover:border-sky-500/40 rounded-lg text-xs font-semibold leading-none transition cursor-pointer"
+                                    title="Edit Catatan Lengkap"
+                                >Edit</button>
+                            </div>
+                        `}
                     </div>
                 `;
             }).join('');
@@ -972,9 +1568,10 @@
                                  currentTab === 'selesai' ? sum.state === 'selesai' : sum.state !== 'selesai';
                 const tahapMatch = tahapFilter === 'SEMUA' || ((job.stages && job.stages[tahapFilter]) && job.stages[tahapFilter] !== 'none');
                 const outletMatch = outletFilter === 'SEMUA' || (job.outlet || '').toUpperCase() === outletFilter;
+                const opsText = getJobOperatorsArray(job).join(' ').toLowerCase();
                 const searchMatch = (job.deskripsi || '').toLowerCase().includes(searchVal) ||
                                     (job.outlet || '').toLowerCase().includes(searchVal) ||
-                                    (job.operator || '').toLowerCase().includes(searchVal) ||
+                                    opsText.includes(searchVal) ||
                                     (job.nextAction || '').toLowerCase().includes(searchVal) ||
                                     (job.catatan || '').toLowerCase().includes(searchVal);
                 return tabMatch && tahapMatch && outletMatch && searchMatch;
@@ -985,7 +1582,7 @@
             if (!tbody) return;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-slate-500 italic">Belum ada job pada Produksi &amp; Finishing.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-slate-500 italic">Belum ada job pada kategori ini.</td></tr>`;
                 return;
             }
 
@@ -998,57 +1595,65 @@
 
                 const stageBtnsHtml = stageDefinitions.map(s => {
                     const mode = st[s.key] || 'none';
-                    let cls = 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200';
+                    let cls = 'stage-badge-none bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200';
                     let prefix = '';
                     if (mode === 'proses') {
-                        cls = 'bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold';
+                        cls = 'stage-badge-proses bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold';
                         prefix = '▶ ';
                     } else if (mode === 'selesai') {
-                        cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold';
+                        cls = 'stage-badge-selesai bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold';
                         prefix = '✓ ';
                     }
                     const lamToggle = s.key === 'laminasi'
-                        ? `<button type="button" onclick="toggleLaminasiType('${safeId}')" class="px-1.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px] font-semibold cursor-pointer hover:bg-amber-500/20" title="Ganti Dof / Glossy">${escapeHtml(job.laminasiType || 'Dof')}</button>`
+                        ? `<button type="button" onclick="toggleLaminasiType('${safeId}')" class="lam-toggle-btn px-1.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px] font-semibold cursor-pointer hover:bg-amber-500/20" title="Ganti Dof / Glossy">${escapeHtml(job.laminasiType || 'Dof')}</button>`
                         : '';
+                    const captionHtml = renderStageCaptionHtml(job, s.key, mode, false);
 
                     return `
-                        <span class="inline-flex items-center gap-1">
-                            <span class="inline-flex items-center rounded-md border text-[10px] leading-tight transition whitespace-nowrap ${cls}">
-                                <button
-                                    type="button"
-                                    onclick="cycleStage('${safeId}', '${escapeAttr(s.key)}')"
-                                    class="pl-2 pr-1 py-1 cursor-pointer"
-                                    title="Klik untuk ganti: - / Proses / Selesai"
-                                >${prefix}${escapeHtml(s.label)}</button>
-                                <button
-                                    type="button"
-                                    onclick="event.stopPropagation(); removeStageDefinition('${escapeAttr(s.key)}')"
-                                    class="pr-1.5 pl-0.5 py-1 text-slate-500 hover:text-rose-400 font-bold leading-none cursor-pointer"
-                                    title="Hapus tahapan ${escapeAttr(s.label)}"
-                                >&times;</button>
+                        <span class="inline-flex flex-col items-start gap-0.5">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="inline-flex items-center rounded-md border text-[10px] leading-tight transition whitespace-nowrap ${cls}">
+                                    <button
+                                        type="button"
+                                        onclick="cycleStage('${safeId}', '${escapeAttr(s.key)}')"
+                                        class="pl-2 pr-1 py-1 cursor-pointer"
+                                        title="Klik untuk ganti: - / Proses / Selesai"
+                                    >${prefix}${escapeHtml(s.label)}</button>
+                                    <button
+                                        type="button"
+                                        onclick="event.stopPropagation(); removeStageDefinition('${escapeAttr(s.key)}')"
+                                        class="pr-1.5 pl-0.5 py-1 text-slate-500 hover:text-rose-500 font-bold leading-none cursor-pointer"
+                                        title="Hapus tahapan ${escapeAttr(s.label)}"
+                                    >&times;</button>
+                                </span>
+                                ${lamToggle}
                             </span>
-                            ${lamToggle}
+                            ${captionHtml}
                         </span>
                     `;
                 }).join('');
 
-                const opChipsSource = Array.from(new Set([...operatorList, job.operator].filter(Boolean)));
+                const completeAllDesktopHtml = renderCompleteAllBadgeHtml(sum, safeId, false);
+
+                const selectedOps = getJobOperatorsArray(job);
+                const opChipsSource = Array.from(new Set([...operatorList, ...selectedOps].filter(Boolean)));
                 const opBadgesHtml = opChipsSource.map(op => {
-                    const active = job.operator === op;
+                    const active = selectedOps.includes(op);
                     const cls = active
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold'
-                        : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200';
+                        ? 'op-badge-active bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold'
+                        : 'op-badge-idle bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200';
                     return `
                         <span class="inline-flex items-center rounded border text-[10px] transition ${cls}">
                             <button
                                 type="button"
                                 onclick="quickSelectRowOperator('${safeId}', '${escapeAttr(op)}')"
+                                aria-pressed="${active}"
                                 class="pl-1.5 pr-1 py-0.5 cursor-pointer"
                             >${escapeHtml(op)}</button>
                             <button
                                 type="button"
                                 onclick="event.stopPropagation(); removeOperatorItem('${escapeAttr(op)}')"
-                                class="pr-1 pl-0.5 py-0.5 text-slate-500 hover:text-rose-400 font-bold leading-none cursor-pointer"
+                                class="pr-1 pl-0.5 py-0.5 text-slate-500 hover:text-rose-500 font-bold leading-none cursor-pointer"
                                 title="Hapus operator ${escapeAttr(op)}"
                             >&times;</button>
                         </span>
@@ -1062,8 +1667,8 @@
                         <td class="p-3.5 min-w-[210px] max-w-[260px] font-semibold text-white modal-title">${escapeHtml(job.deskripsi || '-')}</td>
                         <td class="p-3.5 whitespace-nowrap">
                             <div class="text-slate-200 font-medium">${escapeHtml(job.bahan || '-')}</div>
-                            <div class="text-[11px] text-emerald-400 font-mono">Order: ${escapeHtml(job.jumlah || '-')}</div>
-                            ${remQty ? `<div class="text-[10px] text-amber-300 font-mono">Sisa: ${escapeHtml(remQty)}</div>` : ''}
+                            <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Order: ${escapeHtml(job.jumlah || '-')}</div>
+                            ${remQty ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-mono">Sisa: ${escapeHtml(remQty)}</div>` : ''}
                         </td>
                         <td class="p-3.5 whitespace-nowrap font-mono text-[11px] text-slate-300">
                             ${escapeHtml(job.tglMasuk || '-')}
@@ -1072,23 +1677,26 @@
                             <div class="${dlInfo.cls}">${escapeHtml(dlInfo.dateText)}</div>
                             ${dlInfo.daysText ? `<div class="text-[10px] ${dlInfo.cls}">${escapeHtml(dlInfo.daysText)}</div>` : ''}
                         </td>
-                        <td class="p-3.5 min-w-[320px] max-w-[400px] space-y-1.5">
-                            ${stageBtnsHtml ? `<div class="flex flex-wrap gap-1.5">${stageBtnsHtml}</div>` : ''}
+                        <td class="p-3.5 min-w-[320px] max-w-[420px] space-y-1.5">
+                            <div class="flex flex-wrap items-start gap-2">
+                                ${stageBtnsHtml}
+                                ${completeAllDesktopHtml}
+                            </div>
                             <div class="flex items-center gap-2 pt-0.5">
-                                <button type="button" data-job-id="${safeId}" class="btn-open-stage text-[10px] text-emerald-400 hover:underline cursor-pointer">+ Input</button>
+                                <button type="button" data-job-id="${safeId}" class="btn-open-stage text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">+ Input</button>
                             </div>
                         </td>
                         <td class="p-3.5 min-w-[180px] space-y-1">
                             ${sum.label ? `<span class="inline-block px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${sum.cls}">${escapeHtml(sum.label)}</span>` : ''}
-                            ${job.nextAction ? `<div class="text-[10px] text-emerald-300 font-medium leading-snug">Next: ${escapeHtml(job.nextAction)}</div>` : `<div class="text-[10px] text-slate-500">-</div>`}
+                            ${job.nextAction ? `<div class="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium leading-snug">Next: ${escapeHtml(job.nextAction)}</div>` : (!sum.label ? `<div class="text-[10px] text-slate-500">-</div>` : '')}
                         </td>
                         <td class="p-3.5 min-w-[185px] space-y-1.5">
                             ${opBadgesHtml ? `<div class="flex flex-wrap gap-1">${opBadgesHtml}</div>` : ''}
-                            <div class="text-[10px] text-emerald-400 font-mono">Sore: ${escapeHtml(job.capaianSelesai || '-')}</div>
+                            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">Sore: ${escapeHtml(job.capaianSelesai || '-')}</div>
                             <button
                                 type="button"
                                 data-job-id="${safeId}"
-                                class="btn-open-progress px-2 py-0.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 rounded-md text-[10px] font-semibold transition cursor-pointer"
+                                class="btn-open-progress px-2 py-0.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-md text-[10px] font-semibold transition cursor-pointer"
                             >+ Progres / Operator</button>
                         </td>
                         <td class="p-3.5 min-w-[190px] max-w-[240px]">
@@ -1103,13 +1711,13 @@
                                 <button
                                     type="button"
                                     data-job-id="${safeId}"
-                                    class="btn-eye-note shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-400 border border-slate-700 hover:border-sky-500/40 rounded-lg text-xs leading-none transition cursor-pointer"
+                                    class="btn-eye-note shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-sky-600/20 text-slate-300 hover:text-sky-600 border border-slate-700 hover:border-sky-500/40 rounded-lg text-xs leading-none transition cursor-pointer"
                                     title="Lihat / Edit Catatan Lengkap"
                                 >&#128065;</button>
                             </div>
                         </td>
                         <td class="p-3.5 text-center whitespace-nowrap">
-                            <button type="button" onclick="deleteJob('${safeId}')" class="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[11px] transition cursor-pointer">Hapus</button>
+                            <button type="button" onclick="deleteJob('${safeId}')" class="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded-lg text-[11px] transition cursor-pointer">Hapus</button>
                         </td>
                     </tr>
                 `;
@@ -1148,7 +1756,42 @@
             const cur = (job.stages && job.stages[stageKey]) || 'none';
             const next = order[(order.indexOf(cur) + 1) % order.length];
             const nextStages = { ...(job.stages || {}), [stageKey]: next };
-            applyJobUpdate(id, { stages: nextStages });
+
+            const now = Date.now();
+            const timeLabel = getNowTimeLabel(now);
+            const nextStageMeta = { ...(job.stageMeta || {}) };
+            const prevMeta = { ...(nextStageMeta[stageKey] || {}) };
+            const rowOps = getJobOperatorsArray(job);
+
+            if (next === 'proses') {
+                prevMeta.startedAt = prevMeta.startedAt || now;
+                prevMeta.startLabel = prevMeta.startLabel || timeLabel;
+                prevMeta.finishedAt = null;
+                prevMeta.finishLabel = '';
+                prevMeta.durationText = '';
+                if (rowOps.length) {
+                    prevMeta.operators = Array.from(new Set([...(prevMeta.operators || []), ...rowOps]));
+                }
+                nextStageMeta[stageKey] = prevMeta;
+            } else if (next === 'selesai') {
+                prevMeta.startedAt = prevMeta.startedAt || now;
+                prevMeta.startLabel = prevMeta.startLabel || timeLabel;
+                prevMeta.finishedAt = now;
+                prevMeta.finishLabel = timeLabel;
+                prevMeta.durationText = formatStageDuration(prevMeta.startedAt, prevMeta.finishedAt);
+                if (rowOps.length) {
+                    prevMeta.operators = Array.from(new Set([...(prevMeta.operators || []), ...rowOps]));
+                }
+                nextStageMeta[stageKey] = prevMeta;
+            } else {
+                delete nextStageMeta[stageKey];
+            }
+
+            applyJobUpdate(id, {
+                stages: nextStages,
+                stageMeta: nextStageMeta,
+                lastWorkUpdate: timeLabel
+            });
         }
 
         function toggleLaminasiType(id) {
@@ -1184,7 +1827,7 @@
             }
             closeAllPopovers('progressPopover');
             activeProgressJobId = String(jobId);
-            popoverSelectedOperator = job.operator || '';
+            popoverSelectedOperators = getJobOperatorsArray(job);
 
             document.getElementById('progressPopoverTitle').innerText = `Progres & Operator • ${job.outlet || 'Job'}`;
             const doneInput = document.getElementById('progCapaianInput');
@@ -1202,7 +1845,7 @@
             const pop = document.getElementById('progressPopover');
             if (pop) { pop.classList.remove('block'); pop.classList.add('hidden'); }
             activeProgressJobId = null;
-            popoverSelectedOperator = '';
+            popoverSelectedOperators = [];
         }
 
         function saveProgressPopover() {
@@ -1211,10 +1854,26 @@
             const capaianVal = (document.getElementById('progCapaianInput')?.value || '').trim();
             const manualSisa = (document.getElementById('progSisaInput')?.value || '').trim();
             const computedSisa = computeRemainingQty(job ? job.jumlah : '', capaianVal, manualSisa);
+            const selectedOps = popoverSelectedOperators.slice();
+
+            const now = Date.now();
+            const nowLabel = getNowTimeLabel(now);
+            const nextStageMeta = { ...((job && job.stageMeta) || {}) };
+            stageDefinitions.forEach(s => {
+                if (job && job.stages && job.stages[s.key] === 'proses') {
+                    const m = { ...(nextStageMeta[s.key] || {}) };
+                    m.startedAt = m.startedAt || now;
+                    m.startLabel = m.startLabel || nowLabel;
+                    m.operators = selectedOps.slice();
+                    nextStageMeta[s.key] = m;
+                }
+            });
 
             applyJobUpdate(activeProgressJobId, {
                 capaianSelesai: capaianVal,
-                operator: popoverSelectedOperator,
+                operators: selectedOps,
+                operator: selectedOps.join(', '),
+                stageMeta: nextStageMeta,
                 sisaQty: computedSisa,
                 nextAction: (document.getElementById('progNextActionInput')?.value || '').trim()
             });
@@ -1273,11 +1932,17 @@
 
         function simpanJobManual(e) {
             e.preventDefault();
-            const opVal = document.getElementById('inputOperator').value.trim();
-            if (opVal && !operatorList.includes(opVal)) {
-                operatorList.push(opVal);
-                saveOperatorList();
-            }
+            const rawOp = document.getElementById('inputOperator').value.trim();
+            const parsedOps = rawOp
+                ? rawOp.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
+            parsedOps.forEach(opName => {
+                if (!operatorList.includes(opName)) {
+                    operatorList.push(opName);
+                }
+            });
+            if (parsedOps.length) saveOperatorList();
+
             const newJob = normalizeJob({
                 id: 'PF-' + Date.now(),
                 outlet: document.getElementById('inputOutlet').value,
@@ -1286,9 +1951,12 @@
                 deskripsi: document.getElementById('inputDeskripsi').value.trim(),
                 bahan: document.getElementById('inputBahan').value.trim() || '-',
                 jumlah: document.getElementById('inputJumlah').value.trim() || '-',
-                operator: opVal,
+                operators: parsedOps,
+                operator: parsedOps.join(', '),
                 nextAction: document.getElementById('inputNextAction').value.trim(),
                 catatan: document.getElementById('inputCatatan').value.trim(),
+                isArchivedCompleted: false,
+                manualReopened: false,
                 createdAt: Date.now()
             }, '');
             jobs.unshift(newJob);
@@ -1308,6 +1976,7 @@
             if (!confirm('Hapus job ini?')) return;
             const targetJobObj = jobs.find(j => String(j.id) === String(id));
             const linkedProdId = targetJobObj ? String(targetJobObj.sourceJobId || targetJobObj.id) : '';
+            if (focusedMobileJobId === String(id)) focusedMobileJobId = null;
             if (activeNoteJobId === String(id)) closeNotePopover();
             if (activeProgressJobId === String(id)) closeProgressPopover();
             if (activeStageJobId === String(id)) closeStagePopover();
@@ -1330,11 +1999,13 @@
         }
 
         function exportProduksiCSV() {
-            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,SisaQty,TglMasuk,Deadline,Operator,CapaianSore,NextAction,PosisiTerakhir,Catatan\n";
+            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,SisaQty,TglMasuk,Deadline,Operator,CapaianSore,NextAction,PosisiTerakhir,DetailTahapanWaktu,Catatan\n";
             jobs.forEach((j, i) => {
                 const sum = getJobSummary(j).label;
                 const rem = computeRemainingQty(j.jumlah, j.capaianSelesai, j.sisaQty);
-                csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${rem.replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${(j.operator||'').replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${(j.nextAction||'').replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
+                const opsStr = getJobOperatorsArray(j).join(', ');
+                const stageDetail = formatStagesText(j);
+                csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${rem.replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${opsStr.replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${(j.nextAction||'').replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${stageDetail.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -1356,12 +2027,15 @@
             const syncAll = () => {
                 const merged = new Map();
                 finishingMap.forEach((v, k) => merged.set(k, v));
-                pfMap.forEach((v, k) => merged.set(k, { ...(merged.get(k) || {}), ...v }));
+                pfMap.forEach((v, k) => merged.set(k, normalizeJob({ ...(merged.get(k) || {}), ...v }, k)));
                 jobs = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 saveCache();
                 populateOutletFilter();
                 renderTable();
                 updateStats();
+                if (!document.getElementById('modalClearSelesai')?.classList.contains('hidden')) {
+                    updateClearRangePreview();
+                }
             };
 
             const attachPath = (path, targetMap) => {
@@ -1388,6 +2062,7 @@
                     localStorage.setItem('rgi_pf_stage_defs_v2', JSON.stringify(stageDefinitions));
                     populateTahapFilter();
                     renderTable();
+                    updateStats();
                 }
             });
 
