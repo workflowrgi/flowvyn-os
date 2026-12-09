@@ -91,6 +91,10 @@
                 <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
 
+            <button type="button" onclick="openMorningBriefingModal()" class="px-3 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Briefing Pagi Job Print">
+                <i data-lucide="sunrise" class="w-4 h-4 text-amber-400"></i> Briefing Pagi
+            </button>
+
             <button type="button" onclick="bukaModalTambahPrint()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="plus" class="w-4 h-4"></i> Tambah Job Print
             </button>
@@ -196,8 +200,17 @@
                     <button type="button" onclick="setTabFilter('semua')" id="tabBtn-semua" class="px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer">Semua Antrian Aktif</button>
                     <button type="button" onclick="setTabFilter('selesai')" id="tabBtn-selesai" class="px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer">Laporan Selesai</button>
                 </div>
-                <div class="flex items-center gap-2 w-full md:w-auto">
-                    <input type="text" id="searchInput" oninput="renderPrintData()" placeholder="Cari keterangan atau operator..." class="w-full md:w-72 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <div id="clearRangeBar" class="hidden flex-wrap items-center gap-1.5 bg-slate-950/90 surface-muted border border-slate-800 px-2.5 py-1.5 rounded-xl text-[11px]">
+                        <span class="text-slate-400 text-[10px] uppercase font-semibold">Hapus Selesai:</span>
+                        <input type="date" id="clearStartDate" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-rose-500">
+                        <span class="text-slate-500">-</span>
+                        <input type="date" id="clearEndDate" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-rose-500">
+                        <button type="button" onclick="clearCompletedByDateRange()" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1" title="Hapus data laporan selesai pada rentang tanggal agar Firebase tetap ringan">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> Clear Rentang
+                        </button>
+                    </div>
+                    <input type="text" id="searchInput" oninput="renderPrintData()" placeholder="Cari keterangan atau operator..." class="w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                 </div>
             </div>
         </div>
@@ -296,6 +309,79 @@
                     <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer">Simpan Job</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Briefing Pagi Job Print -->
+    <div id="morningBriefingModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl text-slate-100 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/60">
+                <div>
+                    <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                        <i data-lucide="sunrise" class="w-4 h-4 text-amber-400"></i> Briefing Pagi — Job Print
+                    </h3>
+                    <p id="briefingDateSub" class="text-[11px] text-slate-400 mt-0.5">Rekap antrian cetak, target harian, &amp; catatan tim print</p>
+                </div>
+                <button type="button" onclick="closeMorningBriefingModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-slate-950/80 surface-muted border border-amber-500/25 rounded-xl p-3">
+                        <p class="text-[10px] text-amber-400 uppercase font-semibold">Antrian Print</p>
+                        <p id="briefingCountAntrian" class="text-lg font-bold text-white modal-title font-mono mt-0.5">0</p>
+                    </div>
+                    <div class="bg-slate-950/80 surface-muted border border-sky-500/25 rounded-xl p-3">
+                        <p class="text-[10px] text-sky-400 uppercase font-semibold">Sedang Cetak</p>
+                        <p id="briefingCountProses" class="text-lg font-bold text-white modal-title font-mono mt-0.5">0</p>
+                    </div>
+                    <div class="bg-slate-950/80 surface-muted border border-emerald-500/25 rounded-xl p-3">
+                        <p class="text-[10px] text-emerald-400 uppercase font-semibold">Selesai</p>
+                        <p id="briefingCountSelesai" class="text-lg font-bold text-white modal-title font-mono mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 surface-muted border border-slate-800 rounded-xl px-3 py-2">
+                    <span class="text-[11px] font-semibold text-slate-300">Filter Operator Briefing:</span>
+                    <select id="briefingOperatorFilter" onchange="renderBriefingLists()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-emerald-400 focus:outline-none cursor-pointer">
+                        <option value="ALL">Semua Operator</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <p class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">Aktif Hari Ini / Antrian</p>
+                            <span id="briefingActiveBadge" class="text-[10px] font-mono text-slate-400">0 job</span>
+                        </div>
+                        <div id="briefingPriorityList" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-2.5"></div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <p class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Sudah Dikerjakan Kemarin</p>
+                            <span id="briefingYesterdayDateLabel" class="text-[10px] font-mono text-slate-400">-</span>
+                        </div>
+                        <div id="briefingYesterdayList" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-2.5"></div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveBriefingNote(event)" class="space-y-2.5 bg-slate-950/70 surface-muted p-3.5 rounded-xl border border-slate-800">
+                    <label for="briefingNoteInput" class="block text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Catatan / Arahan Briefing Pagi</label>
+                    <textarea id="briefingNoteInput" rows="2" placeholder="Contoh: Prioritas cetak stiker vinyl order masuk pagi, cek stok tinta & kertas..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">Simpan &amp; Bagikan Catatan</button>
+                    </div>
+                </form>
+
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Riwayat Catatan Briefing</p>
+                    <div id="briefingHistoryList" class="max-h-44 overflow-y-auto space-y-2 pr-1"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/50 flex justify-end">
+                <button type="button" onclick="closeMorningBriefingModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
+            </div>
         </div>
     </div>
 
@@ -512,6 +598,16 @@
                     renderPrintData();
                 }
             });
+
+            onValue(ref(window.db, 'flowvyn_print_briefings'), (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    const arr = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+                    briefingNotesList = arr.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+                    localStorage.setItem('flowvyn_print_briefings', JSON.stringify(briefingNotesList));
+                    renderBriefingHistory();
+                }
+            });
         }
 
         function saveJobToCloud(job) {
@@ -568,12 +664,21 @@
             currentTab = tab;
             const btnSemua = document.getElementById('tabBtn-semua');
             const btnSelesai = document.getElementById('tabBtn-selesai');
+            const clearBar = document.getElementById('clearRangeBar');
             if (tab === 'semua') {
                 btnSemua.className = "px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer";
                 btnSelesai.className = "px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer";
+                if (clearBar) {
+                    clearBar.classList.remove('flex');
+                    clearBar.classList.add('hidden');
+                }
             } else {
                 btnSelesai.className = "px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer";
                 btnSemua.className = "px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer";
+                if (clearBar) {
+                    clearBar.classList.remove('hidden');
+                    clearBar.classList.add('flex');
+                }
             }
             renderPrintData();
         }
@@ -1042,8 +1147,9 @@
                             </button>
                         </td>
                         <td class="px-3 py-3.5 text-center whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5">
+                            <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
                                 <button type="button" onclick="teruskanKeCutting('${safeKey}')" class="px-2.5 py-1 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Teruskan ke Job Cutting">&rarr; Cutting</button>
+                                <button type="button" onclick="teruskanKeProduksiFinishing('${safeKey}')" class="px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Teruskan ke Produksi & Finishing">&rarr; Finishing</button>
                                 <button type="button" onclick="copyKeteranganByKey('${safeKey}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[11px] transition cursor-pointer" title="Salin Keterangan">Salin</button>
                                 <button type="button" onclick="deletePrintJob('${safeKey}')" class="px-2.5 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition text-[11px] cursor-pointer">Hapus</button>
                             </div>
@@ -1244,7 +1350,305 @@
         }
     </script>
     <script>
-        if ('serviceWorker' in navigator) {
+
+        // --- BRIEFING PAGI JOB PRINT ---
+        let briefingNotesList = JSON.parse(localStorage.getItem('flowvyn_print_briefings') || '[]');
+        if (!Array.isArray(briefingNotesList)) briefingNotesList = [];
+
+        function getYesterdayDateStr(refDate = new Date()) {
+            const y = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() - 1);
+            return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+        }
+
+        function getJobWorkDateStr(job) {
+            const candidates = [job.waktuSelesai, job.tanggalSelesai, job.waktuMasuk, job.tanggalMasuk];
+            for (const raw of candidates) {
+                if (!raw) continue;
+                const m = String(raw).match(/(\d{4}-\d{2}-\d{2})/);
+                if (m) return m[1];
+            }
+            if (typeof job.createdAt === 'number' && !isNaN(job.createdAt)) {
+                const d = new Date(job.createdAt);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            if (job.key) {
+                const km = String(job.key).match(/(\d{12,})/);
+                if (km) {
+                    const d = new Date(Number(km[1]));
+                    if (!isNaN(d.getTime())) {
+                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    }
+                }
+            }
+            return '';
+        }
+
+        function populateBriefingOperatorFilter() {
+            const sel = document.getElementById('briefingOperatorFilter');
+            if (!sel) return;
+            const prevVal = sel.value || 'ALL';
+            const opSet = new Set();
+
+            userList.forEach(u => {
+                if (u && u.name) opSet.add(String(u.name).trim().toUpperCase());
+            });
+            printJobs.forEach(j => {
+                if (j && j.operator) opSet.add(String(j.operator).trim().toUpperCase());
+            });
+
+            const ops = Array.from(opSet).filter(Boolean).sort();
+            sel.innerHTML = `<option value="ALL">Semua Operator (${ops.length})</option>` +
+                ops.map(op => `<option value="${escapeAttr(op)}">${escapeHtml(op)}</option>`).join('');
+
+            if (prevVal === 'ALL' || ops.includes(prevVal)) {
+                sel.value = prevVal;
+            } else {
+                sel.value = 'ALL';
+            }
+        }
+
+        function renderBriefingLists() {
+            const now = new Date();
+            const yesterdayStr = getYesterdayDateStr(now);
+            const selectedOp = (document.getElementById('briefingOperatorFilter')?.value || 'ALL').toUpperCase();
+
+            const matchOp = (job) => {
+                if (selectedOp === 'ALL') return true;
+                return String(job.operator || '').trim().toUpperCase() === selectedOp;
+            };
+
+            const prioEl = document.getElementById('briefingPriorityList');
+            const activeBadge = document.getElementById('briefingActiveBadge');
+            const activeJobs = printJobs.filter(j => j.status !== 'SELESAI' && matchOp(j));
+            if (activeBadge) activeBadge.innerText = `${activeJobs.length} job`;
+
+            if (prioEl) {
+                if (activeJobs.length === 0) {
+                    prioEl.innerHTML = `<p class="text-slate-500 italic text-center py-3">Tidak ada job print aktif${selectedOp !== 'ALL' ? ` untuk ${escapeHtml(selectedOp)}` : ''}.</p>`;
+                } else {
+                    prioEl.innerHTML = activeJobs.map((j, i) => `
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                            <p class="font-medium text-slate-200 break-words">${i + 1}. ${escapeHtml(j.keterangan || '-')}</p>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const yestEl = document.getElementById('briefingYesterdayList');
+            const yestDateBadge = document.getElementById('briefingYesterdayDateLabel');
+            if (yestDateBadge) yestDateBadge.innerText = yesterdayStr;
+
+            const yesterdayDoneJobs = printJobs.filter(j => {
+                const st = String(j.status || '').toUpperCase();
+                if (st !== 'SELESAI') return false;
+                if (!matchOp(j)) return false;
+                return getJobWorkDateStr(j) === yesterdayStr;
+            });
+
+            if (yestEl) {
+                if (yesterdayDoneJobs.length === 0) {
+                    yestEl.innerHTML = `<p class="text-slate-500 italic text-center py-3">Tidak ada job selesai pada ${escapeHtml(yesterdayStr)}${selectedOp !== 'ALL' ? ` (${escapeHtml(selectedOp)})` : ''}.</p>`;
+                } else {
+                    yestEl.innerHTML = yesterdayDoneJobs.map((j, i) => `
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                            <p class="font-medium text-slate-200 break-words">${i + 1}. ${escapeHtml(j.keterangan || '-')}</p>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function openMorningBriefingModal() {
+            const modal = document.getElementById('morningBriefingModal');
+            if (!modal) return;
+            const now = new Date();
+            const sub = document.getElementById('briefingDateSub');
+            if (sub) {
+                sub.innerText = `Tanggal: ${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • Petugas: ${currentUser}`;
+            }
+            document.getElementById('briefingCountAntrian').innerText = printJobs.filter(j => j.status === 'ANTRIAN').length;
+            document.getElementById('briefingCountProses').innerText = printJobs.filter(j => j.status === 'PROSES').length;
+            document.getElementById('briefingCountSelesai').innerText = printJobs.filter(j => j.status === 'SELESAI').length;
+
+            populateBriefingOperatorFilter();
+            renderBriefingLists();
+            renderBriefingHistory();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeMorningBriefingModal() {
+            const modal = document.getElementById('morningBriefingModal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderBriefingHistory() {
+            const container = document.getElementById('briefingHistoryList');
+            if (!container) return;
+            if (!briefingNotesList || briefingNotesList.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 italic text-center py-3 text-[11px]">Belum ada catatan briefing tersimpan.</p>`;
+                return;
+            }
+            container.innerHTML = briefingNotesList.map(item => `
+                <div class="bg-slate-950/80 surface-muted border border-slate-800 rounded-xl p-2.5 space-y-1">
+                    <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                        <span class="font-bold text-amber-400">${escapeHtml(item.author || currentUser)}</span>
+                        <span>${escapeHtml(item.date || '')} ${escapeHtml(item.time || '')}</span>
+                    </div>
+                    <p class="text-xs text-slate-200 whitespace-pre-line">${escapeHtml(item.note || '')}</p>
+                </div>
+            `).join('');
+        }
+
+        function saveBriefingNote(e) {
+            e.preventDefault();
+            const input = document.getElementById('briefingNoteInput');
+            const note = (input ? input.value : '').trim();
+            if (!note) return;
+
+            const entry = {
+                id: 'BRF-' + Date.now(),
+                author: currentUser,
+                date: getFormattedDate(),
+                time: getFormattedTime(),
+                note
+            };
+            briefingNotesList.unshift(entry);
+            localStorage.setItem('flowvyn_print_briefings', JSON.stringify(briefingNotesList));
+
+            if (window.isFirebaseActive && window.db) {
+                const { ref, push } = window.firebaseRefs;
+                push(ref(window.db, 'flowvyn_print_briefings'), entry).catch((err) => console.error(err));
+            }
+
+            const chatMsg = {
+                sender: currentUser,
+                text: `[BRIEFING PRINT] ${note}`,
+                time: getFormattedTime()
+            };
+            globalChatList.push(chatMsg);
+            pushChatToCloud(chatMsg);
+            renderFloatingChatMessages();
+
+            if (input) input.value = '';
+            renderBriefingHistory();
+            showToast('Catatan briefing pagi disimpan & dibagikan!');
+        }
+
+        // --- TERUSKAN KE PRODUKSI & FINISHING ---
+        function teruskanKeProduksiFinishing(key) {
+            const job = printJobs.find(j => String(j.key) === String(key));
+            if (!job) return;
+
+            const nowDate = getFormattedDate();
+            const nowTime = getFormattedTime();
+            job.status = 'SELESAI';
+            if (!job.jamMulai) job.jamMulai = nowTime;
+            job.jamSelesai = nowTime;
+            job.waktuSelesai = nowDate;
+            saveJobToCloud(job);
+
+            const pfId = 'PF-' + String(job.key || Date.now());
+            const pfPayload = {
+                id: pfId,
+                key: pfId,
+                sourcePrintKey: job.key,
+                sumberDesain: job.sumberDesain || '',
+                deskripsi: job.keterangan || '',
+                keterangan: job.keterangan || '',
+                catatan: job.catatan || '',
+                operator: job.operator || currentUser,
+                finishingStatus: 'Antrian Finishing',
+                status: 'ANTRIAN',
+                waktuMasuk: nowDate,
+                createdAt: Date.now()
+            };
+
+            try {
+                const pfCache = JSON.parse(localStorage.getItem('rgi_produksi_finishing_cache') || '[]');
+                if (Array.isArray(pfCache)) {
+                    const idx = pfCache.findIndex(item => String(item.id) === pfId);
+                    if (idx >= 0) pfCache[idx] = { ...pfCache[idx], ...pfPayload };
+                    else pfCache.unshift(pfPayload);
+                    localStorage.setItem('rgi_produksi_finishing_cache', JSON.stringify(pfCache));
+                }
+            } catch (e) {}
+
+            if (window.isFirebaseActive && window.db) {
+                const { ref, set } = window.firebaseRefs;
+                set(ref(window.db, `rgi_produksi_finishing_jobs/${pfId}`), pfPayload).catch((err) => console.error(err));
+            }
+
+            renderPrintData();
+            showToast(`"${job.keterangan}" diteruskan ke Produksi & Finishing!`);
+        }
+
+        // --- CLEAR DATA SELESAI PER RENTANG TANGGAL (HEMAT FIREBASE) ---
+        function getJobEffectiveIsoDate(job) {
+            const raw = job.waktuSelesai || job.waktuMasuk || '';
+            const match = String(raw).match(/(\d{4})-(\d{2})-(\d{2})/);
+            if (match) return `${match[1]}-${match[2]}-${match[3]}`;
+            if (typeof job.createdAt === 'number' && !isNaN(job.createdAt)) {
+                const d = new Date(job.createdAt);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function clearCompletedByDateRange() {
+            const startVal = (document.getElementById('clearStartDate')?.value || '').trim();
+            const endVal = (document.getElementById('clearEndDate')?.value || '').trim();
+
+            if (!startVal && !endVal) {
+                showToast('Pilih tanggal awal dan/atau tanggal akhir terlebih dahulu!', 'info');
+                return;
+            }
+            if (startVal && endVal && startVal > endVal) {
+                showToast('Tanggal awal tidak boleh melebihi tanggal akhir!', 'info');
+                return;
+            }
+
+            const targets = printJobs.filter(job => {
+                if (job.status !== 'SELESAI') return false;
+                const iso = getJobEffectiveIsoDate(job);
+                if (!iso) return false;
+                if (startVal && iso < startVal) return false;
+                if (endVal && iso > endVal) return false;
+                return true;
+            });
+
+            if (targets.length === 0) {
+                showToast('Tidak ada laporan SELESAI pada rentang tanggal tersebut.', 'info');
+                return;
+            }
+
+            const rangeLabel = `${startVal || 'awal'} s/d ${endVal || 'akhir'}`;
+            if (!confirm(`Hapus ${targets.length} data laporan SELESAI rentang ${rangeLabel} dari daftar & Firebase agar database tetap ringan?`)) {
+                return;
+            }
+
+            const targetKeys = new Set(targets.map(j => String(j.key)));
+            printJobs = printJobs.filter(j => !targetKeys.has(String(j.key)));
+            localStorage.setItem('flowvyn_print_jobs', JSON.stringify(printJobs));
+
+            if (window.isFirebaseActive && window.db) {
+                const { ref, remove } = window.firebaseRefs;
+                targets.forEach(j => {
+                    if (j && j.key) {
+                        remove(ref(window.db, `flowvyn_print_jobs/${j.key}`)).catch((err) => console.error(err));
+                    }
+                });
+            }
+
+            renderPrintData();
+            showToast(`${targets.length} laporan selesai (${rangeLabel}) dibersihkan dari Firebase!`);
+        }
+
+                if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').catch((err) => {
               console.error('SW gagal daftar:', err);
