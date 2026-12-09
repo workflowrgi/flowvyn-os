@@ -101,6 +101,24 @@
             background-color: var(--sp-row-hover) !important;
         }
 
+        /* Hand Scroll Mode (Shortcut H) */
+        .hand-scroll-container.hand-mode-active {
+            cursor: grab !important;
+            user-select: none !important;
+        }
+        .hand-scroll-container.hand-mode-active.is-grabbing {
+            cursor: grabbing !important;
+        }
+        .hand-scroll-container.hand-mode-active,
+        .hand-scroll-container.hand-mode-active * {
+            user-select: none !important;
+        }
+        .hand-scroll-container.hand-mode-active input,
+        .hand-scroll-container.hand-mode-active select,
+        .hand-scroll-container.hand-mode-active textarea {
+            pointer-events: none;
+        }
+
         html.custom-light-theme .text-emerald-400,
         html.custom-light-theme .text-emerald-300 {
             color: #047857 !important;
@@ -129,12 +147,79 @@
             background-color: #ffffff !important;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
+
+        /* Kunci akses sebelum otorisasi admin */
+        html.admin-gate-locked body > :not(#adminAccessGateModal):not(#toastContainer) {
+            filter: blur(8px);
+            pointer-events: none !important;
+            user-select: none !important;
+        }
     </style>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-192.png">
     <meta name="theme-color" content="#020617">
+    <script>
+        (function () {
+            document.documentElement.classList.add('admin-gate-locked');
+        })();
+    </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors font-sans">
+
+    <!-- POP-UP WAJIB AKSES ADMIN SAAT MODUL DIBUKA -->
+    <div id="adminAccessGateModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle">
+        <div class="bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">
+                        Keamanan Modul
+                    </span>
+                    <h2 id="adminGateTitle" class="text-base font-bold text-white modal-title mt-1.5">Akses Admin</h2>
+                    <p id="adminGateSourceInfo" class="text-[11px] text-slate-400 mt-0.5">Verifikasi kredensial admin untuk membuka Status Produksi.</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                    <i data-lucide="shield-lock" class="w-4 h-4"></i>
+                </span>
+            </div>
+
+            <form id="adminAccessGateForm" onsubmit="submitAdminAccessGate(event)" class="space-y-3 text-xs">
+                <div>
+                    <label for="adminGateUser" class="block text-[11px] text-slate-400 font-semibold mb-1">User</label>
+                    <input
+                        type="password"
+                        id="adminGateUser"
+                        value=""
+                        required
+                        autocomplete="off"
+                        placeholder="Masukkan user admin..."
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
+                    >
+                </div>
+                <div>
+                    <label for="adminGatePassword" class="block text-[11px] text-slate-400 font-semibold mb-1">Password</label>
+                    <input
+                        type="password"
+                        id="adminGatePassword"
+                        value=""
+                        required
+                        autocomplete="new-password"
+                        placeholder="Masukkan password..."
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
+                    >
+                </div>
+                <p id="adminGateError" class="text-[11px] text-rose-400 hidden">User atau password salah. Silakan periksa kembali.</p>
+
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <a href="Home.html" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali
+                    </a>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg transition cursor-pointer inline-flex items-center gap-1.5">
+                        <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Masuk Modul
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- HEADER NAVIGATION -->
     <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
@@ -230,18 +315,23 @@
             </div>
         </div>
 
-        <!-- FILTER TAB, OUTLET FILTER & SEARCH -->
-        <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-900/50 surface-card p-4 rounded-2xl border border-slate-800">
-            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <!-- FILTER TAB, OUTLET FILTER, HAND SCROLL & SEARCH -->
+        <div class="flex flex-col lg:flex-row justify-between items-center gap-4 bg-slate-900/50 surface-card p-4 rounded-2xl border border-slate-800">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <button type="button" onclick="setFilter('aktif')" id="btnFilterAktif" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer">Job Aktif</button>
                 <button type="button" onclick="setFilter('selesai')" id="btnFilterSelesai" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Selesai</button>
 
-                <div class="flex items-center gap-1.5 ml-0 sm:ml-2 bg-slate-950 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl">
+                <div class="flex items-center gap-1.5 ml-0 sm:ml-1 bg-slate-950 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl">
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider">Outlet:</span>
                     <select id="filterOutletSelect" onchange="renderProduksiData()" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
                         <option value="SEMUA">Semua Outlet</option>
                     </select>
                 </div>
+
+                <button type="button" id="handToolBtn" onclick="toggleHandMode()" aria-pressed="false" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1.5" title="Shortcut H: Aktifkan Hand Mode lalu drag mouse untuk geser tabel">
+                    <i data-lucide="hand" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Hand (H)</span>
+                </button>
             </div>
 
             <div id="dateRangeFilterContainer" class="hidden flex-wrap items-center gap-2 bg-slate-950 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl text-xs">
@@ -252,18 +342,19 @@
                 <button type="button" onclick="resetDateFilter()" class="text-[10px] text-rose-400 hover:underline ml-1 cursor-pointer">Reset</button>
             </div>
 
-            <div class="w-full md:w-72">
-                <input type="text" id="searchInput" oninput="renderProduksiData()" placeholder="Cari deskripsi, vendor, outlet..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+            <div class="w-full lg:w-80">
+                <input type="text" id="searchInput" oninput="renderProduksiData()" placeholder="Cari ID tracking, deskripsi, vendor, outlet..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
             </div>
         </div>
 
         <!-- TABEL UTAMA STATUS PRODUKSI -->
         <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs min-w-[1380px]">
-                    <thead>
-                        <tr class="bg-slate-950/60 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+            <div id="produksiScrollContainer" class="hand-scroll-container overflow-x-auto overflow-y-auto max-h-[72vh]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1480px]">
+                    <thead class="sticky top-0 z-20">
+                        <tr class="bg-slate-950/90 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
                             <th class="p-3.5 text-center w-12">No</th>
+                            <th class="p-3.5">ID Tracking</th>
                             <th class="p-3.5 text-center">Outlet</th>
                             <th class="p-3.5">Deskripsi</th>
                             <th class="p-3.5">Bahan</th>
@@ -274,7 +365,7 @@
                             <th class="p-3.5 text-center">Siap Pracetak</th>
                             <th class="p-3.5">Waktu Masuk</th>
                             <th class="p-3.5">Waktu Selesai</th>
-                            <th class="p-3.5">Vendor (Multi)</th>
+                            <th class="p-3.5">Vendor (Terpilih)</th>
                             <th class="p-3.5">Status &amp; Tahapan</th>
                             <th class="p-3.5 text-center">Aksi</th>
                         </tr>
@@ -475,6 +566,8 @@
         </div>
     </div>
 
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
     <script>
         const firebaseConfig = {
             databaseURL: "https://software-rgi-antrian-desain-default-rtdb.firebaseio.com/"
@@ -491,9 +584,83 @@
             console.error("Firebase init error:", err);
         }
 
+        const ADMIN_ACCESS_USER = "rgiadmin";
+        const ADMIN_ACCESS_PW = "11111";
         const DEADLINE_LOCK_USER = "rgiadmin";
         const DEADLINE_LOCK_PW = "11111";
         const INITIAL_ORDER_STATUS = "antrian";
+
+        function getEntrySourceLabel() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const fromParam = (params.get('from') || '').trim();
+                if (fromParam) return fromParam;
+                if (document.referrer) {
+                    const part = document.referrer.split('/').pop().split('?')[0];
+                    if (part) return part;
+                }
+            } catch (e) {}
+            return 'Home / Navigasi Modul';
+        }
+
+        function unlockAdminGateUI() {
+            document.documentElement.classList.remove('admin-gate-locked');
+            const modal = document.getElementById('adminAccessGateModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            safeCreateIcons();
+        }
+
+        function showAdminAccessGate() {
+            document.documentElement.classList.add('admin-gate-locked');
+            const modal = document.getElementById('adminAccessGateModal');
+            const userInput = document.getElementById('adminGateUser');
+            const pwInput = document.getElementById('adminGatePassword');
+            const errEl = document.getElementById('adminGateError');
+            const srcEl = document.getElementById('adminGateSourceInfo');
+
+            if (srcEl) {
+                srcEl.textContent = `Akses dari: ${getEntrySourceLabel()} — masukkan kredensial admin.`;
+            }
+            if (errEl) errEl.classList.add('hidden');
+            if (userInput) {
+                userInput.type = 'password';
+                userInput.value = '';
+            }
+            if (pwInput) {
+                pwInput.type = 'password';
+                pwInput.value = '';
+            }
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            safeCreateIcons();
+            if (userInput) userInput.focus();
+        }
+
+        function submitAdminAccessGate(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const userInput = document.getElementById('adminGateUser');
+            const pwInput = document.getElementById('adminGatePassword');
+            const errEl = document.getElementById('adminGateError');
+
+            const uVal = (userInput ? userInput.value : '').trim();
+            const pVal = (pwInput ? pwInput.value : '').trim();
+
+            if (uVal === ADMIN_ACCESS_USER && pVal === ADMIN_ACCESS_PW) {
+                if (errEl) errEl.classList.add('hidden');
+                try {
+                    sessionStorage.setItem('rgi_user_name', uVal.toUpperCase());
+                } catch (err) {}
+                unlockAdminGateUI();
+                showToast('Akses admin terverifikasi');
+            } else if (errEl) {
+                errEl.classList.remove('hidden');
+            }
+        }
 
         const DEFAULT_USERS = [
             { name: 'FAHMI', role: 'OPERATOR' },
@@ -529,6 +696,155 @@
             } catch (err) {
                 console.warn('Lucide icon warning:', err);
             }
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg transition-all transform translate-y-2 opacity-0 ${type === 'info' ? 'bg-sky-600' : 'bg-emerald-600'}`;
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 250);
+            }, 2200);
+        }
+
+        // --- ID TRACKING UNIK KONSUMEN ---
+        function generateTrackingCode(outlet = 'RGI', seedTs = Date.now()) {
+            const prefix = String(outlet || 'RGI').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3) || 'RGI';
+            const d = new Date(Number(seedTs) || Date.now());
+            const ymd = `${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+            const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `${prefix}-${ymd}-${rand}`;
+        }
+
+        function ensureJobTrackingId(job) {
+            if (!job) return '';
+            if (job.trackingId && String(job.trackingId).trim()) {
+                return String(job.trackingId).trim().toUpperCase();
+            }
+            const rawId = String(job.id || '');
+            const tsMatch = rawId.match(/(\d{10,})/);
+            const code = generateTrackingCode(job.outlet || 'RGI', tsMatch ? Number(tsMatch[1]) : Date.now());
+            job.trackingId = code;
+            return code;
+        }
+
+        function copyTrackingId(jobId) {
+            const job = produksiJobs.find(j => String(j.id) === String(jobId));
+            if (!job) return;
+            const code = ensureJobTrackingId(job);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => showToast(`ID Tracking disalin: ${code}`));
+            } else {
+                prompt("Salin ID Tracking:", code);
+            }
+        }
+
+        function copyTrackingLink(jobId) {
+            const job = produksiJobs.find(j => String(j.id) === String(jobId));
+            if (!job) return;
+            const code = ensureJobTrackingId(job);
+            const baseUrl = `${window.location.origin && window.location.origin !== 'null' ? window.location.origin : ''}${window.location.pathname}`;
+            const link = `${baseUrl}?track=${encodeURIComponent(code)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link).then(() => showToast(`Link tracking (${code}) disalin!`));
+            } else {
+                prompt("Salin Link Tracking:", link);
+            }
+        }
+
+        // --- FITUR TOGGLE VENDOR (HANYA VENDOR TERPILIH TAMPIL, IKON MATA BUKA SEMUA) ---
+        let expandedVendorRows = new Set();
+
+        function toggleVendorExpandRow(jobId) {
+            const key = String(jobId);
+            if (expandedVendorRows.has(key)) {
+                expandedVendorRows.delete(key);
+            } else {
+                expandedVendorRows.add(key);
+            }
+            renderProduksiData();
+        }
+
+        // --- FITUR HAND SCROLL (SHORTCUT H + DRAG MOUSE) ---
+        let handModeActive = false;
+        let isDraggingHand = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let scrollStartLeft = 0;
+        let scrollStartTop = 0;
+
+        function setHandMode(active) {
+            handModeActive = Boolean(active);
+            const container = document.getElementById('produksiScrollContainer');
+            const btn = document.getElementById('handToolBtn');
+            if (container) {
+                container.classList.toggle('hand-mode-active', handModeActive);
+                if (!handModeActive) {
+                    container.classList.remove('is-grabbing');
+                    isDraggingHand = false;
+                }
+            }
+            if (btn) {
+                btn.setAttribute('aria-pressed', String(handModeActive));
+                if (handModeActive) {
+                    btn.className = 'px-3 py-2 bg-emerald-600/25 text-emerald-300 border border-emerald-400/70 ring-1 ring-emerald-400/30 rounded-xl text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5';
+                } else {
+                    btn.className = 'px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1.5';
+                }
+            }
+        }
+
+        function toggleHandMode() {
+            setHandMode(!handModeActive);
+            showToast(handModeActive ? 'Hand Mode aktif (H): tahan klik & geser mouse' : 'Hand Mode nonaktif', 'info');
+        }
+
+        function initHandScrollEvents() {
+            const container = document.getElementById('produksiScrollContainer');
+            if (!container) return;
+
+            container.addEventListener('mousedown', (e) => {
+                if (!handModeActive || e.button !== 0) return;
+                if (e.target.closest('button, a, input, select, textarea')) return;
+                isDraggingHand = true;
+                container.classList.add('is-grabbing');
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                scrollStartLeft = container.scrollLeft;
+                scrollStartTop = container.scrollTop;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDraggingHand || !handModeActive) return;
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                container.scrollLeft = scrollStartLeft - dx;
+                container.scrollTop = scrollStartTop - dy;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!isDraggingHand) return;
+                isDraggingHand = false;
+                container.classList.remove('is-grabbing');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (document.documentElement.classList.contains('admin-gate-locked')) return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+                if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (String(e.key || '').toLowerCase() === 'h') {
+                    e.preventDefault();
+                    toggleHandMode();
+                } else if (e.key === 'Escape' && handModeActive) {
+                    setHandMode(false);
+                }
+            });
         }
 
         // --- COLOR PICKER & AUTO-CONTRAST ENGINE ---
@@ -774,6 +1090,17 @@
             populateOutletFilterDropdown();
             resetModalBadgesState();
             renderAllModalBadges();
+            initHandScrollEvents();
+
+            // Jika URL memiliki ?track=ID_TRACKING, otomatis isi kolom pencarian
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const trackParam = (params.get('track') || '').trim();
+                if (trackParam) {
+                    const searchEl = document.getElementById('searchInput');
+                    if (searchEl) searchEl.value = trackParam;
+                }
+            } catch (e) {}
 
             const tbody = document.getElementById("tableBodyProduksi");
             if (tbody) {
@@ -792,6 +1119,13 @@
             updateStatistics();
             initFirebaseListeners();
             safeCreateIcons();
+
+            // Selalu tampilkan pop-up Akses Admin saat modul dibuka dari modul manapun / Home
+            showAdminAccessGate();
+        });
+
+        window.addEventListener("pageshow", () => {
+            showAdminAccessGate();
         });
 
         document.addEventListener("click", (e) => {
@@ -838,7 +1172,6 @@
             }
         }
 
-        // --- BADGES UNTUK OUTLET, BAHAN, KET KASIR & VENDOR DI MODAL TAMBAH ---
         function resetModalBadgesState() {
             modalSelectedOutlet = '';
             modalSelectedBahan = '';
@@ -1126,12 +1459,14 @@
 
         function syncJobToProduksiFinishing(job) {
             if (!job || !db) return;
+            const trackCode = ensureJobTrackingId(job);
             const candidateIds = Array.from(new Set([
                 'PF-' + String(job.id),
                 String(job.id),
                 String(job.sourceJobId || '')
             ].filter(Boolean)));
             const patch = {
+                trackingId: trackCode,
                 outlet: job.outlet || '-',
                 deskripsi: job.deskripsi || '',
                 bahan: job.bahan || '-',
@@ -1159,10 +1494,16 @@
             db.ref('rgi_status_produksi_jobs').on('value', (snapshot) => {
                 updateConnectionBadge(true, 'Tersinkron Realtime Cloud');
                 const data = snapshot.val();
-                produksiJobs = data ? Object.entries(data).map(([key, item]) => ({
-                    ...(item || {}),
-                    id: String((item && item.id) ? item.id : key)
-                })) : [];
+                produksiJobs = data ? Object.entries(data).map(([key, item]) => {
+                    const obj = {
+                        ...(item || {}),
+                        id: String((item && item.id) ? item.id : key)
+                    };
+                    if (!obj.trackingId) {
+                        obj.trackingId = ensureJobTrackingId(obj);
+                    }
+                    return obj;
+                }) : [];
                 saveProduksiCache();
                 renderProduksiData();
                 updateStatistics();
@@ -1298,7 +1639,9 @@
                 const statusMatch = currentFilter === 'aktif' ? statusJob !== 'selesai' : statusJob === 'selesai';
                 const outletMatch = selectedOutletFilter === 'SEMUA' || (job.outlet || '').toUpperCase() === selectedOutletFilter;
                 const jobVendorsStr = getJobVendorsArray(job).join(' ').toLowerCase();
+                const trackCodeStr = ensureJobTrackingId(job).toLowerCase();
                 const searchMatch = (job.deskripsi || '').toLowerCase().includes(searchVal) ||
+                                    trackCodeStr.includes(searchVal) ||
                                     jobVendorsStr.includes(searchVal) ||
                                     (job.outlet || '').toLowerCase().includes(searchVal) ||
                                     (job.finishingStatus || '').toLowerCase().includes(searchVal) ||
@@ -1328,15 +1671,18 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="15" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map((job, idx) => {
                 const safeId = escapeHtml(job.id);
+                const trackCode = ensureJobTrackingId(job);
+                const safeTrack = escapeHtml(trackCode);
                 const safeDesc = escapeHtml(job.deskripsi || '');
                 const safeJumlah = escapeHtml(job.jumlah || '-');
                 const selectedVendors = getJobVendorsArray(job);
+                const isExpandedVendors = expandedVendorRows.has(String(job.id));
                 const isSiapPracetak = Boolean(job.siapPracetak);
                 const pracetakStatusLabel = job.pracetakStatus || '';
                 const finishingBadge = job.finishingStatus || '';
@@ -1353,7 +1699,11 @@
                     ? optionsMaster.ketKasir
                     : (job.ketKasir ? [job.ketKasir, ...optionsMaster.ketKasir] : optionsMaster.ketKasir);
 
-                const vendorListForRow = Array.from(new Set([...optionsMaster.vendor, ...selectedVendors]));
+                // Jika tidak di-expand lewat ikon mata, hanya vendor terpilih yang ditampilkan
+                const vendorListForRow = isExpandedVendors
+                    ? Array.from(new Set([...optionsMaster.vendor, ...selectedVendors]))
+                    : selectedVendors;
+
                 const vendorBadgesHtml = vendorListForRow.map((v, vIdx) => {
                     const isActive = selectedVendors.includes(v);
                     const activeCls = VENDOR_ACTIVE_THEMES[vIdx % VENDOR_ACTIVE_THEMES.length];
@@ -1388,6 +1738,22 @@
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="p-3.5 text-center font-mono text-slate-400">${idx + 1}</td>
+                        <td class="p-3.5 whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onclick="copyTrackingId('${safeId}')"
+                                    title="Klik untuk salin ID Tracking Konsumen"
+                                    class="px-2 py-1 rounded-lg bg-slate-950 surface-muted hover:bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-emerald-400 cursor-pointer transition"
+                                >${safeTrack}</button>
+                                <button
+                                    type="button"
+                                    onclick="copyTrackingLink('${safeId}')"
+                                    title="Salin Link Tracking"
+                                    class="p-1 rounded-lg bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-300 hover:text-sky-400 border border-slate-700 cursor-pointer transition"
+                                ><i data-lucide="link-2" class="w-3 h-3"></i></button>
+                            </div>
+                        </td>
                         <td class="p-3.5 text-center">
                             <select onchange="updateJobField('${safeId}', 'outlet', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 font-bold focus:outline-none focus:border-emerald-500 cursor-pointer">
                                 ${outletOptions.map(opt => `<option value="${escapeHtml(opt)}" class="bg-slate-900 text-white" ${job.outlet === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
@@ -1460,15 +1826,23 @@
                         </td>
                         <td class="p-3.5 text-[11px] text-slate-400 font-mono">${escapeHtml(job.waktuMasuk || '-')}</td>
                         <td class="p-3.5 text-[11px] text-slate-400 font-mono">${escapeHtml(job.waktuSelesai || '-')}</td>
-                        <td class="p-3.5 min-w-[230px] max-w-[300px]">
+                        <td class="p-3.5 min-w-[180px] max-w-[300px]">
                             <div class="flex flex-wrap items-center gap-1">
-                                ${vendorBadgesHtml}
+                                ${vendorBadgesHtml || `<span class="text-[10px] text-slate-500 italic">-</span>`}
+                                <button
+                                    type="button"
+                                    onclick="toggleVendorExpandRow('${safeId}')"
+                                    class="px-1.5 py-0.5 rounded-md border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-0.5 ${isExpandedVendors
+                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                                        : 'bg-slate-800/80 surface-muted text-slate-300 hover:text-emerald-400 border-slate-700'}"
+                                    title="${isExpandedVendors ? 'Sembunyikan daftar vendor lain (tampilkan terpilih saja)' : 'Tampilkan semua opsi vendor'}"
+                                ><i data-lucide="${isExpandedVendors ? 'eye-off' : 'eye'}" class="w-3 h-3"></i></button>
                                 <button type="button" onclick="addVendorToJob('${safeId}')" class="px-1.5 py-0.5 rounded-md border border-dashed border-slate-700 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition cursor-pointer" title="Tambah Vendor Baru">+ Vendor</button>
                             </div>
                         </td>
                         <td class="p-3.5 min-w-[190px]">
                             <div class="flex flex-col gap-1.5">
-                                ${finishingBadge ? `<a href="ProduksiFinishing.html" title="${escapeAttr(tahapanDetail || finishingBadge)}" class="inline-block w-fit px-2 py-0.5 rounded border text-[10px] font-semibold transition hover:opacity-85 ${pfBadgeCls}">${escapeHtml(finishingBadge)}</a>` : `<span class="text-[11px] text-slate-500">-</span>`}
+                                ${finishingBadge ? `<a href="ProduksiFinishing.html?from=Statusproduksi" title="${escapeAttr(tahapanDetail || finishingBadge)}" class="inline-block w-fit px-2 py-0.5 rounded border text-[10px] font-semibold transition hover:opacity-85 ${pfBadgeCls}">${escapeHtml(finishingBadge)}</a>` : `<span class="text-[11px] text-slate-500">-</span>`}
                                 ${tahapanDetail ? `<span class="text-[10px] text-slate-400 leading-snug">${escapeHtml(tahapanDetail)}</span>` : ''}
                             </div>
                         </td>
@@ -1509,8 +1883,10 @@
 
         function pushJobToPracetakStore(job, silent) {
             const pracetakId = 'PRC-' + String(job.id);
+            const trackCode = ensureJobTrackingId(job);
             const payload = {
                 id: pracetakId,
+                trackingId: trackCode,
                 sourceModule: 'Status Produksi',
                 sourceJobId: String(job.id),
                 outlet: job.outlet || '-',
@@ -1532,6 +1908,7 @@
                 if (existsIdx >= 0) {
                     cached[existsIdx] = {
                         ...cached[existsIdx],
+                        trackingId: cached[existsIdx].trackingId || payload.trackingId,
                         deskripsi: payload.deskripsi,
                         bahan: payload.bahan,
                         jumlah: payload.jumlah,
@@ -1550,6 +1927,7 @@
                 ref.once('value').then((snap) => {
                     const writeOp = snap.exists()
                         ? ref.update({
+                            trackingId: payload.trackingId,
                             outlet: payload.outlet,
                             deskripsi: payload.deskripsi,
                             bahan: payload.bahan,
@@ -1559,7 +1937,7 @@
                         : ref.set(payload);
 
                     return writeOp.then(() => {
-                        if (!silent) alert("Job order berhasil disalin ke Dashboard Pracetak!");
+                        if (!silent) alert(`Job order (${trackCode}) berhasil disalin ke Dashboard Pracetak!`);
                     });
                 }).catch((err) => {
                     console.error("Gagal menyalin ke Firebase rgi_pracetak_jobs:", err);
@@ -1568,7 +1946,7 @@
                     }
                 });
             } else if (!silent) {
-                alert("Job order disalin ke Pracetak (mode offline).");
+                alert(`Job order (${trackCode}) disalin ke Pracetak (mode offline).`);
             }
         }
 
@@ -1586,7 +1964,7 @@
             }
 
             activePopoverJobId = String(jobId);
-            if (titleEl) titleEl.innerText = `Deskripsi • ${job.outlet || 'Job'}`;
+            if (titleEl) titleEl.innerText = `Deskripsi • ${job.outlet || 'Job'} (${ensureJobTrackingId(job)})`;
             textarea.value = job.deskripsi || '';
 
             popover.classList.remove("hidden");
@@ -1668,6 +2046,7 @@
                 if (!job) return;
                 const current = getJobVendorsArray(job);
                 if (!current.includes(cleanVal)) current.push(cleanVal);
+                expandedVendorRows.add(String(jobId));
                 applyJobUpdateLocal(jobId, {
                     vendors: current,
                     vendor: current.join(', ')
@@ -1680,6 +2059,7 @@
             const target = produksiJobs.find(j => String(j.id) === String(id));
             if (target) {
                 Object.assign(target, updateObj);
+                if (!target.trackingId) target.trackingId = ensureJobTrackingId(target);
                 updatedJob = target;
                 saveProduksiCache();
                 renderProduksiData();
@@ -1829,13 +2209,16 @@
             }
 
             const now = new Date();
+            const nowTs = Date.now();
             const dateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const timeStr = dateIso + '/' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const selectedVendors = Array.isArray(modalSelectedVendors) ? [...modalSelectedVendors] : [];
             const siapPracetak = Boolean(siapPracetakInput && siapPracetakInput.checked);
+            const trackingId = generateTrackingCode(modalSelectedOutlet, nowTs);
 
             const newJob = {
-                id: 'PROD-' + Date.now(),
+                id: 'PROD-' + nowTs,
+                trackingId: trackingId,
                 outlet: modalSelectedOutlet,
                 bahan: modalSelectedBahan,
                 deskripsi: deskripsi,
@@ -1859,6 +2242,7 @@
             try { saveProduksiCache(); } catch (err) { console.warn('Cache warning:', err); }
             try { renderProduksiData(); } catch (err) { console.error('Render error:', err); }
             try { updateStatistics(); } catch (err) { console.error('Stat error:', err); }
+            showToast(`Job dibuat • ID Tracking: ${trackingId}`);
 
             if (siapPracetak) {
                 try { pushJobToPracetakStore(newJob, true); } catch (err) { console.warn('Pracetak sync warning:', err); }
@@ -1892,6 +2276,7 @@
         function deleteJob(id) {
             if (confirm("Apakah Anda yakin ingin menghapus (clear) job produksi ini?")) {
                 if (activePopoverJobId === String(id)) closeDescPopover();
+                expandedVendorRows.delete(String(id));
                 produksiJobs = produksiJobs.filter(j => String(j.id) !== String(id));
                 saveProduksiCache();
                 renderProduksiData();
@@ -1961,11 +2346,13 @@
         }
 
         function exportLaporanCSV() {
-            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,Jumlah,OrderMasuk,Deadline,KetKasir,SiapPracetak,WaktuMasuk,WaktuSelesai,Vendor,TahapanProduksiFinishing\n";
+            let csv = "﻿No,IDTracking,Outlet,Deskripsi,Bahan,Jumlah,OrderMasuk,Deadline,KetKasir,SiapPracetak,WaktuMasuk,WaktuSelesai,Vendor,TahapanProduksiFinishing\n";
             produksiJobs.forEach((j, i) => {
+                const trackCode = ensureJobTrackingId(j);
                 const vendorStr = getJobVendorsArray(j).join(' | ');
                 const stageStr = j.ringkasanTahapan || j.finishingStatus || '-';
-                csv += `"${i+1}","${(j.outlet||'').replace(/"/g, '""')}","${(j.deskripsi||'').replace(/"/g, '""')}","${(j.bahan||'').replace(/"/g, '""')}","${(j.jumlah||'').replace(/"/g, '""')}","${(j.orderMasuk||'').replace(/"/g, '""')}","${(j.deadline||'').replace(/"/g, '""')}","${(j.ketKasir||'').replace(/"/g, '""')}","${j.siapPracetak?'Ya':'Belum'}","${(j.waktuMasuk||'').replace(/"/g, '""')}","${(j.waktuSelesai||'').replace(/"/g, '""')}","${vendorStr.replace(/"/g, '""')}","${stageStr.replace(/"/g, '""')}"\n`;
+                csv += `"${i+1}","${trackCode.replace(/"/g, '""')}","${(j.outlet||'').replace(/"/g, '""')}","${(j.deskripsi||'').replace(/"/g, '""')}","${(j.bahan||'').replace(/"/g, '""')}","${(j.jumlah||'').replace(/"/g, '""')}","${(j.orderMasuk||'').replace(/"/g, '""')}","${(j.deadline||'').replace(/"/g, '""')}","${(j.ketKasir||'').replace(/"/g, '""')}","${j.siapPracetak?'Ya':'Belum'}","${(j.waktuMasuk||'').replace(/"/g, '""')}","${(j.waktuSelesai||'').replace(/"/g, '""')}","${vendorStr.replace(/"/g, '""')}","${stageStr.replace(/"/g, '""')}"
+`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
