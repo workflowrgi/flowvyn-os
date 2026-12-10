@@ -160,6 +160,14 @@
     <meta name="theme-color" content="#020617">
     <script>
         (function () {
+            try {
+                const raw = localStorage.getItem('flowvyn_status_produksi_admin_auth_v1');
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && parsed.authorized === true && parsed.user === 'rgiadmin') {
+                    window.__spAdminPreAuth = true;
+                    return;
+                }
+            } catch (e) {}
             document.documentElement.classList.add('admin-gate-locked');
         })();
     </script>
@@ -167,7 +175,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors font-sans">
 
     <!-- POP-UP WAJIB AKSES ADMIN SAAT MODUL DIBUKA -->
-    <div id="adminAccessGateModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle">
+    <div id="adminAccessGateModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle">
         <div class="bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
                 <div>
@@ -272,6 +280,9 @@
                 </button>
                 <button type="button" onclick="bukaModalTambahProduksi()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer">
                     <i data-lucide="plus" class="w-4 h-4"></i> Tambah Job Produksi
+                </button>
+                <button type="button" onclick="logoutAdminSession()" class="px-3 py-2 bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-400 border border-rose-500/30 rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="Kunci kembali Status Produksi (Logout Admin)">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci Admin
                 </button>
                 <a href="Home.html" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold text-slate-300 transition flex items-center gap-2 border border-slate-700 rounded-xl">
                     <i data-lucide="home" class="w-4 h-4"></i> Menu Utama
@@ -590,6 +601,8 @@
         const DEADLINE_LOCK_PW = "11111";
         const INITIAL_ORDER_STATUS = "antrian";
 
+        const ADMIN_GATE_STORAGE_KEY = 'flowvyn_status_produksi_admin_auth_v1';
+
         function getEntrySourceLabel() {
             try {
                 const params = new URLSearchParams(window.location.search);
@@ -603,17 +616,55 @@
             return 'Home / Navigasi Modul';
         }
 
+        function hasSavedAdminSession() {
+            try {
+                const raw = localStorage.getItem(ADMIN_GATE_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                return Boolean(parsed && parsed.authorized === true && parsed.user === ADMIN_ACCESS_USER);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function saveAdminSession(uVal) {
+            try {
+                localStorage.setItem(ADMIN_GATE_STORAGE_KEY, JSON.stringify({
+                    authorized: true,
+                    user: uVal,
+                    savedAt: Date.now()
+                }));
+                sessionStorage.setItem('rgi_user_name', uVal.toUpperCase());
+            } catch (e) {}
+        }
+
+        function logoutAdminSession() {
+            if (!confirm('Kunci kembali modul Status Produksi (Logout Admin)?')) return;
+            try {
+                localStorage.removeItem(ADMIN_GATE_STORAGE_KEY);
+                sessionStorage.removeItem('rgi_user_name');
+            } catch (e) {}
+            showAdminAccessGate(true);
+            showToast('Sesi admin dikunci — login diperlukan untuk masuk kembali', 'info');
+        }
+
         function unlockAdminGateUI() {
+            window.__spAdminPreAuth = true;
             document.documentElement.classList.remove('admin-gate-locked');
             const modal = document.getElementById('adminAccessGateModal');
-            if (modal) {
+            if (modal && !modal.classList.contains('hidden')) {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
-            safeCreateIcons();
         }
 
-        function showAdminAccessGate() {
+        function showAdminAccessGate(forceLock = false) {
+            if (!forceLock && (window.__spAdminPreAuth || hasSavedAdminSession())) {
+                unlockAdminGateUI();
+                return;
+            }
+
+            window.__spAdminPreAuth = false;
             document.documentElement.classList.add('admin-gate-locked');
             const modal = document.getElementById('adminAccessGateModal');
             const userInput = document.getElementById('adminGateUser');
@@ -622,7 +673,7 @@
             const srcEl = document.getElementById('adminGateSourceInfo');
 
             if (srcEl) {
-                srcEl.textContent = `Akses dari: ${getEntrySourceLabel()} — masukkan kredensial admin.`;
+                srcEl.textContent = `Akses dari: ${getEntrySourceLabel()} — login admin 1x untuk perangkat ini.`;
             }
             if (errEl) errEl.classList.add('hidden');
             if (userInput) {
@@ -652,11 +703,9 @@
 
             if (uVal === ADMIN_ACCESS_USER && pVal === ADMIN_ACCESS_PW) {
                 if (errEl) errEl.classList.add('hidden');
-                try {
-                    sessionStorage.setItem('rgi_user_name', uVal.toUpperCase());
-                } catch (err) {}
+                saveAdminSession(uVal);
                 unlockAdminGateUI();
-                showToast('Akses admin terverifikasi');
+                showToast('Login admin tersimpan — bebas bolak-balik antar divisi tanpa login ulang');
             } else if (errEl) {
                 errEl.classList.remove('hidden');
             }
@@ -1120,12 +1169,19 @@
             initFirebaseListeners();
             safeCreateIcons();
 
-            // Selalu tampilkan pop-up Akses Admin saat modul dibuka dari modul manapun / Home
-            showAdminAccessGate();
+            if (window.__spAdminPreAuth || hasSavedAdminSession()) {
+                unlockAdminGateUI();
+            } else {
+                showAdminAccessGate();
+            }
         });
 
         window.addEventListener("pageshow", () => {
-            showAdminAccessGate();
+            if (window.__spAdminPreAuth || hasSavedAdminSession()) {
+                unlockAdminGateUI();
+            } else {
+                showAdminAccessGate();
+            }
         });
 
         document.addEventListener("click", (e) => {
