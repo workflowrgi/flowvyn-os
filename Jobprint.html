@@ -194,7 +194,7 @@
         </div>
 
         <!-- Tab & Filter -->
-        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800">
+        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center space-x-2 text-xs font-semibold">
                     <button type="button" onclick="setTabFilter('semua')" id="tabBtn-semua" class="px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer">Semua Antrian Aktif</button>
@@ -211,6 +211,56 @@
                         </button>
                     </div>
                     <input type="text" id="searchInput" oninput="renderPrintData()" placeholder="Cari keterangan atau operator..." class="w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <!-- Toolbar Tombol Mata untuk Tampilkan/Sembunyikan Kotak Ringkasan (Muncul di Tab Laporan Selesai) -->
+            <div id="dailySummaryToggleBar" class="hidden flex-wrap items-center justify-between gap-2 bg-slate-950/60 surface-muted border border-slate-800/90 rounded-xl px-3.5 py-2">
+                <div class="flex items-center gap-2 text-xs">
+                    <i data-lucide="calendar-check-2" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="font-bold uppercase tracking-wider text-white modal-title text-[11px]">Ringkasan Order Masuk &amp; Selesai Per Tanggal</span>
+                    <span id="rekapQuickBadge" class="text-[11px] font-mono text-slate-400">-</span>
+                </div>
+                <button type="button" id="toggleDailySummaryBtn" onclick="toggleDailySummaryBox()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5" title="Tampilkan / Sembunyikan Kotak Ringkasan">
+                    <i id="toggleDailySummaryIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span id="toggleDailySummaryLabel">Lihat Ringkasan</span>
+                </button>
+            </div>
+
+            <!-- Kotak Ringkasan Order Masuk & Selesai Per Tanggal (Disembunyikan bawaan sampai ikon mata diklik) -->
+            <div id="dailySummaryPanel" class="hidden bg-slate-950/75 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-white modal-title">Detail Rekap Per Tanggal</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="rekapTanggalInput" class="text-[11px] text-slate-400">Pilih Tanggal:</label>
+                        <input type="date" id="rekapTanggalInput" onchange="renderDailyOrderSummary()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-emerald-500">
+                        <button type="button" onclick="resetRekapTanggalToday()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg text-[11px] font-semibold transition cursor-pointer">Hari Ini</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-slate-900/90 surface-card border border-sky-500/30 rounded-xl p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Order Masuk (<span id="rekapDateMasukLabel">-</span>)</p>
+                        <p id="rekapOrderMasukCount" class="text-xl font-bold text-white modal-title font-mono mt-1 tabular-nums">0 Order</p>
+                    </div>
+                    <div class="bg-slate-900/90 surface-card border border-emerald-500/30 rounded-xl p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Order Selesai (<span id="rekapDateSelesaiLabel">-</span>)</p>
+                        <p id="rekapOrderSelesaiCount" class="text-xl font-bold text-white modal-title font-mono mt-1 tabular-nums">0 Order</p>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-400">
+                    Catatan: <strong class="text-sky-400">Order Masuk</strong> dihitung dari total job aktif + selesai pada tanggal <code class="text-slate-300">Waktu Masuk</code> terpilih; <strong class="text-emerald-400">Order Selesai</strong> dihitung tepat dari job berstatus <code class="text-emerald-300">SELESAI</code> pada tanggal <code class="text-slate-300">Waktu Masuk</code> tersebut (sinkron dengan tabel Laporan Selesai).
+                </p>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Ringkasan Per Tanggal (Terbaru)</span>
+                        <span id="rekapTanggalTotalRows" class="text-[10px] font-mono text-slate-400">0 tanggal</span>
+                    </div>
+                    <div id="rekapPerTanggalList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1"></div>
                 </div>
             </div>
         </div>
@@ -660,11 +710,43 @@
             renderFloatingChatMessages();
         }
 
+        let isDailySummaryOpen = false;
+
+        function syncDailySummaryEyeButton() {
+            const panel = document.getElementById('dailySummaryPanel');
+            const iconEl = document.getElementById('toggleDailySummaryIcon');
+            const labelEl = document.getElementById('toggleDailySummaryLabel');
+            if (panel) {
+                panel.classList.toggle('hidden', !isDailySummaryOpen);
+            }
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', isDailySummaryOpen ? 'eye-off' : 'eye');
+            }
+            if (labelEl) {
+                labelEl.innerText = isDailySummaryOpen ? 'Sembunyikan' : 'Lihat Ringkasan';
+            }
+            safeCreateIcons();
+        }
+
+        function toggleDailySummaryBox() {
+            isDailySummaryOpen = !isDailySummaryOpen;
+            if (isDailySummaryOpen) {
+                const dateInput = document.getElementById('rekapTanggalInput');
+                if (dateInput && !dateInput.value) {
+                    dateInput.value = getFormattedDate();
+                }
+            }
+            syncDailySummaryEyeButton();
+            renderDailyOrderSummary();
+        }
+
         function setTabFilter(tab) {
             currentTab = tab;
             const btnSemua = document.getElementById('tabBtn-semua');
             const btnSelesai = document.getElementById('tabBtn-selesai');
             const clearBar = document.getElementById('clearRangeBar');
+            const toggleBar = document.getElementById('dailySummaryToggleBar');
+            const summaryPanel = document.getElementById('dailySummaryPanel');
             if (tab === 'semua') {
                 btnSemua.className = "px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer";
                 btnSelesai.className = "px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer";
@@ -672,6 +754,11 @@
                     clearBar.classList.remove('flex');
                     clearBar.classList.add('hidden');
                 }
+                if (toggleBar) {
+                    toggleBar.classList.remove('flex');
+                    toggleBar.classList.add('hidden');
+                }
+                if (summaryPanel) summaryPanel.classList.add('hidden');
             } else {
                 btnSelesai.className = "px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer";
                 btnSemua.className = "px-4 py-2 rounded-xl transition bg-slate-800 surface-muted text-slate-400 hover:text-white cursor-pointer";
@@ -679,8 +766,118 @@
                     clearBar.classList.remove('hidden');
                     clearBar.classList.add('flex');
                 }
+                if (toggleBar) {
+                    toggleBar.classList.remove('hidden');
+                    toggleBar.classList.add('flex');
+                }
+                const dateInput = document.getElementById('rekapTanggalInput');
+                if (dateInput && !dateInput.value) {
+                    dateInput.value = getFormattedDate();
+                }
+                syncDailySummaryEyeButton();
+                renderDailyOrderSummary();
             }
             renderPrintData();
+        }
+
+        function extractIsoDateFromValue(raw, fallbackJob, allowCreatedFallback = false) {
+            if (raw) {
+                const m = String(raw).match(/(\d{4}-\d{2}-\d{2})/);
+                if (m) return `${m[1]}`;
+            }
+            if (allowCreatedFallback && fallbackJob && typeof fallbackJob.createdAt === 'number' && !isNaN(fallbackJob.createdAt)) {
+                const d = new Date(fallbackJob.createdAt);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function resetRekapTanggalToday() {
+            const dateInput = document.getElementById('rekapTanggalInput');
+            if (dateInput) dateInput.value = getFormattedDate();
+            renderDailyOrderSummary();
+        }
+
+        function renderDailyOrderSummary() {
+            if (currentTab !== 'selesai') return;
+
+            const dateInput = document.getElementById('rekapTanggalInput');
+            const targetDate = (dateInput && dateInput.value) ? dateInput.value : getFormattedDate();
+
+            const byDateMap = new Map();
+            const ensureBucket = (iso) => {
+                if (!byDateMap.has(iso)) byDateMap.set(iso, { date: iso, masuk: 0, selesai: 0 });
+                return byDateMap.get(iso);
+            };
+
+            printJobs.forEach(job => {
+                if (!job) return;
+                const isDone = String(job.status || '').toUpperCase() === 'SELESAI';
+                // Gunakan tanggal utama baris tabel (waktuMasuk) agar 100% sinkron dengan kolom WAKTU MASUK di tabel
+                const rowIso = extractIsoDateFromValue(job.waktuMasuk || job.tanggalMasuk, job, false);
+
+                if (rowIso) {
+                    ensureBucket(rowIso).masuk += 1;
+                    if (isDone) {
+                        ensureBucket(rowIso).selesai += 1;
+                    }
+                } else if (isDone) {
+                    const fallbackDoneIso = extractIsoDateFromValue(job.waktuSelesai || job.tanggalSelesai, job, false);
+                    if (fallbackDoneIso) {
+                        ensureBucket(fallbackDoneIso).selesai += 1;
+                    }
+                }
+            });
+
+            const selectedBucket = byDateMap.get(targetDate) || { date: targetDate, masuk: 0, selesai: 0 };
+            const masukLabel = document.getElementById('rekapDateMasukLabel');
+            const selesaiLabel = document.getElementById('rekapDateSelesaiLabel');
+            const masukCount = document.getElementById('rekapOrderMasukCount');
+            const selesaiCount = document.getElementById('rekapOrderSelesaiCount');
+            const quickBadge = document.getElementById('rekapQuickBadge');
+
+            if (masukLabel) masukLabel.innerText = targetDate;
+            if (selesaiLabel) selesaiLabel.innerText = targetDate;
+            if (masukCount) masukCount.innerText = `${selectedBucket.masuk.toLocaleString('id-ID')} Order`;
+            if (selesaiCount) selesaiCount.innerText = `${selectedBucket.selesai.toLocaleString('id-ID')} Order`;
+            if (quickBadge) {
+                quickBadge.innerText = `(${targetDate} • Masuk: ${selectedBucket.masuk} | Selesai: ${selectedBucket.selesai})`;
+            }
+
+            const panel = document.getElementById('dailySummaryPanel');
+            if (!panel || !isDailySummaryOpen) return;
+
+            const sortedDates = Array.from(byDateMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+            const totalRowsEl = document.getElementById('rekapTanggalTotalRows');
+            const listEl = document.getElementById('rekapPerTanggalList');
+            if (totalRowsEl) totalRowsEl.innerText = `${sortedDates.length} tanggal`;
+
+            if (listEl) {
+                if (sortedDates.length === 0) {
+                    listEl.innerHTML = `<p class="text-slate-500 italic text-[11px] col-span-full py-2 text-center">Belum ada data order per tanggal.</p>`;
+                } else {
+                    listEl.innerHTML = sortedDates.map(item => {
+                        const isSelected = item.date === targetDate;
+                        const activeCls = isSelected
+                            ? 'border-emerald-500/60 bg-emerald-950/30'
+                            : 'border-slate-800 bg-slate-900/80 hover:border-slate-700';
+                        return `
+                            <button type="button" onclick="selectRekapDate('${escapeAttr(item.date)}')" class="text-left ${activeCls} border rounded-xl px-3 py-2 transition cursor-pointer flex items-center justify-between gap-2">
+                                <span class="font-mono text-[11px] font-bold text-slate-200">${escapeHtml(item.date)}</span>
+                                <span class="font-mono text-[10px] text-slate-300">
+                                    Masuk: <strong class="text-sky-400">${item.masuk}</strong> &bull; Selesai: <strong class="text-emerald-400">${item.selesai}</strong>
+                                </span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function selectRekapDate(isoDate) {
+            const dateInput = document.getElementById('rekapTanggalInput');
+            if (dateInput) dateInput.value = isoDate;
+            renderDailyOrderSummary();
         }
 
         function getFormattedDate() {
@@ -1074,6 +1271,7 @@
             document.getElementById('statSelesai').innerText = printJobs.filter(j => j.status === 'SELESAI').length;
 
             updatePrintAccumulations();
+            renderDailyOrderSummary();
 
             let filtered = printJobs.filter(job => currentTab === 'semua' ? job.status !== 'SELESAI' : job.status === 'SELESAI');
             if (keyword) {
