@@ -366,19 +366,44 @@
     </div>
 
     <!-- POPOVER PROGRES HARIAN / CAPAIAN SORE & OPERATOR -->
-    <div id="progressPopover" class="fixed hidden z-[65] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-4 space-y-3 text-slate-100">
+    <div id="progressPopover" class="fixed hidden z-[65] w-80 sm:w-[420px] bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-4 space-y-3 text-slate-100">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span id="progressPopoverTitle" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Update Progres Sore &amp; Operator</span>
             <button type="button" onclick="closeProgressPopover()" class="text-slate-400 hover:text-rose-500 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="grid grid-cols-3 gap-2 text-xs">
             <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Selesai / Capaian Hari Ini</label>
+                <label class="block text-[10px] text-slate-400 mb-1">Mata / Up per Lembar</label>
+                <input type="number" min="1" step="1" id="progMataInput" oninput="recalcPopoverSisa()" placeholder="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-sky-600 dark:text-sky-300 font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Capaian (pcs)</label>
                 <input type="text" id="progCapaianInput" oninput="recalcPopoverSisa()" placeholder="Mis: 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-emerald-600 dark:text-emerald-300 font-mono focus:outline-none focus:border-emerald-500">
             </div>
             <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Sisa Qty (Otomatis)</label>
-                <input type="text" id="progSisaInput" placeholder="Otomatis terhitung" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-amber-600 dark:text-amber-300 font-mono focus:outline-none focus:border-emerald-500">
+                <label class="block text-[10px] text-slate-400 mb-1">Sisa Qty (pcs)</label>
+                <input type="text" id="progSisaInput" placeholder="Otomatis" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-amber-600 dark:text-amber-300 font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+        </div>
+        <div id="progLembarSummaryBox" class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-300 flex flex-wrap items-center justify-between gap-2">
+            <span>Order: - lbr</span>
+            <span class="text-emerald-600 dark:text-emerald-400">Capaian: - lbr</span>
+            <span class="text-amber-600 dark:text-amber-300">Sisa: - lbr</span>
+        </div>
+        <div class="bg-slate-950/50 surface-muted border border-slate-800/80 rounded-xl p-2.5 space-y-2 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none font-semibold text-amber-600 dark:text-amber-300">
+                <input type="checkbox" id="progLemburCheck" onchange="toggleLemburFields()" class="rounded border-slate-700 text-amber-500 focus:ring-0">
+                <span>Catat Hasil Lemburan (Pond / Finishing)</span>
+            </label>
+            <div id="progLemburFields" class="hidden grid-cols-2 gap-2 pt-1">
+                <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Hasil Lembur (pcs / lbr)</label>
+                    <input type="text" id="progLemburHasilInput" placeholder="Mis: 5000 pcs / 2500 lbr" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-amber-600 dark:text-amber-300 font-mono focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Durasi / Catatan Lembur</label>
+                    <input type="text" id="progLemburCatatanInput" placeholder="Mis: Lembur 2 jam pond" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                </div>
             </div>
         </div>
         <div class="text-xs space-y-1.5">
@@ -390,7 +415,7 @@
         </div>
         <div class="text-xs">
             <label class="block text-[10px] text-slate-400 mb-1">Rencana Besok / Langkah Selanjutnya</label>
-            <input type="text" id="progNextActionInput" placeholder="Mis: Lanjut ngepond 15000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+            <input type="text" id="progNextActionInput" placeholder="Mis: Lanjut ngepond 15000 pcs (7500 lbr)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
         </div>
         <div class="flex items-center justify-end gap-1.5 pt-1">
             <button type="button" onclick="closeProgressPopover()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium cursor-pointer">Batal</button>
@@ -444,14 +469,18 @@
                     <label class="block text-slate-400 mb-1">Deskripsi Pekerjaan *</label>
                     <textarea id="inputDeskripsi" rows="3" required placeholder="Contoh: Lunchbox M Gurihku / Kartunama + laminasi BB + Rounded..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-slate-400 mb-1">Bahan</label>
-                        <input type="text" id="inputBahan" placeholder="Contoh: Ivory 260g / AP 260g" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                        <input type="text" id="inputBahan" placeholder="Contoh: Kraft 290g" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
-                        <label class="block text-slate-400 mb-1">Jumlah Order</label>
-                        <input type="text" id="inputJumlah" placeholder="Contoh: 30.000 pcs / 10 box" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                        <label class="block text-slate-400 mb-1">Jumlah Order (pcs)</label>
+                        <input type="text" id="inputJumlah" placeholder="Contoh: 30.000 pcs" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Mata / Up per Lembar</label>
+                        <input type="number" min="1" step="1" id="inputMataPerLembar" value="1" placeholder="Mis: 2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 font-mono focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -655,7 +684,7 @@
             let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,TglMasuk,Deadline,Operator,CapaianSore,NextAction,PosisiTerakhir,DetailTahapanWaktu,Catatan\n";
             matched.forEach((j, i) => {
                 const sum = getJobSummary(j).label;
-                const opsStr = getJobOperatorsArray(j).join(', ');
+                const opsStr = getEffectiveJobOperators(j).join(', ');
                 const stageDetail = formatStagesText(j);
                 csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${opsStr.replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${(j.nextAction||'').replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${stageDetail.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
             });
@@ -713,6 +742,28 @@
                     }
                 });
             }
+        }
+
+        function getEffectiveJobOperators(job) {
+            const baseOps = getJobOperatorsArray(job);
+            const sum = getJobSummary(job);
+            if (!sum.isCompleted) return baseOps;
+
+            const stageOps = [];
+            const st = (job && job.stages) || {};
+            const metaMap = (job && job.stageMeta) || {};
+
+            stageDefinitions.forEach(s => {
+                const mode = st[s.key] || 'none';
+                if (mode !== 'none' && metaMap[s.key] && Array.isArray(metaMap[s.key].operators)) {
+                    metaMap[s.key].operators.forEach(op => {
+                        const clean = String(op || '').trim();
+                        if (clean && !stageOps.includes(clean)) stageOps.push(clean);
+                    });
+                }
+            });
+
+            return Array.from(new Set([...baseOps, ...stageOps]));
         }
 
         function getJobOperatorsArray(job) {
@@ -855,6 +906,51 @@
                 .replace(/>/g, '&gt;');
         }
 
+        function getMataPerLembar(job) {
+            const raw = job && job.mataPerLembar;
+            const num = parseInt(String(raw || '1').replace(/[^\d]/g, ''), 10);
+            return (!Number.isNaN(num) && num >= 1) ? num : 1;
+        }
+
+        function pcsToSheets(qtyVal, mataPerLembar = 1) {
+            const pcs = parseNumericQty(qtyVal);
+            const mata = Math.max(1, parseInt(mataPerLembar, 10) || 1);
+            if (pcs === null) return null;
+            return Math.ceil(pcs / mata);
+        }
+
+        function formatSheetsLabel(qtyVal, mataPerLembar = 1) {
+            const sheets = pcsToSheets(qtyVal, mataPerLembar);
+            if (sheets === null) return '';
+            return `${sheets.toLocaleString('id-ID')} lbr`;
+        }
+
+        function getLemburSummaryText(job) {
+            if (!job) return '';
+            const hasLembur = Boolean(job.lemburAktif) || Boolean((job.lemburHasil || '').trim()) || Boolean((job.lemburCatatan || '').trim());
+            if (!hasLembur) return '';
+            const mata = getMataPerLembar(job);
+            const hasilStr = (job.lemburHasil || '').trim();
+            const lbrFromHasil = hasilStr ? formatSheetsLabel(hasilStr, mata) : '';
+            const parts = ['Lembur'];
+            if (hasilStr) {
+                parts.push(lbrFromHasil ? `${hasilStr} (${lbrFromHasil})` : hasilStr);
+            }
+            if ((job.lemburCatatan || '').trim()) {
+                parts.push(job.lemburCatatan.trim());
+            }
+            return parts.join(' • ');
+        }
+
+        function toggleLemburFields() {
+            const chk = document.getElementById('progLemburCheck');
+            const box = document.getElementById('progLemburFields');
+            if (!chk || !box) return;
+            const active = Boolean(chk.checked);
+            box.classList.toggle('hidden', !active);
+            box.classList.toggle('grid', active);
+        }
+
         function parseNumericQty(val = '') {
             const digits = String(val).replace(/[^\d]/g, '');
             return digits ? parseInt(digits, 10) : null;
@@ -916,21 +1012,32 @@
                 }
             });
             const ops = getJobOperatorsArray(item);
+            const manualReopened = Boolean(item && item.manualReopened);
 
+            // Deteksi job selesai pada data lama yang belum memiliki flag isArchivedCompleted
+            // tetapi sudah ditandai selesai (status === 'selesai', statusProduksi === 'Selesai',
+            // finishingStatus mengandung 'selesai', atau memiliki tahapan berstatus 'selesai' tanpa flag eksplisit baru)
+            const hasExplicitNewFlag = Boolean(
+                item && (
+                    typeof item.isArchivedCompleted === 'boolean' ||
+                    typeof item.completedAllExplicitly === 'boolean'
+                )
+            );
             const hasAnyDoneStage = Object.values(stages).some(v => v === 'selesai');
             const wasLegacyCompleted = Boolean(
                 item && (
+                    item.completedAllExplicitly === true ||
                     item.status === 'selesai' ||
                     item.statusProduksi === 'Selesai' ||
-                    (typeof item.finishingStatus === 'string' && item.finishingStatus.toLowerCase().includes('selesai'))
+                    (typeof item.finishingStatus === 'string' && item.finishingStatus.toLowerCase().includes('selesai')) ||
+                    (!hasExplicitNewFlag && hasAnyDoneStage)
                 )
             );
-            const manualReopened = Boolean(item && item.manualReopened);
 
             let resolvedCompleted = false;
             if (item && typeof item.isArchivedCompleted === 'boolean') {
                 resolvedCompleted = item.isArchivedCompleted;
-            } else if (!manualReopened && (hasAnyDoneStage || wasLegacyCompleted)) {
+            } else if (!manualReopened && wasLegacyCompleted) {
                 resolvedCompleted = true;
             }
 
@@ -941,6 +1048,7 @@
                 stageMeta,
                 operators: ops,
                 isArchivedCompleted: resolvedCompleted,
+                completedAllExplicitly: resolvedCompleted,
                 completedAt: (item && item.completedAt) ? item.completedAt : (resolvedCompleted ? ((item && (item.updatedAt || item.createdAt)) || Date.now()) : null),
                 manualReopened,
                 laminasiType: (item && item.laminasiType) ? item.laminasiType : 'Dof',
@@ -1004,9 +1112,9 @@
                 const lastDone = doneStages[doneStages.length - 1];
                 const lbl = lastDone.key === 'laminasi' ? `Lam ${job.laminasiType || 'Dof'}` : lastDone.label;
                 return {
-                    state: 'antrian',
+                    state: 'proses',
                     isCompleted: false,
-                    label: `Selesai: ${lbl}`,
+                    label: `Tahap Selesai: ${lbl}`,
                     cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
                 };
             }
@@ -1020,6 +1128,7 @@
             const nextArchived = !Boolean(job.isArchivedCompleted);
             applyJobUpdate(id, {
                 isArchivedCompleted: nextArchived,
+                completedAllExplicitly: nextArchived,
                 manualReopened: !nextArchived,
                 completedAt: nextArchived ? Date.now() : null
             });
@@ -1038,7 +1147,7 @@
                 parts.push(`${name}: ${mark}${detail ? ` [${detail}]` : ''}`);
             });
             const base = parts.length ? parts.join(' | ') : '';
-            const ops = getJobOperatorsArray(job);
+            const ops = getEffectiveJobOperators(job);
             const extras = [];
             if (job.isArchivedCompleted) extras.push('Status: Selesai Semua');
             if (ops.length) extras.push(`Op: ${ops.join(', ')}`);
@@ -1051,8 +1160,8 @@
             if (!job) return;
             const sum = getJobSummary(job);
             const targetProdId = String(job.sourceJobId || job.id);
-            const statusLabel = sum.state === 'selesai' ? 'Selesai' : (sum.state === 'proses' ? 'Proses Produksi' : '');
-            const ops = getJobOperatorsArray(job);
+            const statusLabel = sum.state === 'selesai' ? 'Selesai' : (sum.state === 'proses' || Object.values(job.stages || {}).some(v => v !== 'none') ? 'Proses Produksi' : '');
+            const ops = getEffectiveJobOperators(job);
 
             const prodPayload = {
                 id: targetProdId,
@@ -1069,7 +1178,7 @@
                 laminasiType: job.laminasiType || 'Dof',
                 ringkasanTahapan: formatStagesText(job),
                 statusProduksi: statusLabel,
-                ...(sum.state === 'selesai' ? { status: 'selesai' } : {}),
+                status: sum.state === 'selesai' ? 'selesai' : 'proses',
                 catatanProduksi: job.catatan || '',
                 operatorProduksi: ops.join(', '),
                 operatorsProduksi: ops,
@@ -1248,7 +1357,7 @@
             renderPopoverOperatorBadges();
 
             jobs.forEach(job => {
-                const ops = getJobOperatorsArray(job);
+                const ops = getEffectiveJobOperators(job);
                 if (ops.includes(opName)) {
                     const nextOps = ops.filter(o => o !== opName);
                     const nextStageMeta = { ...(job.stageMeta || {}) };
@@ -1334,10 +1443,23 @@
             if (!activeProgressJobId) return;
             const job = jobs.find(j => String(j.id) === String(activeProgressJobId));
             if (!job) return;
+            const mataVal = parseInt(document.getElementById('progMataInput')?.value || '', 10) || getMataPerLembar(job);
             const doneVal = document.getElementById('progCapaianInput')?.value || '';
             const sisaEl = document.getElementById('progSisaInput');
+            const sisaStr = computeRemainingQty(job.jumlah, doneVal, '');
             if (sisaEl) {
-                sisaEl.value = computeRemainingQty(job.jumlah, doneVal, '');
+                sisaEl.value = sisaStr;
+            }
+            const box = document.getElementById('progLembarSummaryBox');
+            if (box) {
+                const orderLbr = formatSheetsLabel(job.jumlah, mataVal) || '-';
+                const doneLbr = formatSheetsLabel(doneVal, mataVal) || '-';
+                const sisaLbr = formatSheetsLabel(sisaStr, mataVal) || '-';
+                box.innerHTML = `
+                    <span>Order: <strong>${escapeHtml(orderLbr)}</strong> (${mataVal} mata)</span>
+                    <span class="text-emerald-600 dark:text-emerald-400">Capaian: <strong>${escapeHtml(doneLbr)}</strong></span>
+                    <span class="text-amber-600 dark:text-amber-300">Sisa: <strong>${escapeHtml(sisaLbr)}</strong></span>
+                `;
             }
         }
 
@@ -1414,7 +1536,7 @@
                 const st = job.stages || {};
                 const remQty = computeRemainingQty(job.jumlah, job.capaianSelesai, job.sisaQty);
                 const dlInfo = formatDeadlineInfo(job.deadline);
-                const selectedOps = getJobOperatorsArray(job);
+                const selectedOps = getEffectiveJobOperators(job);
                 const opChipsSource = Array.from(new Set([...operatorList, ...selectedOps].filter(Boolean)));
 
                 const eyeBtnCls = isOpen
@@ -1429,7 +1551,11 @@
                     closedSummaryChips.push(`<span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold op-badge-active bg-emerald-500/15 text-emerald-300 border-emerald-500/40">Op: ${escapeHtml(selectedOps.join(', '))}</span>`);
                 }
                 if (job.capaianSelesai) {
-                    closedSummaryChips.push(`<span class="text-[10px] font-mono text-sky-600 dark:text-sky-300">Sore: ${escapeHtml(job.capaianSelesai)}</span>`);
+                    const soreLbr = formatSheetsLabel(job.capaianSelesai, getMataPerLembar(job));
+                    closedSummaryChips.push(`<span class="text-[10px] font-mono text-sky-600 dark:text-sky-300">Sore: ${escapeHtml(job.capaianSelesai)}${soreLbr ? ` (${escapeHtml(soreLbr)})` : ''}</span>`);
+                }
+                if (getLemburSummaryText(job)) {
+                    closedSummaryChips.push(`<span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-mono bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40">${escapeHtml(getLemburSummaryText(job))}</span>`);
                 }
 
                 const stageBtnsHtml = stageDefinitions.map(s => {
@@ -1635,7 +1761,7 @@
 
                 const completeAllDesktopHtml = renderCompleteAllBadgeHtml(sum, safeId, false);
 
-                const selectedOps = getJobOperatorsArray(job);
+                const selectedOps = getEffectiveJobOperators(job);
                 const opChipsSource = Array.from(new Set([...operatorList, ...selectedOps].filter(Boolean)));
                 const opBadgesHtml = opChipsSource.map(op => {
                     const active = selectedOps.includes(op);
@@ -1667,8 +1793,9 @@
                         <td class="p-3.5 min-w-[210px] max-w-[260px] font-semibold text-white modal-title">${escapeHtml(job.deskripsi || '-')}</td>
                         <td class="p-3.5 whitespace-nowrap">
                             <div class="text-slate-200 font-medium">${escapeHtml(job.bahan || '-')}</div>
-                            <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Order: ${escapeHtml(job.jumlah || '-')}</div>
-                            ${remQty ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-mono">Sisa: ${escapeHtml(remQty)}</div>` : ''}
+                            <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Order: ${escapeHtml(job.jumlah || '-')}${formatSheetsLabel(job.jumlah, getMataPerLembar(job)) ? ` (${escapeHtml(formatSheetsLabel(job.jumlah, getMataPerLembar(job)))})` : ''}</div>
+                            ${remQty ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-mono">Sisa: ${escapeHtml(remQty)}${formatSheetsLabel(remQty, getMataPerLembar(job)) ? ` (${escapeHtml(formatSheetsLabel(remQty, getMataPerLembar(job)))})` : ''}</div>` : ''}
+                            ${getMataPerLembar(job) > 1 ? `<div class="text-[10px] text-sky-600 dark:text-sky-300 font-mono">${getMataPerLembar(job)} mata / lembar</div>` : ''}
                         </td>
                         <td class="p-3.5 whitespace-nowrap font-mono text-[11px] text-slate-300">
                             ${escapeHtml(job.tglMasuk || '-')}
@@ -1692,7 +1819,8 @@
                         </td>
                         <td class="p-3.5 min-w-[185px] space-y-1.5">
                             ${opBadgesHtml ? `<div class="flex flex-wrap gap-1">${opBadgesHtml}</div>` : ''}
-                            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">Sore: ${escapeHtml(job.capaianSelesai || '-')}</div>
+                            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">Sore: ${escapeHtml(job.capaianSelesai || '-')}${formatSheetsLabel(job.capaianSelesai, getMataPerLembar(job)) ? ` (${escapeHtml(formatSheetsLabel(job.capaianSelesai, getMataPerLembar(job)))})` : ''}</div>
+                            ${getLemburSummaryText(job) ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-mono leading-snug">${escapeHtml(getLemburSummaryText(job))}</div>` : ''}
                             <button
                                 type="button"
                                 data-job-id="${safeId}"
@@ -1830,12 +1958,24 @@
             popoverSelectedOperators = getJobOperatorsArray(job);
 
             document.getElementById('progressPopoverTitle').innerText = `Progres & Operator • ${job.outlet || 'Job'}`;
+            const mataInput = document.getElementById('progMataInput');
             const doneInput = document.getElementById('progCapaianInput');
             const sisaInput = document.getElementById('progSisaInput');
+            const lemburChk = document.getElementById('progLemburCheck');
+            const lemburHasil = document.getElementById('progLemburHasilInput');
+            const lemburCatatan = document.getElementById('progLemburCatatanInput');
+
+            const curMata = getMataPerLembar(job);
+            if (mataInput) mataInput.value = curMata;
             doneInput.value = job.capaianSelesai || '';
             sisaInput.value = computeRemainingQty(job.jumlah, job.capaianSelesai, job.sisaQty);
+            if (lemburChk) lemburChk.checked = Boolean(job.lemburAktif || job.lemburHasil || job.lemburCatatan);
+            if (lemburHasil) lemburHasil.value = job.lemburHasil || '';
+            if (lemburCatatan) lemburCatatan.value = job.lemburCatatan || '';
+            toggleLemburFields();
             document.getElementById('progNextActionInput').value = job.nextAction || '';
             renderPopoverOperatorBadges();
+            recalcPopoverSisa();
 
             positionPopoverNearTrigger(pop, triggerEl);
             doneInput.focus();
@@ -1869,12 +2009,21 @@
                 }
             });
 
+            const mataVal = Math.max(1, parseInt(document.getElementById('progMataInput')?.value || '', 10) || (job ? getMataPerLembar(job) : 1));
+            const lemburAktif = Boolean(document.getElementById('progLemburCheck')?.checked);
+            const lemburHasil = (document.getElementById('progLemburHasilInput')?.value || '').trim();
+            const lemburCatatan = (document.getElementById('progLemburCatatanInput')?.value || '').trim();
+
             applyJobUpdate(activeProgressJobId, {
+                mataPerLembar: mataVal,
                 capaianSelesai: capaianVal,
                 operators: selectedOps,
                 operator: selectedOps.join(', '),
                 stageMeta: nextStageMeta,
                 sisaQty: computedSisa,
+                lemburAktif: lemburAktif || Boolean(lemburHasil || lemburCatatan),
+                lemburHasil,
+                lemburCatatan,
                 nextAction: (document.getElementById('progNextActionInput')?.value || '').trim()
             });
             closeProgressPopover();
@@ -1951,6 +2100,7 @@
                 deskripsi: document.getElementById('inputDeskripsi').value.trim(),
                 bahan: document.getElementById('inputBahan').value.trim() || '-',
                 jumlah: document.getElementById('inputJumlah').value.trim() || '-',
+                mataPerLembar: Math.max(1, parseInt(document.getElementById('inputMataPerLembar')?.value || '1', 10) || 1),
                 operators: parsedOps,
                 operator: parsedOps.join(', '),
                 nextAction: document.getElementById('inputNextAction').value.trim(),
@@ -1999,13 +2149,18 @@
         }
 
         function exportProduksiCSV() {
-            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,SisaQty,TglMasuk,Deadline,Operator,CapaianSore,NextAction,PosisiTerakhir,DetailTahapanWaktu,Catatan\n";
+            let csv = "\uFEFFNo,Outlet,Deskripsi,Bahan,JumlahOrder,OrderLembar,MataPerLembar,SisaQty,SisaLembar,TglMasuk,Deadline,Operator,CapaianSore,CapaianLembar,HasilLembur,PosisiTerakhir,DetailTahapanWaktu,Catatan\n";
             jobs.forEach((j, i) => {
                 const sum = getJobSummary(j).label;
+                const mata = getMataPerLembar(j);
+                const orderLbr = formatSheetsLabel(j.jumlah, mata);
                 const rem = computeRemainingQty(j.jumlah, j.capaianSelesai, j.sisaQty);
-                const opsStr = getJobOperatorsArray(j).join(', ');
+                const remLbr = formatSheetsLabel(rem, mata);
+                const doneLbr = formatSheetsLabel(j.capaianSelesai, mata);
+                const lemburInfo = getLemburSummaryText(j);
+                const opsStr = getEffectiveJobOperators(j).join(', ');
                 const stageDetail = formatStagesText(j);
-                csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${rem.replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${opsStr.replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${(j.nextAction||'').replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${stageDetail.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
+                csv += `"${i+1}","${(j.outlet||'').replace(/"/g,'""')}","${(j.deskripsi||'').replace(/"/g,'""')}","${(j.bahan||'').replace(/"/g,'""')}","${(j.jumlah||'').replace(/"/g,'""')}","${orderLbr.replace(/"/g,'""')}","${mata}","${rem.replace(/"/g,'""')}","${remLbr.replace(/"/g,'""')}","${(j.tglMasuk||'').replace(/"/g,'""')}","${(j.deadline||'').replace(/"/g,'""')}","${opsStr.replace(/"/g,'""')}","${(j.capaianSelesai||'').replace(/"/g,'""')}","${doneLbr.replace(/"/g,'""')}","${lemburInfo.replace(/"/g,'""')}","${sum.replace(/"/g,'""')}","${stageDetail.replace(/"/g,'""')}","${(j.catatan||'').replace(/"/g,'""')}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
