@@ -16,18 +16,147 @@
     </script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
-        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        :root {
+            --bg-custom-color: #020617;
+            --accent-custom-color: #10b981;
+            --wallpaper-opacity: 0.4;
+            --wallpaper-speed: 18s;
+        }
+
+        /* Layer Wallpaper & Animasi */
+        #bgWallpaperLayer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: var(--wallpaper-opacity);
+            transition: opacity 0.25s ease, background-image 0.25s ease;
+        }
+
+        #bgVideoLayer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        #bgOverlayLayer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            transition: background-color 0.25s ease;
+        }
+
+        @keyframes auroraShift {
+            0% {
+                background-position: 0% 50%;
+                transform: scale(1.04) translate3d(0, 0, 0);
+            }
+            50% {
+                background-position: 100% 50%;
+                transform: scale(1.1) translate3d(-1.5%, 1%, 0);
+            }
+            100% {
+                background-position: 0% 50%;
+                transform: scale(1.04) translate3d(0, 0, 0);
+            }
+        }
+
+        @keyframes bokehFloat {
+            0% {
+                background-position: 0% 0%, 100% 0%, 50% 100%;
+            }
+            50% {
+                background-position: 35% 60%, 70% 80%, 25% 20%;
+            }
+            100% {
+                background-position: 0% 0%, 100% 0%, 50% 100%;
+            }
+        }
+
+        @keyframes gridDrift {
+            0% {
+                background-position: 0px 0px;
+            }
+            100% {
+                background-position: 96px 96px;
+            }
+        }
+
+        .anim-aurora {
+            background: radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.42), transparent 45%),
+                        radial-gradient(circle at 85% 25%, rgba(59, 130, 246, 0.38), transparent 45%),
+                        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.34), transparent 50%),
+                        linear-gradient(125deg, #064e3b 0%, #0f172a 50%, #1e1b4b 100%);
+            background-size: 180% 180%;
+            animation: auroraShift var(--wallpaper-speed) ease-in-out infinite;
+        }
+
+        .anim-bokeh {
+            background-color: #020617;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(52, 211, 153, 0.35) 0%, transparent 24%),
+                radial-gradient(circle at 75% 25%, rgba(56, 189, 248, 0.32) 0%, transparent 28%),
+                radial-gradient(circle at 55% 75%, rgba(251, 191, 36, 0.25) 0%, transparent 26%);
+            background-size: 140% 140%, 150% 150%, 140% 140%;
+            animation: bokehFloat var(--wallpaper-speed) ease-in-out infinite;
+        }
+
+        .anim-grid {
+            background-color: transparent;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+            background-size: 32px 32px;
+            animation: gridDrift var(--wallpaper-speed) linear infinite;
+        }
+
+        /* Preset Wallpaper Statis */
+        .wp-preset-grid {
+            background-image:
+                radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px),
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px, 48px 48px, 48px 48px;
+        }
+
+        .wp-preset-tropical {
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.35), transparent 32%),
+                radial-gradient(circle at 88% 22%, rgba(20, 184, 166, 0.3), transparent 36%),
+                radial-gradient(circle at 65% 85%, rgba(132, 204, 22, 0.25), transparent 35%);
+        }
+
+        .wp-preset-warm {
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.25), transparent 38%),
+                radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.18), transparent 40%);
+        }
+
+        body {
+            background-color: var(--bg-custom-color);
+        }
+
+        html:not(.dark) body { color: #0f172a; }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.88); border-color: #e2e8f0; }
         html:not(.dark) header h1, html:not(.dark) .modal-title { color: #0f172a; }
-        html:not(.dark) nav { background-color: #ffffff; border-color: #e2e8f0; }
-        html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+        html:not(.dark) nav { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html:not(.dark) .surface-card { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; color: #0f172a; }
         html:not(.dark) .surface-muted { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
         html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea {
             background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a;
         }
         html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
         html:not(.dark) tbody tr { border-color: #e2e8f0; }
-        html:not(.dark) tbody tr:hover { background-color: #f8fafc; }
+        html:not(.dark) tbody tr:hover { background-color: rgba(248, 250, 252, 0.8); }
 
         @media print {
             body * { visibility: hidden; }
@@ -74,7 +203,12 @@
     <link rel="icon" type="image/png" href="icon-192.png">
     <meta name="theme-color" content="#020617">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors">
+<body class="text-slate-100 min-h-screen flex flex-col transition-colors relative">
+
+    <!-- Layer Wallpaper, Video MP4 & Overlay -->
+    <div id="bgWallpaperLayer" aria-hidden="true"></div>
+    <video id="bgVideoLayer" class="hidden" autoplay loop muted playsinline aria-hidden="true"></video>
+    <div id="bgOverlayLayer" aria-hidden="true"></div>
 
     <!-- Area Cetak Lembar Kerja -->
     <div id="printArea" class="hidden p-6 bg-white text-slate-900 text-sm max-w-md mx-auto">
@@ -105,7 +239,7 @@
         </div>
     </div>
 
-    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+    <header class="border-b border-slate-800 bg-slate-900/65 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
         <div class="flex items-center gap-3">
             <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
                 <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
@@ -137,6 +271,11 @@
                 <span>Kinerja</span>
             </button>
 
+            <button type="button" onclick="openAppearanceModal()" class="px-3 py-2 bg-fuchsia-600/20 hover:bg-fuchsia-600/30 text-fuchsia-400 dark:text-fuchsia-300 border border-fuchsia-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Color Picker, Wallpaper & Live Wallpaper MP4">
+                <i data-lucide="palette" class="w-4 h-4"></i>
+                <span>Tampilan</span>
+            </button>
+
             <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                 <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                 <span id="themeLabel">Mode Terang</span>
@@ -157,7 +296,7 @@
     </header>
 
     <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
-    <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
+    <nav class="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
         <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
         <a href="antriandesain.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Antrian Desain</a>
@@ -172,30 +311,30 @@
 
         <!-- Kartu Statistik KPI -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div id="kpi-ALL" onclick="filterByStatus('ALL')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-emerald-500/40 shadow-sm cursor-pointer transition">
+            <div id="kpi-ALL" onclick="filterByStatus('ALL')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-emerald-500/40 shadow-sm cursor-pointer transition backdrop-blur-sm">
                 <p class="text-xs text-slate-400">Total Job</p>
                 <h3 id="statTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
             </div>
-            <div id="kpi-ANTRIAN" onclick="filterByStatus('ANTRIAN')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
+            <div id="kpi-ANTRIAN" onclick="filterByStatus('ANTRIAN')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
                 <p class="text-xs text-sky-400">Antrian</p>
                 <h3 id="statAntrian" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div id="kpi-IN PROGRESS" onclick="filterByStatus('IN PROGRESS')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
+            <div id="kpi-IN PROGRESS" onclick="filterByStatus('IN PROGRESS')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
                 <p class="text-xs text-amber-400">In Progress</p>
                 <h3 id="statInProgress" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div id="kpi-CONFIRM" onclick="filterByStatus('CONFIRM')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition">
+            <div id="kpi-CONFIRM" onclick="filterByStatus('CONFIRM')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
                 <p class="text-xs text-purple-400">Confirm</p>
                 <h3 id="statConfirm" class="text-2xl font-bold text-purple-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div id="kpi-SELESAI" onclick="filterByStatus('SELESAI')" class="bg-slate-900/60 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition col-span-2 sm:col-span-1">
+            <div id="kpi-SELESAI" onclick="filterByStatus('SELESAI')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition col-span-2 sm:col-span-1 backdrop-blur-sm">
                 <p class="text-xs text-emerald-400">Selesai</p>
                 <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
             </div>
         </div>
 
         <!-- Tabs Per Operator / Laporan Selesai + Baris Filter & Pencarian -->
-        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800 space-y-3.5">
+        <div class="bg-slate-900/55 surface-card p-4 rounded-2xl border border-slate-800 space-y-3.5 backdrop-blur-sm">
             <!-- Tab Navigasi -->
             <div id="tabContainer" class="flex items-center space-x-2 text-xs font-semibold overflow-x-auto pb-2.5 border-b border-slate-800"></div>
 
@@ -231,7 +370,7 @@
         </div>
 
         <!-- Tabel Utama -->
-        <div class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl">
+        <div class="overflow-x-auto bg-slate-900/55 surface-card rounded-2xl border border-slate-800/80 shadow-xl backdrop-blur-sm">
             <table class="w-full text-xs text-left text-slate-300 min-w-[1140px]">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
@@ -252,6 +391,149 @@
             </table>
         </div>
     </main>
+
+    <!-- Modal Color Picker, Wallpaper & Live Wallpaper MP4 -->
+    <div id="appearanceModal" onclick="if(event.target === this) closeAppearanceModal()" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-xl p-5 shadow-2xl text-slate-100 space-y-4 max-h-[88vh] flex flex-col">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                        <i data-lucide="palette" class="w-4 h-4 text-fuchsia-400"></i> Kustomisasi Warna &amp; Wallpaper Latar
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Pilih warna solid (color picker), wallpaper statis, atau live wallpaper (animasi / MP4).</p>
+                </div>
+                <button type="button" onclick="closeAppearanceModal()" class="text-slate-400 hover:text-red-400 text-xl font-bold cursor-pointer px-1">&times;</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+                <!-- Mode Latar -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">1. Jenis Latar Belakang</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="modeBtn-color" onclick="setBgMode('color')" class="py-2 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition text-center">
+                            Warna Solid
+                        </button>
+                        <button type="button" id="modeBtn-static" onclick="setBgMode('static')" class="py-2 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition text-center">
+                            Wallpaper Statis
+                        </button>
+                        <button type="button" id="modeBtn-animated" onclick="setBgMode('animated')" class="py-2 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition text-center">
+                            Wallpaper Bergerak
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Color Picker -->
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="font-semibold text-white modal-title">Color Picker Latar</p>
+                            <p class="text-[11px] text-slate-400">Bebas pilih warna latar belakang sesuai kenyamanan mata.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="bgColorPickerInput" oninput="handleColorPickerChange(this.value)" class="w-10 h-9 rounded-lg border border-slate-700 bg-transparent cursor-pointer p-0.5">
+                            <span id="bgColorHexLabel" class="font-mono text-[11px] text-slate-300 bg-slate-900 px-2 py-1 rounded border border-slate-800">#020617</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="handleColorPickerChange('#020617')" class="w-6 h-6 rounded-full bg-slate-950 border border-slate-600 cursor-pointer" title="Midnight Slate"></button>
+                        <button type="button" onclick="handleColorPickerChange('#06241d')" class="w-6 h-6 rounded-full bg-emerald-950 border border-emerald-600 cursor-pointer" title="Deep Forest"></button>
+                        <button type="button" onclick="handleColorPickerChange('#0f172a')" class="w-6 h-6 rounded-full bg-slate-900 border border-slate-500 cursor-pointer" title="Dark Navy"></button>
+                        <button type="button" onclick="handleColorPickerChange('#1e1b4b')" class="w-6 h-6 rounded-full bg-indigo-950 border border-indigo-500 cursor-pointer" title="Indigo Night"></button>
+                        <button type="button" onclick="handleColorPickerChange('#f8fafc')" class="w-6 h-6 rounded-full bg-slate-50 border border-slate-300 cursor-pointer" title="Soft Daylight"></button>
+                        <button type="button" onclick="handleColorPickerChange('#ecfdf5')" class="w-6 h-6 rounded-full bg-emerald-50 border border-emerald-300 cursor-pointer" title="Mint Daylight"></button>
+                        <button type="button" onclick="handleColorPickerChange('#fffbeb')" class="w-6 h-6 rounded-full bg-amber-50 border border-amber-300 cursor-pointer" title="Warm Cream"></button>
+                    </div>
+                </div>
+
+                <!-- Pilihan Wallpaper Statis -->
+                <div id="sectionStaticWallpaper" class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
+                    <p class="font-semibold text-white modal-title">Preset Wallpaper Statis</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectStaticPreset('grid')" id="wpPreset-grid" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-emerald-500/50 text-left cursor-pointer transition">
+                            <div class="h-8 rounded-lg wp-preset-grid bg-slate-950 mb-1.5 border border-slate-800"></div>
+                            <span class="text-[11px] font-semibold block">Studio Grid</span>
+                        </button>
+                        <button type="button" onclick="selectStaticPreset('tropical')" id="wpPreset-tropical" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-emerald-500/50 text-left cursor-pointer transition">
+                            <div class="h-8 rounded-lg wp-preset-tropical bg-slate-950 mb-1.5 border border-slate-800"></div>
+                            <span class="text-[11px] font-semibold block">Tropical Glow</span>
+                        </button>
+                        <button type="button" onclick="selectStaticPreset('warm')" id="wpPreset-warm" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-emerald-500/50 text-left cursor-pointer transition">
+                            <div class="h-8 rounded-lg wp-preset-warm bg-slate-950 mb-1.5 border border-slate-800"></div>
+                            <span class="text-[11px] font-semibold block">Warm Sunset</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                            <span>Upload Gambar Wallpaper</span>
+                            <input type="file" id="customWallpaperFile" accept="image/*" onchange="handleCustomWallpaperUpload(event)" class="hidden">
+                        </label>
+                        <span id="customWpStatus" class="text-[10px] text-slate-400 truncate max-w-[200px]"></span>
+                    </div>
+                </div>
+
+                <!-- Pilihan Wallpaper Bergerak & Upload MP4 -->
+                <div id="sectionAnimatedWallpaper" class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="font-semibold text-white modal-title">Wallpaper Bergerak (Preset &amp; Video MP4)</p>
+                        <button type="button" id="animPreset-mp4" onclick="selectAnimatedPreset('mp4')" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900 text-[10px] font-semibold text-fuchsia-300 cursor-pointer transition">
+                            Mode Video MP4
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectAnimatedPreset('aurora')" id="animPreset-aurora" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-emerald-500/50 text-left cursor-pointer transition">
+                            <div class="h-8 rounded-lg anim-aurora mb-1.5 border border-slate-800" style="--wallpaper-speed: 8s;"></div>
+                            <span class="text-[11px] font-semibold block">Aurora Wave</span>
+                        </button>
+                        <button type="button" onclick="selectAnimatedPreset('bokeh')" id="animPreset-bokeh" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-emerald-500/50 text-left cursor-pointer transition">
+                            <div class="h-8 rounded-lg anim-bokeh mb-1.5 border border-slate-800" style="--wallpaper-speed: 8s;"></div>
+                            <span class="text-[11px] font-semibold block">Floating Bokeh</span>
+                        </button>
+                        <button type="button" onclick="selectAnimatedPreset('grid')" id="animPreset-grid" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-emerald-500/50 text-left cursor-pointer transition">
+                            <div class="h-8 rounded-lg anim-grid bg-slate-950 mb-1.5 border border-slate-800" style="--wallpaper-speed: 6s;"></div>
+                            <span class="text-[11px] font-semibold block">Grid Drift</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-fuchsia-300 border border-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                            <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                            <span>Upload Live Wallpaper (.MP4)</span>
+                            <input type="file" id="customVideoFile" accept="video/mp4,.mp4" onchange="handleCustomVideoUpload(event)" class="hidden">
+                        </label>
+                        <span id="customVideoStatus" class="text-[10px] text-slate-400 truncate max-w-[210px]">Belum ada video MP4 diupload</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <span>Kejelasan Wallpaper</span>
+                                <span id="opacityValueLabel" class="font-mono text-emerald-400">40%</span>
+                            </div>
+                            <input type="range" id="wallpaperOpacityRange" min="10" max="90" step="5" oninput="handleOpacityChange(this.value)" class="w-full accent-emerald-500 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <span>Kecepatan Gerak</span>
+                                <span id="speedValueLabel" class="font-mono text-sky-400">Normal</span>
+                            </div>
+                            <input type="range" id="wallpaperSpeedRange" min="6" max="36" step="2" oninput="handleSpeedChange(this.value)" class="w-full accent-sky-500 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t border-slate-800 pt-3">
+                <button type="button" onclick="resetAppearanceDefault()" class="px-3 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-amber-400 border border-amber-500/20 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                    Reset Default
+                </button>
+                <button type="button" onclick="closeAppearanceModal()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer transition">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Mode Ringkasan Briefing Pagi -->
     <div id="briefingModal" onclick="if(event.target === this) closeBriefingModal()" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
@@ -512,6 +794,323 @@
             }
         ];
 
+        let activeSessionVideoUrl = '';
+
+        const DEFAULT_APPEARANCE = {
+            bgMode: 'color', // 'color' | 'static' | 'animated'
+            bgColor: '',     // kosong = ikut tema gelap/terang bawaan
+            staticPreset: 'grid', // 'grid' | 'tropical' | 'warm' | 'custom'
+            customImage: '',
+            customImageName: '',
+            animatedPreset: 'aurora', // 'aurora' | 'bokeh' | 'grid' | 'mp4'
+            customVideoName: '',
+            customVideoData: '',
+            opacity: 40, // 10..90
+            speed: 18 // 6..36 detik
+        };
+
+        function loadAppearancePrefs() {
+            try {
+                const raw = localStorage.getItem('flowvyn_appearance_prefs');
+                if (!raw) return { ...DEFAULT_APPEARANCE };
+                return { ...DEFAULT_APPEARANCE, ...JSON.parse(raw) };
+            } catch (e) {
+                return { ...DEFAULT_APPEARANCE };
+            }
+        }
+
+        let appearancePrefs = loadAppearancePrefs();
+
+        function saveAppearancePrefs(syncCloud = true) {
+            try {
+                const storable = { ...appearancePrefs };
+                if (storable.customImage && storable.customImage.length > 750000) {
+                    storable.customImage = '';
+                    storable.customImageName = '(Gambar terlalu besar untuk cache lokal)';
+                }
+                if (storable.customVideoData && storable.customVideoData.length > 2600000) {
+                    storable.customVideoData = '';
+                }
+                localStorage.setItem('flowvyn_appearance_prefs', JSON.stringify(storable));
+            } catch (e) {
+                console.warn('Appearance localStorage warning:', e);
+            }
+
+            if (syncCloud && window.isFirebaseActive && window.db && window.firebaseRefs) {
+                const { ref, set } = window.firebaseRefs;
+                const cloudSafe = { ...appearancePrefs };
+                delete cloudSafe.customImage;
+                delete cloudSafe.customVideoData;
+                set(ref(window.db, 'flowvyn_appearance_prefs'), cloudSafe).catch((err) => console.error(err));
+            }
+        }
+
+        function applyAppearanceUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const wpLayer = document.getElementById('bgWallpaperLayer');
+            const vidLayer = document.getElementById('bgVideoLayer');
+            const ovLayer = document.getElementById('bgOverlayLayer');
+
+            const fallbackBg = isDark ? '#020617' : '#f8fafc';
+            const chosenColor = appearancePrefs.bgColor || fallbackBg;
+            document.documentElement.style.setProperty('--bg-custom-color', chosenColor);
+            document.body.style.backgroundColor = chosenColor;
+
+            const opacityPct = Number(appearancePrefs.opacity ?? 40);
+            const speedSec = Number(appearancePrefs.speed ?? 18);
+            const opacityDecimal = Math.max(0.05, Math.min(0.95, opacityPct / 100));
+            document.documentElement.style.setProperty('--wallpaper-opacity', String(opacityDecimal));
+            document.documentElement.style.setProperty('--wallpaper-speed', `${speedSec}s`);
+
+            const isMp4Active = appearancePrefs.bgMode === 'animated' && appearancePrefs.animatedPreset === 'mp4';
+            const videoSrc = activeSessionVideoUrl || appearancePrefs.customVideoData || '';
+
+            if (vidLayer) {
+                if (isMp4Active && videoSrc) {
+                    if (wpLayer) wpLayer.classList.add('hidden');
+                    vidLayer.classList.remove('hidden');
+                    if (vidLayer.getAttribute('src') !== videoSrc) {
+                        vidLayer.setAttribute('src', videoSrc);
+                    }
+                    vidLayer.style.opacity = String(opacityDecimal);
+                    const rate = Math.max(0.5, Math.min(1.75, Number((18 / Math.max(6, speedSec)).toFixed(2))));
+                    vidLayer.playbackRate = rate;
+                    vidLayer.play().catch(() => {});
+                } else {
+                    vidLayer.classList.add('hidden');
+                    vidLayer.pause();
+                    if (wpLayer) wpLayer.classList.remove('hidden');
+                }
+            }
+
+            if (wpLayer && !isMp4Active) {
+                wpLayer.className = '';
+                wpLayer.style.backgroundImage = '';
+
+                if (appearancePrefs.bgMode === 'static') {
+                    if (appearancePrefs.staticPreset === 'custom' && appearancePrefs.customImage) {
+                        wpLayer.style.backgroundImage = `url("${appearancePrefs.customImage}")`;
+                    } else if (appearancePrefs.staticPreset === 'tropical') {
+                        wpLayer.classList.add('wp-preset-tropical');
+                    } else if (appearancePrefs.staticPreset === 'warm') {
+                        wpLayer.classList.add('wp-preset-warm');
+                    } else {
+                        wpLayer.classList.add('wp-preset-grid');
+                    }
+                } else if (appearancePrefs.bgMode === 'animated') {
+                    if (appearancePrefs.animatedPreset === 'bokeh') {
+                        wpLayer.classList.add('anim-bokeh');
+                    } else if (appearancePrefs.animatedPreset === 'grid') {
+                        wpLayer.classList.add('anim-grid');
+                    } else {
+                        wpLayer.classList.add('anim-aurora');
+                    }
+                }
+            }
+
+            if (ovLayer) {
+                if (appearancePrefs.bgMode === 'color') {
+                    ovLayer.style.backgroundColor = 'transparent';
+                } else {
+                    ovLayer.style.backgroundColor = isDark
+                        ? 'rgba(2, 6, 23, 0.35)'
+                        : 'rgba(248, 250, 252, 0.38)';
+                }
+            }
+
+            const picker = document.getElementById('bgColorPickerInput');
+            const hexLabel = document.getElementById('bgColorHexLabel');
+            if (picker) picker.value = chosenColor.startsWith('#') && chosenColor.length === 7 ? chosenColor : (isDark ? '#020617' : '#f8fafc');
+            if (hexLabel) hexLabel.innerText = chosenColor.toUpperCase();
+
+            const opRange = document.getElementById('wallpaperOpacityRange');
+            const opLabel = document.getElementById('opacityValueLabel');
+            if (opRange) opRange.value = String(opacityPct);
+            if (opLabel) opLabel.innerText = `${opacityPct}%`;
+
+            const spRange = document.getElementById('wallpaperSpeedRange');
+            const spLabel = document.getElementById('speedValueLabel');
+            if (spRange) spRange.value = String(speedSec);
+            if (spLabel) {
+                spLabel.innerText = speedSec <= 10 ? 'Cepat' : (speedSec >= 26 ? 'Lambat' : 'Normal');
+            }
+
+            const customStatus = document.getElementById('customWpStatus');
+            if (customStatus) {
+                customStatus.innerText = appearancePrefs.customImageName ? `File: ${appearancePrefs.customImageName}` : 'Belum ada gambar diupload';
+            }
+
+            const vidStatus = document.getElementById('customVideoStatus');
+            if (vidStatus) {
+                vidStatus.innerText = appearancePrefs.customVideoName
+                    ? `Video: ${appearancePrefs.customVideoName}`
+                    : 'Belum ada video MP4 diupload';
+            }
+
+            ['color', 'static', 'animated'].forEach(m => {
+                const btn = document.getElementById(`modeBtn-${m}`);
+                if (!btn) return;
+                if (appearancePrefs.bgMode === m) {
+                    btn.className = 'py-2 px-3 rounded-xl border border-fuchsia-400 bg-fuchsia-600/25 text-fuchsia-200 text-xs font-bold cursor-pointer transition text-center';
+                } else {
+                    btn.className = 'py-2 px-3 rounded-xl border border-slate-800 bg-slate-900 surface-muted text-slate-400 hover:text-white text-xs font-semibold cursor-pointer transition text-center';
+                }
+            });
+
+            ['grid', 'tropical', 'warm'].forEach(p => {
+                const el = document.getElementById(`wpPreset-${p}`);
+                if (!el) return;
+                const active = appearancePrefs.bgMode === 'static' && appearancePrefs.staticPreset === p;
+                el.classList.toggle('border-emerald-400', active);
+                el.classList.toggle('ring-1', active);
+                el.classList.toggle('ring-emerald-400/50', active);
+            });
+
+            ['aurora', 'bokeh', 'grid', 'mp4'].forEach(a => {
+                const el = document.getElementById(`animPreset-${a}`);
+                if (!el) return;
+                const active = appearancePrefs.bgMode === 'animated' && appearancePrefs.animatedPreset === a;
+                el.classList.toggle('border-fuchsia-400', active);
+                el.classList.toggle('ring-1', active);
+                el.classList.toggle('ring-fuchsia-400/50', active);
+            });
+        }
+
+        function openAppearanceModal() {
+            const modal = document.getElementById('appearanceModal');
+            if (!modal) return;
+            applyAppearanceUI();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeAppearanceModal() {
+            const modal = document.getElementById('appearanceModal');
+            if (!modal) return;
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function setBgMode(mode) {
+            appearancePrefs.bgMode = mode;
+            saveAppearancePrefs(true);
+            applyAppearanceUI();
+        }
+
+        function handleColorPickerChange(hexVal) {
+            appearancePrefs.bgColor = hexVal;
+            if (appearancePrefs.bgMode !== 'static' && appearancePrefs.bgMode !== 'animated') {
+                appearancePrefs.bgMode = 'color';
+            }
+            saveAppearancePrefs(true);
+            applyAppearanceUI();
+        }
+
+        function selectStaticPreset(preset) {
+            appearancePrefs.bgMode = 'static';
+            appearancePrefs.staticPreset = preset;
+            saveAppearancePrefs(true);
+            applyAppearanceUI();
+        }
+
+        function selectAnimatedPreset(preset) {
+            appearancePrefs.bgMode = 'animated';
+            appearancePrefs.animatedPreset = preset;
+            if (preset === 'mp4' && !activeSessionVideoUrl && !appearancePrefs.customVideoData) {
+                showToast('Silakan pilih file .MP4 terlebih dahulu!', 'info');
+            }
+            saveAppearancePrefs(true);
+            applyAppearanceUI();
+        }
+
+        function handleOpacityChange(val) {
+            appearancePrefs.opacity = Number(val);
+            saveAppearancePrefs(false);
+            applyAppearanceUI();
+        }
+
+        function handleSpeedChange(val) {
+            appearancePrefs.speed = Number(val);
+            saveAppearancePrefs(false);
+            applyAppearanceUI();
+        }
+
+        function handleCustomWallpaperUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2.5 * 1024 * 1024) {
+                showToast('Ukuran gambar maksimal 2.5 MB agar tetap ringan!', 'info');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                appearancePrefs.customImage = ev.target.result;
+                appearancePrefs.customImageName = file.name;
+                appearancePrefs.staticPreset = 'custom';
+                appearancePrefs.bgMode = 'static';
+                saveAppearancePrefs(false);
+                applyAppearanceUI();
+                showToast(`Wallpaper "${file.name}" diterapkan!`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleCustomVideoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const isMp4 = file.type === 'video/mp4' || /\.mp4$/i.test(file.name);
+            if (!isMp4) {
+                showToast('Harap pilih file berformat .MP4!', 'info');
+                e.target.value = '';
+                return;
+            }
+
+            if (file.size > 12 * 1024 * 1024) {
+                showToast('Ukuran video MP4 maksimal 12 MB!', 'info');
+                e.target.value = '';
+                return;
+            }
+
+            if (activeSessionVideoUrl) {
+                URL.revokeObjectURL(activeSessionVideoUrl);
+                activeSessionVideoUrl = '';
+            }
+            activeSessionVideoUrl = URL.createObjectURL(file);
+
+            appearancePrefs.bgMode = 'animated';
+            appearancePrefs.animatedPreset = 'mp4';
+            appearancePrefs.customVideoName = file.name;
+
+            if (file.size <= 2 * 1024 * 1024) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    appearancePrefs.customVideoData = ev.target.result;
+                    saveAppearancePrefs(false);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                appearancePrefs.customVideoData = '';
+                saveAppearancePrefs(false);
+            }
+
+            applyAppearanceUI();
+            showToast(`Live wallpaper MP4 "${file.name}" aktif!`);
+        }
+
+        function resetAppearanceDefault() {
+            if (activeSessionVideoUrl) {
+                URL.revokeObjectURL(activeSessionVideoUrl);
+                activeSessionVideoUrl = '';
+            }
+            appearancePrefs = { ...DEFAULT_APPEARANCE };
+            saveAppearancePrefs(true);
+            applyAppearanceUI();
+            showToast('Tampilan dikembalikan ke default!', 'info');
+        }
+
         function normalizeUsers(raw) {
             if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USERS.slice();
             return raw.map(u => {
@@ -602,6 +1201,7 @@
             const labelEl = document.getElementById('themeLabel');
             if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             if (labelEl) labelEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap';
+            applyAppearanceUI();
             safeCreateIcons();
         }
 
@@ -609,6 +1209,13 @@
             const nextIsDark = !document.documentElement.classList.contains('dark');
             document.documentElement.classList.toggle('dark', nextIsDark);
             localStorage.setItem('antrian_desain_theme', nextIsDark ? 'dark' : 'light');
+            if (appearancePrefs.bgColor === '#020617' && nextIsDark === false) {
+                appearancePrefs.bgColor = '#f8fafc';
+                saveAppearancePrefs(false);
+            } else if (appearancePrefs.bgColor === '#f8fafc' && nextIsDark === true) {
+                appearancePrefs.bgColor = '#020617';
+                saveAppearancePrefs(false);
+            }
             applyThemeUI();
         }
 
@@ -896,6 +1503,22 @@
                     localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
                     setupUserDropdowns();
                     renderData();
+                }
+            });
+
+            onValue(ref(window.db, 'flowvyn_appearance_prefs'), (snapshot) => {
+                if (snapshot.exists()) {
+                    const cloudPref = snapshot.val();
+                    if (cloudPref && typeof cloudPref === 'object') {
+                        appearancePrefs = {
+                            ...appearancePrefs,
+                            ...cloudPref,
+                            customImage: appearancePrefs.customImage || '',
+                            customVideoData: appearancePrefs.customVideoData || ''
+                        };
+                        saveAppearancePrefs(false);
+                        applyAppearanceUI();
+                    }
                 }
             });
 
