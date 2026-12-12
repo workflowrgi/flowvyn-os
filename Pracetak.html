@@ -117,6 +117,20 @@
             background-color: #e2e8f0;
             color: #0f172a;
         }
+        html:not(.dark) .badge-qc-all-on {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #047857;
+        }
+        html:not(.dark) .badge-qc-all-off {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border-color: #38bdf8;
+        }
+        html:not(.dark) .badge-qc-all-off:hover {
+            background-color: #bae6fd;
+            color: #0c4a6e;
+        }
 
         html:not(.dark) .badge-pemeriksa-on {
             background-color: #d1fae5;
@@ -246,6 +260,7 @@
         <a href="antriandesain.html" class="text-slate-200 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
         <a href="Pracetak.html" class="text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Pracetak</a>
         <a href="Jobprint.html" class="text-slate-200 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+        <a href="Jobcutting.html" class="text-slate-200 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
         <a href="ProduksiFinishing.html" class="text-slate-200 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-200 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
@@ -315,7 +330,7 @@
         <!-- TABEL UTAMA PRACETAK -->
         <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs min-w-[1380px]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1260px]">
                     <thead>
                         <tr class="bg-slate-950/75 text-slate-200 border-b border-slate-800 uppercase tracking-wider text-[10px] font-bold">
                             <th class="p-3.5 text-center w-12">No</th>
@@ -335,6 +350,26 @@
             </div>
         </div>
     </main>
+
+    <!-- POPOVER CHECKLIST QC TEKNIS PER BARIS (FITUR EYE + ALL CEKLIS + EDIT PENSIL) -->
+    <div id="qcRowPopover" class="fixed hidden z-[65] w-[360px] sm:w-[440px] bg-slate-900 surface-card border border-emerald-500/50 rounded-2xl shadow-2xl p-4 space-y-3 text-white">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div>
+                <span id="qcPopoverTitle" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Checklist QC Teknis</span>
+                <p id="qcPopoverSubtitle" class="text-[10px] text-slate-300 mt-0.5">Klik badge untuk ceklis, ikon pensil untuk edit nama, atau All Ceklis.</p>
+            </div>
+            <button type="button" onclick="closeQcPopover()" class="text-slate-300 hover:text-rose-400 text-lg font-bold leading-none cursor-pointer px-1.5">&times;</button>
+        </div>
+
+        <div id="qcPopoverBadgesWrap" class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+            <button type="button" onclick="addQcCheckItem()" class="px-2.5 py-1 rounded-lg border border-dashed border-emerald-500/60 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition cursor-pointer inline-flex items-center gap-1">
+                <span>+ Tambah Parameter QC</span>
+            </button>
+            <button type="button" onclick="closeQcPopover()" class="px-3 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-white border border-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer">Tutup</button>
+        </div>
+    </div>
 
     <!-- MODAL RINGKASAN BRIEFING PAGI PRACETAK -->
     <div id="briefingModal" onclick="if(event.target === this) closeBriefingModal()" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
@@ -589,6 +624,7 @@
         let dailyBriefingNotes = {};
         let activePopoverJobId = null;
         let activeNotePopoverJobId = null;
+        let activeQcPopoverJobId = null;
 
         function getFormattedDate() {
             const now = new Date();
@@ -758,6 +794,7 @@
                         e.preventDefault();
                         e.stopPropagation();
                         closeNotePopover();
+                        closeQcPopover();
                         openDescPopover(eyeBtn, eyeBtn.getAttribute("data-job-id"));
                         return;
                     }
@@ -766,7 +803,17 @@
                         e.preventDefault();
                         e.stopPropagation();
                         closeDescPopover();
+                        closeQcPopover();
                         openNotePopover(noteEyeBtn, noteEyeBtn.getAttribute("data-job-id"));
+                        return;
+                    }
+                    const qcEyeBtn = e.target.closest(".btn-eye-qc");
+                    if (qcEyeBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closeDescPopover();
+                        closeNotePopover();
+                        openQcPopover(qcEyeBtn, qcEyeBtn.getAttribute("data-job-id"));
                     }
                 });
             }
@@ -785,6 +832,10 @@
             const notePop = document.getElementById("noteRowPopover");
             if (notePop && !notePop.classList.contains("hidden") && !notePop.contains(e.target) && !e.target.closest(".btn-eye-note")) {
                 closeNotePopover();
+            }
+            const qcPop = document.getElementById("qcRowPopover");
+            if (qcPop && !qcPop.classList.contains("hidden") && !qcPop.contains(e.target) && !e.target.closest(".btn-eye-qc")) {
+                closeQcPopover();
             }
         });
 
@@ -830,6 +881,7 @@
                 populateOutletFilter();
                 renderPracetakTable();
                 updateStatistics();
+                if (activeQcPopoverJobId) renderQcPopoverContent();
                 if (!document.getElementById('briefingModal')?.classList.contains('hidden')) {
                     renderBriefingData();
                 }
@@ -843,6 +895,7 @@
                     qcItemsMaster = snapshot.val();
                     localStorage.setItem('rgi_pracetak_qc_items', JSON.stringify(qcItemsMaster));
                     renderPracetakTable();
+                    if (activeQcPopoverJobId) renderQcPopoverContent();
                 }
             });
 
@@ -911,6 +964,63 @@
             return "badge-status-antrian bg-amber-500/20 text-amber-300 border-amber-400/70 ring-1 ring-amber-400/30 font-bold opacity-100";
         }
 
+        // Bangun daftar badges parameter QC + badge "All Ceklis" selalu di paling akhir
+        function buildQcBadgesMarkup(job) {
+            const safeId = escapeAttr(job.id);
+            const qc = job.qc || {};
+            const totalParams = qcItemsMaster.length;
+            const checkedCount = qcItemsMaster.filter(item => Boolean(qc[item.key])).length;
+            const isAllChecked = totalParams > 0 && checkedCount === totalParams;
+
+            const paramBadgesHtml = qcItemsMaster.map(item => {
+                const checked = Boolean(qc[item.key]);
+                const safeKey = escapeAttr(item.key);
+                const safeLabel = escapeHtml(item.label);
+                const safeLabelAttr = escapeAttr(item.label);
+                const activeBtnCls = checked
+                    ? 'badge-qc-on bg-emerald-500/20 text-emerald-200 border-emerald-400/70 font-bold'
+                    : 'badge-qc-off font-medium';
+                return `
+                    <span class="inline-flex items-center rounded-md border overflow-hidden ${activeBtnCls}">
+                        <button
+                            type="button"
+                            onclick="toggleQcCheck('${safeId}', '${safeKey}')"
+                            aria-pressed="${checked}"
+                            class="px-2 py-1 text-[10px] leading-tight transition cursor-pointer whitespace-nowrap"
+                        >${checked ? '✓ ' : ''}${safeLabel}</button>
+                        <button
+                            type="button"
+                            onclick="editQcCheckItem('${safeKey}')"
+                            class="px-1.5 py-1 text-[10px] leading-tight hover:text-amber-400 hover:bg-amber-500/15 border-l border-current/20 cursor-pointer transition"
+                            title="Edit nama parameter ${safeLabelAttr}"
+                        >&#9998;</button>
+                        <button
+                            type="button"
+                            onclick="removeQcCheckItem('${safeKey}')"
+                            class="px-1 py-1 text-[10px] leading-tight hover:text-rose-500 hover:bg-rose-500/15 border-l border-current/20 cursor-pointer transition"
+                            title="Hapus item QC ${safeLabelAttr}"
+                        >&times;</button>
+                    </span>
+                `;
+            }).join('');
+
+            const allCeklisCls = isAllChecked
+                ? 'badge-qc-all-on bg-emerald-600 text-white border-emerald-400 font-bold shadow-sm'
+                : 'badge-qc-all-off bg-sky-500/15 text-sky-300 border-sky-400/50 hover:bg-sky-500/25 font-bold';
+
+            const allCeklisBadgeHtml = `
+                <button
+                    type="button"
+                    onclick="toggleAllQcCheck('${safeId}')"
+                    aria-pressed="${isAllChecked}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[10px] leading-tight transition cursor-pointer whitespace-nowrap ${allCeklisCls}"
+                    title="${isAllChecked ? 'Batalkan semua ceklis QC' : 'Centang semua parameter QC sekaligus'}"
+                >${isAllChecked ? '✓✓ All Ceklis' : 'All Ceklis'}</button>
+            `;
+
+            return paramBadgesHtml + allCeklisBadgeHtml;
+        }
+
         function renderPracetakTable() {
             const tbody = document.getElementById('tableBodyPracetak');
             if (!tbody) return;
@@ -949,34 +1059,25 @@
                 const pemeriksaVal = job.pemeriksa || '';
                 const isPlan = Boolean(job.todayPlan);
 
+                const totalParams = qcItemsMaster.length;
+                const checkedCount = qcItemsMaster.filter(item => Boolean(qc[item.key])).length;
+                const isAllChecked = totalParams > 0 && checkedCount === totalParams;
+
                 const sumberBadgeCls = job.sourceModule === 'Antrian Desain'
                     ? 'badge-sumber-desain bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
                     : job.sourceModule === 'Status Produksi'
                     ? 'badge-sumber-produksi bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
                     : 'badge-sumber-manual bg-slate-800 text-slate-100 border-slate-600';
 
-                const qcButtonsHtml = qcItemsMaster.map(item => {
-                    const checked = Boolean(qc[item.key]);
-                    const activeBtnCls = checked
-                        ? 'badge-qc-on bg-emerald-500/20 text-emerald-200 border-emerald-400/70 font-bold'
+                const qcSummaryPillCls = isAllChecked
+                    ? 'badge-qc-on bg-emerald-500/20 text-emerald-200 border-emerald-400/70 font-bold'
+                    : checkedCount > 0
+                        ? 'badge-status-sedang bg-sky-500/20 text-sky-200 border-sky-400/60 font-semibold'
                         : 'badge-qc-off font-medium';
-                    return `
-                        <span class="inline-flex items-center rounded-md border overflow-hidden ${activeBtnCls}">
-                            <button
-                                type="button"
-                                onclick="toggleQcCheck('${safeId}', '${escapeAttr(item.key)}')"
-                                aria-pressed="${checked}"
-                                class="px-2 py-1 text-[10px] leading-tight transition cursor-pointer whitespace-nowrap"
-                            >${checked ? '✓ ' : ''}${escapeHtml(item.label)}</button>
-                            <button
-                                type="button"
-                                onclick="removeQcCheckItem('${escapeAttr(item.key)}')"
-                                class="px-1 py-1 text-[10px] leading-tight hover:text-rose-500 hover:bg-rose-500/15 border-l border-current/20 cursor-pointer transition"
-                                title="Hapus item QC ${escapeAttr(item.label)}"
-                            >&times;</button>
-                        </span>
-                    `;
-                }).join('');
+
+                const allCeklisQuickCls = isAllChecked
+                    ? 'badge-qc-all-on bg-emerald-600 text-white border-emerald-400 font-bold'
+                    : 'badge-qc-all-off bg-sky-500/15 text-sky-300 border-sky-400/50 hover:bg-sky-500/25 font-bold';
 
                 const statusBadgesHtml = PRACETAK_STATUS_OPTIONS.map(stOpt => {
                     const isActive = statusVal === stOpt;
@@ -1028,7 +1129,7 @@
                                 <span class="inline-block w-fit px-2 py-0.5 rounded border text-[10px] font-semibold ${sumberBadgeCls}">${escapeHtml(job.sourceModule || 'Manual')}</span>
                             </div>
                         </td>
-                        <td class="p-3.5 min-w-[250px] max-w-[310px]">
+                        <td class="p-3.5 min-w-[230px] max-w-[290px]">
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="toggleTodayPlan('${safeId}')" class="shrink-0 p-1.5 border rounded-lg transition cursor-pointer ${priorityBtnCls}" title="${isPlan ? 'Target QC Hari Ini (Klik untuk lepas)' : 'Tandai sebagai Target QC Hari Ini'}">
                                     <i data-lucide="flame" class="w-3.5 h-3.5"></i>
@@ -1055,17 +1156,27 @@
                         <td class="p-3.5 whitespace-nowrap">
                             <input type="date" value="${escapeHtml(job.deadline || '')}" onchange="updatePracetakField('${safeId}', 'deadline', this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono font-semibold text-amber-600 dark:text-amber-300 focus:outline-none">
                         </td>
-                        <td class="p-3.5 min-w-[260px] max-w-[320px]">
-                            <div class="flex flex-col gap-1.5">
-                                <div class="flex flex-wrap gap-1">
-                                    ${qcButtonsHtml}
-                                </div>
-                                <div>
-                                    <button type="button" onclick="addQcCheckItem()" class="px-1.5 py-0.5 rounded border border-dashed border-slate-500 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 transition cursor-pointer">+ Tambah</button>
-                                </div>
+                        <td class="p-3.5 whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    data-job-id="${safeId}"
+                                    class="btn-eye-qc inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] transition cursor-pointer ${qcSummaryPillCls}"
+                                    title="Buka Detail Checklist QC Teknis (${checkedCount}/${totalParams})"
+                                >
+                                    <span>&#128065;</span>
+                                    <span class="font-mono">${checkedCount}/${totalParams} QC</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="toggleAllQcCheck('${safeId}')"
+                                    aria-pressed="${isAllChecked}"
+                                    class="px-2 py-1.5 rounded-lg border text-[10px] leading-tight transition cursor-pointer whitespace-nowrap ${allCeklisQuickCls}"
+                                    title="${isAllChecked ? 'Batalkan semua ceklis QC' : 'Centang semua parameter QC sekaligus'}"
+                                >${isAllChecked ? '✓ All Ceklis' : 'All Ceklis'}</button>
                             </div>
                         </td>
-                        <td class="p-3.5 min-w-[210px] max-w-[260px]">
+                        <td class="p-3.5 min-w-[200px] max-w-[250px]">
                             <div class="flex items-center gap-1.5">
                                 <input
                                     type="text"
@@ -1123,6 +1234,63 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
+        // --- POPOVER CHECKLIST QC TEKNIS ---
+        function renderQcPopoverContent() {
+            if (!activeQcPopoverJobId) return;
+            const job = pracetakJobs.find(j => String(j.id) === String(activeQcPopoverJobId));
+            const wrap = document.getElementById('qcPopoverBadgesWrap');
+            const titleEl = document.getElementById('qcPopoverTitle');
+            if (!job || !wrap) return;
+
+            const totalParams = qcItemsMaster.length;
+            const checkedCount = qcItemsMaster.filter(item => Boolean((job.qc || {})[item.key])).length;
+            if (titleEl) {
+                titleEl.innerText = `Checklist QC (${checkedCount}/${totalParams}) • ${job.outlet || 'Pracetak'}`;
+            }
+            wrap.innerHTML = buildQcBadgesMarkup(job);
+        }
+
+        function openQcPopover(triggerEl, jobId) {
+            const job = pracetakJobs.find(j => String(j.id) === String(jobId));
+            const popover = document.getElementById("qcRowPopover");
+            if (!job || !popover) return;
+
+            if (activeQcPopoverJobId === String(jobId) && !popover.classList.contains("hidden")) {
+                closeQcPopover();
+                return;
+            }
+
+            activeQcPopoverJobId = String(jobId);
+            renderQcPopoverContent();
+
+            popover.classList.remove("hidden");
+            popover.classList.add("block");
+
+            const rect = triggerEl.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const margin = 8;
+
+            let left = rect.left;
+            if (left + popRect.width > window.innerWidth - margin) left = window.innerWidth - popRect.width - margin;
+            if (left < margin) left = margin;
+
+            let top = rect.bottom + 6;
+            if (top + popRect.height > window.innerHeight - margin) top = rect.top - popRect.height - 6;
+            if (top < margin) top = margin;
+
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
+        }
+
+        function closeQcPopover() {
+            const popover = document.getElementById("qcRowPopover");
+            if (popover) {
+                popover.classList.remove("block");
+                popover.classList.add("hidden");
+            }
+            activeQcPopoverJobId = null;
+        }
+
         function applyPracetakUpdate(id, updateObj) {
             const normalizedObj = { ...updateObj };
             if (Object.prototype.hasOwnProperty.call(normalizedObj, 'statusPracetak')) {
@@ -1135,6 +1303,9 @@
                 savePracetakCache();
                 renderPracetakTable();
                 updateStatistics();
+                if (activeQcPopoverJobId && String(activeQcPopoverJobId) === String(id)) {
+                    renderQcPopoverContent();
+                }
             }
             if (db) {
                 db.ref('rgi_pracetak_jobs/' + id).update({ ...normalizedObj, updatedAt: Date.now() });
@@ -1402,13 +1573,27 @@
             }
         }
 
-        // --- CHECKLIST QC (+ TAMBAH & HAPUS SILANG PER ITEM) ---
+        // --- CHECKLIST QC (TOGGLE, ALL CEKLIS, + TAMBAH, EDIT PENSIL, & HAPUS SILANG) ---
         function toggleQcCheck(id, qcKey) {
             const job = pracetakJobs.find(j => String(j.id) === String(id));
             if (!job) return;
             const nextQc = { ...(job.qc || {}) };
             nextQc[qcKey] = !nextQc[qcKey];
             applyPracetakUpdate(id, { qc: nextQc });
+        }
+
+        function toggleAllQcCheck(id) {
+            const job = pracetakJobs.find(j => String(j.id) === String(id));
+            if (!job || qcItemsMaster.length === 0) return;
+            const currentQc = job.qc || {};
+            const allChecked = qcItemsMaster.every(item => Boolean(currentQc[item.key]));
+            const nextState = !allChecked;
+            const nextQc = { ...currentQc };
+            qcItemsMaster.forEach(item => {
+                nextQc[item.key] = nextState;
+            });
+            applyPracetakUpdate(id, { qc: nextQc });
+            showToast(nextState ? 'Semua parameter QC tercentang (All Ceklis)!' : 'Semua ceklis QC dibatalkan', 'info');
         }
 
         function addQcCheckItem() {
@@ -1420,7 +1605,29 @@
                 qcItemsMaster.push({ key: slugKey, label: cleanLabel });
                 saveQcItemsMaster();
                 renderPracetakTable();
+                if (activeQcPopoverJobId) renderQcPopoverContent();
+                showToast(`Parameter QC "${cleanLabel}" ditambahkan!`);
+            } else {
+                showToast('Parameter QC dengan nama tersebut sudah ada.', 'info');
             }
+        }
+
+        function editQcCheckItem(qcKey) {
+            const target = qcItemsMaster.find(item => item.key === qcKey);
+            if (!target) return;
+            const newLabelInput = prompt("Edit nama parameter Checklist QC:", target.label);
+            if (!newLabelInput || !newLabelInput.trim()) return;
+            const cleanLabel = newLabelInput.trim();
+            if (cleanLabel === target.label) return;
+            if (qcItemsMaster.some(item => item.key !== qcKey && item.label.toLowerCase() === cleanLabel.toLowerCase())) {
+                alert("Nama parameter QC tersebut sudah digunakan!");
+                return;
+            }
+            target.label = cleanLabel;
+            saveQcItemsMaster();
+            renderPracetakTable();
+            if (activeQcPopoverJobId) renderQcPopoverContent();
+            showToast(`Parameter QC diperbarui menjadi "${cleanLabel}"`);
         }
 
         function removeQcCheckItem(qcKey) {
@@ -1430,6 +1637,7 @@
             qcItemsMaster = qcItemsMaster.filter(item => item.key !== qcKey);
             saveQcItemsMaster();
             renderPracetakTable();
+            if (activeQcPopoverJobId) renderQcPopoverContent();
         }
 
         // --- PEMERIKSA (+ TAMBAH & HAPUS SILANG PER NAMA) ---
@@ -1737,6 +1945,7 @@
             if (!confirm("Hapus job ini dari daftar Pracetak?")) return;
             if (activePopoverJobId === String(id)) closeDescPopover();
             if (activeNotePopoverJobId === String(id)) closeNotePopover();
+            if (activeQcPopoverJobId === String(id)) closeQcPopover();
             pracetakJobs = pracetakJobs.filter(j => String(j.id) !== String(id));
             savePracetakCache();
             renderPracetakTable();
