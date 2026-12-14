@@ -225,6 +225,80 @@
         }
 
 
+
+        /* Interaktivitas & indikator urgensi kolom Deadline */
+        .deadline-sort-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            user-select: none;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            text-transform: inherit;
+            letter-spacing: inherit;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .deadline-sort-btn:hover {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+        .deadline-urgency-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.35;
+        }
+        .deadline-urg-overdue {
+            background-color: rgba(244, 63, 94, 0.2);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.45);
+        }
+        .deadline-urg-today {
+            background-color: rgba(249, 115, 22, 0.22);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.5);
+        }
+        .deadline-urg-soon {
+            background-color: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.42);
+        }
+        .deadline-urg-normal {
+            background-color: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        html.custom-light-theme .deadline-urg-overdue {
+            background-color: rgba(225, 29, 72, 0.12);
+            color: #be123c;
+            border-color: rgba(225, 29, 72, 0.35);
+        }
+        html.custom-light-theme .deadline-urg-today {
+            background-color: rgba(234, 88, 12, 0.14);
+            color: #c2410c;
+            border-color: rgba(234, 88, 12, 0.38);
+        }
+        html.custom-light-theme .deadline-urg-soon {
+            background-color: rgba(217, 119, 6, 0.14);
+            color: #b45309;
+            border-color: rgba(217, 119, 6, 0.38);
+        }
+        html.custom-light-theme .deadline-urg-normal {
+            background-color: rgba(5, 150, 105, 0.12);
+            color: #047857;
+            border-color: rgba(5, 150, 105, 0.32);
+        }
+
         html.admin-gate-locked body > :not(#adminAccessGateModal):not(#toastContainer) {
             filter: blur(8px);
             pointer-events: none !important;
@@ -431,7 +505,12 @@
                             <th class="p-3.5">Bahan</th>
                             <th class="p-3.5">Jumlah</th>
                             <th class="p-3.5">Order Masuk</th>
-                            <th class="p-3.5">Deadline</th>
+                            <th class="p-3.5">
+                                <button type="button" id="deadlineSortHeaderBtn" onclick="cycleDeadlineSortMode()" class="deadline-sort-btn" title="Klik untuk ganti urutan deadline (Terdekat -> Terjauh -> Terjauh -> Default)">
+                                    <span>Deadline</span>
+                                    <span id="deadlineSortIndicator" class="text-[10px] font-mono text-emerald-400">▲ Terdekat</span>
+                                </button>
+                            </th>
                             <th class="p-3.5">Ket Kasir</th>
                             <th class="p-3.5 text-center">Siap Pracetak</th>
                             <th class="p-3.5">Waktu Masuk</th>
@@ -2043,7 +2122,109 @@
             }
         }
 
+        let deadlineSortMode = localStorage.getItem('flowvyn_deadline_sort_mode') || 'asc';
+
+        function parseDeadlineValue(rawDeadline) {
+            const str = String(rawDeadline || '').trim();
+            if (!str) return null;
+
+            let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+            if (m) {
+                const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+                const dt = new Date(y, mo - 1, d);
+                if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) {
+                    return dt.getTime();
+                }
+            }
+
+            m = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+            if (m) {
+                const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+                if (a >= 1 && a <= 12 && b >= 1 && b <= 31) {
+                    const dt = new Date(y, a - 1, b);
+                    if (dt.getFullYear() === y && dt.getMonth() === a - 1 && dt.getDate() === b) {
+                        return dt.getTime();
+                    }
+                }
+                if (b >= 1 && b <= 12 && a >= 1 && a <= 31) {
+                    const dt = new Date(y, b - 1, a);
+                    if (dt.getFullYear() === y && dt.getMonth() === b - 1 && dt.getDate() === a) {
+                        return dt.getTime();
+                    }
+                }
+            }
+
+            const parsed = Date.parse(str);
+            return Number.isNaN(parsed) ? null : parsed;
+        }
+
+        function getDeadlineUrgencyMeta(ts) {
+            if (ts === null) return null;
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const dayMs = 24 * 60 * 60 * 1000;
+            const diffDays = Math.round((ts - todayStart) / dayMs);
+
+            if (diffDays < 0) {
+                return {
+                    label: `Lewat ${Math.abs(diffDays)}h`,
+                    cls: 'deadline-urg-overdue'
+                };
+            }
+            if (diffDays === 0) {
+                return {
+                    label: 'Hari Ini',
+                    cls: 'deadline-urg-today'
+                };
+            }
+            if (diffDays <= 3) {
+                return {
+                    label: `H-${diffDays}`,
+                    cls: 'deadline-urg-soon'
+                };
+            }
+            return {
+                label: `H-${diffDays}`,
+                cls: 'deadline-urg-normal'
+            };
+        }
+
+        function updateDeadlineSortIndicator() {
+            const ind = document.getElementById('deadlineSortIndicator');
+            if (!ind) return;
+            if (deadlineSortMode === 'asc') {
+                ind.textContent = '▲ Terdekat';
+                ind.className = 'text-[10px] font-mono text-emerald-400';
+            } else if (deadlineSortMode === 'desc') {
+                ind.textContent = '▼ Terjauh';
+                ind.className = 'text-[10px] font-mono text-sky-400';
+            } else {
+                ind.textContent = '• Default';
+                ind.className = 'text-[10px] font-mono text-slate-400';
+            }
+        }
+
+        function cycleDeadlineSortMode() {
+            if (deadlineSortMode === 'asc') {
+                deadlineSortMode = 'desc';
+            } else if (deadlineSortMode === 'desc') {
+                deadlineSortMode = 'default';
+            } else {
+                deadlineSortMode = 'asc';
+            }
+            try { localStorage.setItem('flowvyn_deadline_sort_mode', deadlineSortMode); } catch (e) {}
+            updateDeadlineSortIndicator();
+            renderProduksiData();
+            const labelMap = {
+                asc: 'Deadline diurutkan dari paling terdekat ke terjauh',
+                desc: 'Deadline diurutkan dari paling terjauh ke terdekat',
+                default: 'Urutan dikembalikan ke default'
+            };
+            showToast(labelMap[deadlineSortMode], 'info');
+        }
+
         function renderProduksiData() {
+            updateDeadlineSortIndicator();
             const tbody = document.getElementById('tableBodyProduksi');
             const searchVal = (document.getElementById('searchInput')?.value || '').toLowerCase();
             const selectedOutletFilter = document.getElementById('filterOutletSelect')?.value || 'SEMUA';
@@ -2086,6 +2267,27 @@
 
                 return statusMatch && outletMatch && searchMatch && dateMatch;
             });
+
+            if (deadlineSortMode === 'asc' || deadlineSortMode === 'desc') {
+                filtered = filtered
+                    .map((job, origIdx) => ({
+                        job,
+                        origIdx,
+                        ts: parseDeadlineValue(job.deadline)
+                    }))
+                    .sort((a, b) => {
+                        const aHas = a.ts !== null;
+                        const bHas = b.ts !== null;
+                        if (!aHas && !bHas) return a.origIdx - b.origIdx;
+                        if (!aHas) return 1;
+                        if (!bHas) return -1;
+                        if (a.ts !== b.ts) {
+                            return deadlineSortMode === 'asc' ? (a.ts - b.ts) : (b.ts - a.ts);
+                        }
+                        return a.origIdx - b.origIdx;
+                    })
+                    .map(item => item.job);
+            }
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="15" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
@@ -2173,10 +2375,22 @@
                         </td>
                         <td class="p-3.5 text-[11px] text-slate-300 font-mono whitespace-nowrap">${escapeHtml(job.orderMasuk || '-')}</td>
                         <td class="p-3.5 whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5">
-                                <input type="date" value="${escapeHtml(job.deadline || '')}" ${isDeadlineLocked ? 'disabled' : ''} onchange="updateJobField('${safeId}', 'deadline', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}">
-                                <button type="button" onclick="toggleDeadlineLock('${safeId}')" class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}" title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka (User & Password)' : 'Deadline Terbuka - Klik untuk Kunci'}">${isDeadlineLocked ? '🔒' : '🔓'}</button>
-                            </div>
+                            ${(() => {
+                                const dlTs = parseDeadlineValue(job.deadline);
+                                const urg = getDeadlineUrgencyMeta(dlTs);
+                                const urgBadge = urg
+                                    ? `<span class="deadline-urgency-pill ${urg.cls}">${escapeHtml(urg.label)}</span>`
+                                    : '';
+                                return `
+                                    <div class="flex flex-col gap-1">
+                                        <div class="inline-flex items-center gap-1.5">
+                                            <input type="date" value="${escapeHtml(job.deadline || '')}" ${isDeadlineLocked ? 'disabled' : ''} onchange="updateJobField('${safeId}', 'deadline', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}">
+                                            <button type="button" onclick="toggleDeadlineLock('${safeId}')" class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}" title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka (User & Password)' : 'Deadline Terbuka - Klik untuk Kunci'}">${isDeadlineLocked ? '🔒' : '🔓'}</button>
+                                        </div>
+                                        ${urgBadge ? `<div>${urgBadge}</div>` : ''}
+                                    </div>
+                                `;
+                            })()}
                         </td>
                         <td class="p-3.5">
                             <select onchange="updateJobField('${safeId}', 'ketKasir', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 font-semibold focus:outline-none focus:border-emerald-500 cursor-pointer">
