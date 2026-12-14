@@ -177,6 +177,9 @@
                         <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                         <span id="themeLabel">Mode Terang</span>
                     </button>
+                    <button type="button" onclick="bukaModalKinerjaHariIni()" class="px-3.5 py-2 bg-sky-600/15 hover:bg-sky-600/25 text-sky-600 dark:text-sky-300 border border-sky-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-2 cursor-pointer" title="Lihat ringkasan kinerja operator hari ini">
+                        <i data-lucide="activity" class="w-4 h-4"></i> Kinerja Hari Ini
+                    </button>
                     <button type="button" onclick="bukaModalClearSelesai()" class="px-3.5 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-600 dark:text-rose-300 border border-rose-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-2 cursor-pointer" title="Bersihkan data job selesai per rentang tanggal">
                         <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Selesai
                     </button>
@@ -200,6 +203,7 @@
             <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
             <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
             <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+            <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
             <a href="ProduksiFinishing.html" class="text-emerald-500 dark:text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Produksi &amp; Finishing</a>
             <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
         </nav>
@@ -290,6 +294,31 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- MODAL KINERJA OPERATOR HARI INI -->
+    <div id="modalKinerjaHariIni" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2 bg-slate-950/50 surface-muted shrink-0">
+                <div>
+                    <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4 text-sky-500"></i> Kinerja Operator Hari Ini
+                    </h3>
+                    <p id="kinerjaTanggalLabel" class="text-[11px] text-slate-400 mt-0.5">-</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="kinerjaSearchOperator" oninput="renderKinerjaHariIniModal()" placeholder="Filter nama operator..." class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                    <button type="button" onclick="tutupModalKinerjaHariIni()" class="text-slate-400 hover:text-rose-500 cursor-pointer p-1">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <div id="kinerjaSummaryStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <div id="kinerjaOperatorList" class="space-y-3"></div>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL CLEAR DATA SELESAI PER RENTANG TANGGAL -->
@@ -569,6 +598,266 @@
             if (jam > 0 && menit > 0) return `${jam} jam ${menit} menit`;
             if (jam > 0) return `${jam} jam`;
             return `${menit} menit`;
+        }
+
+        function formatMinutesHuman(totalMins) {
+            const mins = Math.max(0, Math.round(Number(totalMins) || 0));
+            if (mins === 0) return '0 menit';
+            const jam = Math.floor(mins / 60);
+            const menit = mins % 60;
+            if (jam > 0 && menit > 0) return `${jam} jam ${menit} menit`;
+            if (jam > 0) return `${jam} jam`;
+            return `${menit} menit`;
+        }
+
+        function getStageDurationMinutes(meta) {
+            if (!meta) return 0;
+            if (meta.startedAt && meta.finishedAt && meta.finishedAt >= meta.startedAt) {
+                return Math.max(1, Math.round((meta.finishedAt - meta.startedAt) / 60000));
+            }
+            if (meta.durationText) {
+                let total = 0;
+                const jamMatch = String(meta.durationText).match(/(\d+)\s*jam/i);
+                const mntMatch = String(meta.durationText).match(/(\d+)\s*menit/i);
+                if (jamMatch) total += parseInt(jamMatch[1], 10) * 60;
+                if (mntMatch) total += parseInt(mntMatch[1], 10);
+                if (total > 0) return total;
+            }
+            if (meta.startedAt && !meta.finishedAt) {
+                return Math.max(1, Math.round((Date.now() - meta.startedAt) / 60000));
+            }
+            return 0;
+        }
+
+        function isMetaFromToday(meta, todayIso) {
+            if (!meta) return false;
+            if (meta.dateKey) return String(meta.dateKey) === todayIso;
+            const refTs = meta.finishedAt || meta.startedAt;
+            if (refTs) return toLocalIsoDate(refTs) === todayIso;
+            return false;
+        }
+
+        function computeTodayOperatorPerformance() {
+            const todayIso = toLocalIsoDate(Date.now());
+            const statsMap = new Map();
+
+            const ensureOp = (name) => {
+                const clean = String(name || '').trim();
+                if (!clean) return null;
+                if (!statsMap.has(clean)) {
+                    statsMap.set(clean, {
+                        name: clean,
+                        entries: [],
+                        doneCount: 0,
+                        activeCount: 0,
+                        totalMinutes: 0,
+                        totalCapaianPcs: 0,
+                        capaianTexts: new Set(),
+                        lemburTexts: new Set(),
+                        jobIds: new Set()
+                    });
+                }
+                return statsMap.get(clean);
+            };
+
+            operatorList.forEach(op => ensureOp(op));
+
+            jobs.forEach(job => {
+                const st = job.stages || {};
+                const metaMap = job.stageMeta || {};
+                const jobOps = getEffectiveJobOperators(job);
+                const jobUpdatedToday = extractIsoDate(job.updatedAt) === todayIso || extractIsoDate(job.completedAt) === todayIso;
+                const hasTodayStage = stageDefinitions.some(s => (st[s.key] || 'none') !== 'none' && isMetaFromToday(metaMap[s.key], todayIso));
+
+                stageDefinitions.forEach(s => {
+                    const mode = st[s.key] || 'none';
+                    if (mode === 'none') return;
+                    const meta = metaMap[s.key] || {};
+                    if (!isMetaFromToday(meta, todayIso)) return;
+
+                    const stageLabel = s.key === 'laminasi'
+                        ? `${s.label} (${job.laminasiType || 'Dof'})`
+                        : s.label;
+                    const durMins = getStageDurationMinutes(meta);
+                    const durStr = meta.durationText || (durMins > 0 ? formatMinutesHuman(durMins) : '');
+                    const timeStr = mode === 'selesai'
+                        ? ([meta.startLabel, meta.finishLabel].filter(Boolean).join(' - ') || (meta.finishLabel ? `Selesai ${meta.finishLabel}` : ''))
+                        : (meta.startLabel ? `Mulai ${meta.startLabel}` : '');
+
+                    const assignedOps = Array.isArray(meta.operators) && meta.operators.length
+                        ? meta.operators
+                        : jobOps;
+
+                    assignedOps.forEach(opName => {
+                        const rec = ensureOp(opName);
+                        if (!rec) return;
+                        rec.jobIds.add(String(job.id));
+                        if (mode === 'selesai') rec.doneCount += 1;
+                        if (mode === 'proses') rec.activeCount += 1;
+                        rec.totalMinutes += durMins;
+                        rec.entries.push({
+                            jobId: String(job.id),
+                            outlet: job.outlet || '-',
+                            deskripsi: job.deskripsi || '-',
+                            stageKey: s.key,
+                            stageLabel,
+                            mode,
+                            timeStr,
+                            durStr
+                        });
+                    });
+                });
+
+                if (jobOps.length && (hasTodayStage || jobUpdatedToday || (job.capaianSelesai && jobUpdatedToday) || getLemburSummaryText(job))) {
+                    const capaianNum = parseNumericQty(job.capaianSelesai);
+                    const lemburStr = getLemburSummaryText(job);
+                    jobOps.forEach(opName => {
+                        const rec = ensureOp(opName);
+                        if (!rec) return;
+                        rec.jobIds.add(String(job.id));
+                        if (job.capaianSelesai && (hasTodayStage || jobUpdatedToday)) {
+                            rec.capaianTexts.add(`${job.outlet || '-'}: ${job.capaianSelesai}`);
+                            if (capaianNum !== null && !rec._countedCapaianJobs) {
+                                rec._countedCapaianJobs = new Set();
+                            }
+                            if (capaianNum !== null && !rec._countedCapaianJobs.has(String(job.id))) {
+                                rec._countedCapaianJobs.add(String(job.id));
+                                rec.totalCapaianPcs += capaianNum;
+                            }
+                        }
+                        if (lemburStr && (hasTodayStage || jobUpdatedToday)) {
+                            rec.lemburTexts.add(`${job.outlet || '-'}: ${lemburStr}`);
+                        }
+                    });
+                }
+            });
+
+            return Array.from(statsMap.values())
+                .map(rec => {
+                    delete rec._countedCapaianJobs;
+                    return rec;
+                })
+                .sort((a, b) => {
+                    if (b.entries.length !== a.entries.length) return b.entries.length - a.entries.length;
+                    if (b.totalMinutes !== a.totalMinutes) return b.totalMinutes - a.totalMinutes;
+                    return a.name.localeCompare(b.name, 'id');
+                });
+        }
+
+        function bukaModalKinerjaHariIni() {
+            const modal = document.getElementById('modalKinerjaHariIni');
+            if (!modal) return;
+            const tglEl = document.getElementById('kinerjaTanggalLabel');
+            if (tglEl) {
+                tglEl.innerText = new Date().toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderKinerjaHariIniModal();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function tutupModalKinerjaHariIni() {
+            const modal = document.getElementById('modalKinerjaHariIni');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderKinerjaHariIniModal() {
+            const summaryEl = document.getElementById('kinerjaSummaryStrip');
+            const listEl = document.getElementById('kinerjaOperatorList');
+            if (!summaryEl || !listEl) return;
+
+            const query = (document.getElementById('kinerjaSearchOperator')?.value || '').trim().toLowerCase();
+            const allPerf = computeTodayOperatorPerformance();
+            const activeOperators = allPerf.filter(p => p.entries.length > 0 || p.capaianTexts.size > 0 || p.lemburTexts.size > 0);
+            const filteredPerf = query
+                ? allPerf.filter(p => p.name.toLowerCase().includes(query))
+                : allPerf;
+
+            const totalDoneBadges = activeOperators.reduce((acc, p) => acc + p.doneCount, 0);
+            const totalActiveBadges = activeOperators.reduce((acc, p) => acc + p.activeCount, 0);
+            const totalMinutesAll = activeOperators.reduce((acc, p) => acc + p.totalMinutes, 0);
+
+            summaryEl.innerHTML = `
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400 uppercase">Operator Aktif</div>
+                    <div class="text-lg font-bold text-white modal-title mt-0.5 tabular-nums">${activeOperators.length} orang</div>
+                </div>
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400 uppercase">Tahapan Selesai</div>
+                    <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">${totalDoneBadges} badge</div>
+                </div>
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400 uppercase">Sedang Proses</div>
+                    <div class="text-lg font-bold text-sky-600 dark:text-sky-400 mt-0.5 tabular-nums">${totalActiveBadges} badge</div>
+                </div>
+                <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400 uppercase">Akumulasi Durasi</div>
+                    <div class="text-lg font-bold text-amber-600 dark:text-amber-300 mt-0.5 tabular-nums">${escapeHtml(formatMinutesHuman(totalMinutesAll))}</div>
+                </div>
+            `;
+
+            if (!filteredPerf.length) {
+                listEl.innerHTML = `<div class="bg-slate-950/50 surface-muted border border-slate-800 rounded-xl p-6 text-center text-slate-400 italic">Belum ada data kinerja operator untuk filter ini.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filteredPerf.map(op => {
+                const badgesHtml = op.entries.map(ent => {
+                    const isDone = ent.mode === 'selesai';
+                    const badgeCls = isDone
+                        ? 'stage-badge-selesai bg-emerald-500/20 text-emerald-300 border-emerald-400/70'
+                        : 'stage-badge-proses bg-sky-500/20 text-sky-300 border-sky-400/70';
+                    const prefix = isDone ? '✓ ' : '▶ ';
+                    const metaBits = [ent.timeStr, ent.durStr].filter(Boolean).join(' • ');
+                    return `
+                        <div class="inline-flex flex-col bg-slate-950/80 surface-muted border border-slate-800 rounded-xl px-2.5 py-1.5 gap-1 max-w-full">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeCls}">${prefix}${escapeHtml(ent.stageLabel)}</span>
+                                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(ent.outlet)}</span>
+                                <span class="text-[11px] font-semibold text-slate-200 truncate max-w-[220px]">${escapeHtml(ent.deskripsi)}</span>
+                            </div>
+                            ${metaBits ? `<span class="text-[10px] font-mono text-amber-600 dark:text-amber-300">${escapeHtml(metaBits)}</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                const capaianArr = Array.from(op.capaianTexts);
+                const lemburArr = Array.from(op.lemburTexts);
+
+                return `
+                    <div class="bg-slate-950/50 surface-muted border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-bold text-white modal-title">${escapeHtml(op.name)}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">${op.jobIds.size} job</span>
+                                <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 text-[10px] font-semibold">${op.doneCount} selesai • ${op.activeCount} proses</span>
+                            </div>
+                            <span class="text-xs font-mono font-bold text-amber-600 dark:text-amber-300">Durasi: ${escapeHtml(formatMinutesHuman(op.totalMinutes))}</span>
+                        </div>
+
+                        ${badgesHtml
+                            ? `<div class="flex flex-wrap gap-2">${badgesHtml}</div>`
+                            : `<p class="text-[11px] text-slate-500 italic">Belum ada badge tahapan yang diklik hari ini.</p>`
+                        }
+
+                        ${(capaianArr.length || lemburArr.length) ? `
+                            <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-mono">
+                                ${capaianArr.map(c => `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Capaian: ${escapeHtml(c)}</span>`).join('')}
+                                ${lemburArr.map(l => `<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/30">${escapeHtml(l)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
         }
 
         function toLocalIsoDate(ts) {
@@ -1862,6 +2151,9 @@
                 saveCache();
                 renderTable();
                 updateStats();
+                if (!document.getElementById('modalKinerjaHariIni')?.classList.contains('hidden')) {
+                    renderKinerjaHariIniModal();
+                }
             }
             if (db) {
                 db.ref('rgi_finishing_jobs/' + id).update(updateObj).catch(() => {});
@@ -2189,6 +2481,9 @@
                 updateStats();
                 if (!document.getElementById('modalClearSelesai')?.classList.contains('hidden')) {
                     updateClearRangePreview();
+                }
+                if (!document.getElementById('modalKinerjaHariIni')?.classList.contains('hidden')) {
+                    renderKinerjaHariIniModal();
                 }
             };
 
