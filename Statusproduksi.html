@@ -23,6 +23,10 @@
             --sp-header: rgba(15, 23, 42, 0.85);
             --sp-nav: #0f172a;
             --sp-card: rgba(15, 23, 42, 0.72);
+            --sp-card-alpha: 0.35;
+            --sp-table-alpha: 0.25;
+            --sp-row-alpha: 0.14;
+            --sp-surface-rgb: 15, 23, 42;
             --sp-muted: #1e293b;
             --sp-input: #020617;
             --sp-thead: rgba(2, 6, 23, 0.75);
@@ -101,7 +105,6 @@
             background-color: var(--sp-row-hover) !important;
         }
 
-        /* Hand Scroll Mode (Shortcut H) */
         .hand-scroll-container.hand-mode-active {
             cursor: grab !important;
             user-select: none !important;
@@ -148,7 +151,80 @@
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
 
-        /* Kunci akses sebelum otorisasi admin */
+
+        #customWallpaperLayer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.28;
+            display: none;
+        }
+        #customWallpaperLayer.has-wallpaper {
+            display: block;
+        }
+        #customWallpaperVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        body > *:not(#customWallpaperLayer):not(#adminAccessGateModal):not(#wallpaperModal):not(#toastContainer) {
+            position: relative;
+            z-index: 1;
+        }
+        #wallpaperModal {
+            z-index: 120 !important;
+        }
+
+        /* Transparansi nyata untuk tabel, wrapper tabel, kartu statistik, dan panel */
+        .table-glass-shell,
+        #produksiScrollContainer,
+        #produksiScrollContainer table {
+            background-color: transparent !important;
+        }
+
+        .table-glass-shell {
+            background-color: rgba(var(--sp-surface-rgb, 255, 255, 255), var(--sp-table-alpha, 0.25)) !important;
+            backdrop-filter: blur(4px);
+        }
+
+        #produksiScrollContainer thead,
+        #produksiScrollContainer thead tr,
+        #produksiScrollContainer thead th {
+            background-color: rgba(var(--sp-surface-rgb, 255, 255, 255), calc(min(0.92, var(--sp-table-alpha, 0.25) + 0.22))) !important;
+            backdrop-filter: blur(8px);
+        }
+
+        #produksiScrollContainer tbody {
+            background-color: transparent !important;
+        }
+
+        #produksiScrollContainer tbody tr {
+            background-color: rgba(var(--sp-surface-rgb, 255, 255, 255), var(--sp-row-alpha, 0.14)) !important;
+        }
+
+        #produksiScrollContainer tbody tr:nth-child(even) {
+            background-color: rgba(var(--sp-surface-rgb, 255, 255, 255), calc(max(0.03, var(--sp-row-alpha, 0.14) - 0.05))) !important;
+        }
+
+        #produksiScrollContainer tbody tr:hover {
+            background-color: rgba(var(--sp-surface-rgb, 255, 255, 255), calc(min(0.85, var(--sp-row-alpha, 0.14) + 0.24))) !important;
+        }
+
+        #produksiScrollContainer tbody td {
+            background-color: transparent !important;
+        }
+
+        .glass-panel-trans {
+            background-color: rgba(var(--sp-surface-rgb, 255, 255, 255), var(--sp-card-alpha, 0.35)) !important;
+            backdrop-filter: blur(6px);
+        }
+
+
         html.admin-gate-locked body > :not(#adminAccessGateModal):not(#toastContainer) {
             filter: blur(8px);
             pointer-events: none !important;
@@ -173,8 +249,12 @@
     </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors font-sans">
+    <!-- LAYER WALLPAPER KUSTOM -->
+    <div id="customWallpaperLayer" aria-hidden="true">
+        <video id="customWallpaperVideo" autoplay loop muted playsinline></video>
+    </div>
 
-    <!-- POP-UP WAJIB AKSES ADMIN SAAT MODUL DIBUKA -->
+
     <div id="adminAccessGateModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle">
         <div class="bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
@@ -193,27 +273,11 @@
             <form id="adminAccessGateForm" onsubmit="submitAdminAccessGate(event)" class="space-y-3 text-xs">
                 <div>
                     <label for="adminGateUser" class="block text-[11px] text-slate-400 font-semibold mb-1">User</label>
-                    <input
-                        type="password"
-                        id="adminGateUser"
-                        value=""
-                        required
-                        autocomplete="off"
-                        placeholder="Masukkan user admin..."
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
-                    >
+                    <input type="password" id="adminGateUser" value="" required autocomplete="off" placeholder="Masukkan user admin..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
                     <label for="adminGatePassword" class="block text-[11px] text-slate-400 font-semibold mb-1">Password</label>
-                    <input
-                        type="password"
-                        id="adminGatePassword"
-                        value=""
-                        required
-                        autocomplete="new-password"
-                        placeholder="Masukkan password..."
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
-                    >
+                    <input type="password" id="adminGatePassword" value="" required autocomplete="new-password" placeholder="Masukkan password..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500">
                 </div>
                 <p id="adminGateError" class="text-[11px] text-rose-400 hidden">User atau password salah. Silakan periksa kembali.</p>
 
@@ -229,7 +293,6 @@
         </div>
     </div>
 
-    <!-- HEADER NAVIGATION -->
     <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
         <div class="max-w-[98%] mx-auto w-full flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center gap-3">
@@ -253,7 +316,6 @@
                     </button>
                 </div>
 
-                <!-- COLOR PICKER & PRESET TEMA -->
                 <div class="flex items-center gap-1.5 bg-slate-900 surface-muted border border-slate-800 px-2.5 py-1.5 rounded-xl" title="Pilih Warna Tampilan Dashboard">
                     <i data-lucide="palette" class="w-3.5 h-3.5 text-pink-400 shrink-0"></i>
                     <div class="flex items-center gap-1">
@@ -271,6 +333,10 @@
                     <button type="button" onclick="resetCustomThemeColor()" class="text-[10px] text-slate-400 hover:text-rose-400 px-1 cursor-pointer" title="Reset Warna Default">Reset</button>
                 </div>
 
+                <button id="openWallpaperBtn" type="button" onpointerdown="event.stopPropagation();" onclick="event.preventDefault(); event.stopPropagation(); if (typeof openWallpaperModal === 'function') openWallpaperModal();" class="relative z-20 pointer-events-auto flex items-center gap-1.5 px-3 py-2 bg-purple-600/15 hover:bg-purple-600/25 text-purple-400 dark:text-purple-300 border border-purple-500/30 rounded-xl text-xs font-semibold transition cursor-pointer select-none" title="Upload atau Atur Wallpaper Dashboard">
+                    <i data-lucide="image" class="w-4 h-4 pointer-events-none"></i>
+                    <span class="pointer-events-none">Wallpaper</span>
+                </button>
                 <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                     <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                     <span id="themeLabel">Mode Terang</span>
@@ -291,21 +357,18 @@
         </div>
     </header>
 
-    <!-- SUB NAVBAR ANTAR MODUL -->
     <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
         <a href="Statusproduksi.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Status Produksi</a>
         <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
         <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
         <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+        <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
         <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
-    <!-- MAIN CONTENT -->
     <main class="flex-1 p-4 sm:p-6 max-w-[98%] mx-auto w-full space-y-6">
-
-        <!-- KARTU STATISTIK RINGKASAN -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-5 rounded-2xl">
                 <p class="text-xs text-slate-400">Total Job Produksi</p>
@@ -325,7 +388,6 @@
             </div>
         </div>
 
-        <!-- FILTER TAB, OUTLET FILTER, HAND SCROLL & SEARCH -->
         <div class="flex flex-col lg:flex-row justify-between items-center gap-4 bg-slate-900/50 surface-card p-4 rounded-2xl border border-slate-800">
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <button type="button" onclick="setFilter('aktif')" id="btnFilterAktif" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer">Job Aktif</button>
@@ -357,8 +419,7 @@
             </div>
         </div>
 
-        <!-- TABEL UTAMA STATUS PRODUKSI -->
-        <div class="bg-slate-900/60 surface-card border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="table-glass-shell border border-slate-800/70 rounded-2xl overflow-hidden shadow-xl">
             <div id="produksiScrollContainer" class="hand-scroll-container overflow-x-auto overflow-y-auto max-h-[72vh]">
                 <table class="w-full text-left border-collapse text-xs min-w-[1480px]">
                     <thead class="sticky top-0 z-20">
@@ -386,7 +447,6 @@
         </div>
     </main>
 
-    <!-- POP-UP AUTENTIKASI LOCK DEADLINE (USER & PASSWORD) -->
     <div id="deadlineAuthModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
         <div class="bg-slate-900 surface-card border border-amber-500/40 rounded-2xl w-full max-w-xs p-4 shadow-2xl text-slate-100 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -413,7 +473,6 @@
         </div>
     </div>
 
-    <!-- POPOVER LOKAL DESKRIPSI (MUNCUL DI DEKAT BARIS YANG DIKLIK) -->
     <div id="descRowPopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span id="descPopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Detail &amp; Edit Deskripsi</span>
@@ -431,7 +490,6 @@
         </div>
     </div>
 
-    <!-- FLOATING CHAT PANEL (TANPA LAMPIRAN) -->
     <div id="floatingChatPanel" class="fixed bottom-24 right-6 w-80 md:w-96 bg-slate-900 surface-card border border-slate-800 rounded-2xl shadow-2xl hidden flex-col z-50 overflow-hidden">
         <div class="bg-slate-950 surface-muted px-4 py-3 border-b border-slate-800 flex justify-between items-center">
             <span class="text-xs font-bold text-white modal-title flex items-center gap-2">
@@ -453,7 +511,6 @@
         <i data-lucide="message-square" class="w-5 h-5"></i>
     </button>
 
-    <!-- MODAL TAMBAH JOB PRODUKSI -->
     <div id="modalTambahProduksi" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 sticky top-0 z-10">
@@ -545,7 +602,6 @@
         </div>
     </div>
 
-    <!-- MODAL KELOLA USER -->
     <div id="userManageModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -572,6 +628,63 @@
             </div>
             <div class="flex justify-end border-t border-slate-800 pt-3">
                 <button type="button" onclick="closeUserManageModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL UPLOAD WALLPAPER -->
+    <div id="wallpaperModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="image" class="w-4 h-4 text-purple-400"></i> Pengaturan Wallpaper Dashboard
+                </h3>
+                <button type="button" onclick="closeWallpaperModal()" class="text-slate-400 hover:text-rose-400 text-lg font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-[11px] text-slate-400 font-semibold mb-1.5">Upload File Wallpaper (Gambar JPG/PNG/WEBP atau Video MP4/WEBM)</label>
+                    <input type="file" id="wallpaperFileInput" accept="image/*,video/mp4,video/webm" onchange="handleWallpaperFileChange(event)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] text-slate-400 font-semibold mb-1">Atau Masukkan URL Gambar / GIF</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="wallpaperUrlInput" placeholder="https://contoh.com/wallpaper.jpg" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+                        <button type="button" onclick="applyWallpaperUrl()" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition">Terapkan</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="wallpaperOpacityRange" class="text-[11px] text-slate-400 font-semibold">Transparansi / Opacity Wallpaper</label>
+                        <span id="wallpaperOpacityLabel" class="text-[11px] font-mono text-purple-400">28%</span>
+                    </div>
+                    <input type="range" id="wallpaperOpacityRange" min="5" max="85" value="28" oninput="updateWallpaperOpacity(this.value)" class="w-full accent-purple-500 cursor-pointer">
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="tableTransparencyRange" class="text-[11px] text-slate-400 font-semibold">Transparansi Tabel (Biar Wallpaper Terlihat)</label>
+                        <span id="tableTransparencyLabel" class="text-[11px] font-mono text-emerald-400">65%</span>
+                    </div>
+                    <input type="range" id="tableTransparencyRange" min="0" max="95" value="65" oninput="updateTableTransparency(this.value)" class="w-full accent-emerald-500 cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                        <span>0% (Solid)</span>
+                        <span>65% (Transparan)</span>
+                        <span>95% (Sangat Bening)</span>
+                    </div>
+                </div>
+
+                <div id="wallpaperPreviewBox" class="bg-slate-950 surface-muted border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+                    <span id="wallpaperStatusInfo" class="text-[11px] text-slate-400 truncate">Belum ada wallpaper aktif</span>
+                    <button type="button" onclick="removeWallpaper()" class="px-2.5 py-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 rounded-lg text-[11px] font-semibold cursor-pointer transition shrink-0">Hapus Wallpaper</button>
+                </div>
+            </div>
+
+            <div class="flex justify-end border-t border-slate-800 pt-3">
+                <button type="button" onclick="closeWallpaperModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
             </div>
         </div>
     </div>
@@ -760,7 +873,6 @@
             }, 2200);
         }
 
-        // --- ID TRACKING UNIK KONSUMEN ---
         function generateTrackingCode(outlet = 'RGI', seedTs = Date.now()) {
             const prefix = String(outlet || 'RGI').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3) || 'RGI';
             const d = new Date(Number(seedTs) || Date.now());
@@ -805,7 +917,6 @@
             }
         }
 
-        // --- FITUR TOGGLE VENDOR (HANYA VENDOR TERPILIH TAMPIL, IKON MATA BUKA SEMUA) ---
         let expandedVendorRows = new Set();
 
         function toggleVendorExpandRow(jobId) {
@@ -818,7 +929,6 @@
             renderProduksiData();
         }
 
-        // --- FITUR HAND SCROLL (SHORTCUT H + DRAG MOUSE) ---
         let handModeActive = false;
         let isDraggingHand = false;
         let dragStartX = 0;
@@ -895,7 +1005,6 @@
             });
         }
 
-        // --- COLOR PICKER & AUTO-CONTRAST ENGINE ---
         function hexToRgb(hex) {
             const clean = String(hex || '').replace('#', '').trim();
             if (clean.length !== 6) return { r: 2, g: 6, b: 23 };
@@ -957,6 +1066,7 @@
                 root.style.setProperty('--sp-thead', rgbToStr(theadBg));
                 root.style.setProperty('--sp-row-hover', rgbToStr(hoverBg));
                 root.style.setProperty('--sp-border', rgbToStr(borderCol));
+                root.style.setProperty('--sp-surface-rgb', '255, 255, 255');
                 root.style.setProperty('--sp-text', '#1e293b');
                 root.style.setProperty('--sp-text-strong', '#0f172a');
                 root.style.setProperty('--sp-text-muted', '#475569');
@@ -980,6 +1090,7 @@
                 root.style.setProperty('--sp-thead', rgbToStr(theadBg));
                 root.style.setProperty('--sp-row-hover', rgbToStr(hoverBg));
                 root.style.setProperty('--sp-border', rgbToStr(borderCol));
+                root.style.setProperty('--sp-surface-rgb', `${base.r}, ${base.g}, ${base.b}`);
                 root.style.setProperty('--sp-text', '#f1f5f9');
                 root.style.setProperty('--sp-text-strong', '#ffffff');
                 root.style.setProperty('--sp-text-muted', '#94a3b8');
@@ -992,6 +1103,9 @@
             if (save) {
                 localStorage.setItem('status_produksi_custom_bg', hexColor);
                 localStorage.setItem('antrian_desain_theme', isLightBg ? 'light' : 'dark');
+            }
+            if (typeof applyTableTransparency === 'function') {
+                applyTableTransparency(Number(localStorage.getItem(TABLE_TRANSPARENCY_KEY) || 65), false);
             }
             applyThemeUI();
         }
@@ -1105,6 +1219,220 @@
                 .replace(/>/g, '&gt;');
         }
 
+
+
+        const TABLE_TRANSPARENCY_KEY = 'flowvyn_table_transparency_pct';
+
+        function applyTableTransparency(transPct, save = true) {
+            const pct = Math.max(0, Math.min(95, Number(transPct) || 0));
+            const opacityFactor = Number(((100 - pct) / 100).toFixed(3));
+            const rowFactor = Number((opacityFactor * 0.42).toFixed(3));
+            const cardFactor = Number(Math.max(0.08, opacityFactor * 0.65).toFixed(3));
+            const root = document.documentElement;
+
+            root.style.setProperty('--sp-table-alpha', String(opacityFactor));
+            root.style.setProperty('--sp-row-alpha', String(rowFactor));
+            root.style.setProperty('--sp-card-alpha', String(cardFactor));
+
+            const label = document.getElementById('tableTransparencyLabel');
+            if (label) label.textContent = `${pct}%`;
+
+            if (save) {
+                try { localStorage.setItem(TABLE_TRANSPARENCY_KEY, String(pct)); } catch (e) {}
+            }
+        }
+
+        function updateTableTransparency(val, save = true) {
+            applyTableTransparency(val, save);
+        }
+
+        const WALLPAPER_STORAGE_KEY = 'antrian_desain_wallpaper';
+        const WALLPAPER_OPACITY_KEY = 'antrian_desain_wallpaper_opacity';
+        const WALLPAPER_MEDIA_TYPE_KEY = 'antrian_desain_wallpaper_type';
+
+        function openWallpaperModal() {
+            const modal = document.getElementById('wallpaperModal');
+            const urlInput = document.getElementById('wallpaperUrlInput');
+            const rangeInput = document.getElementById('wallpaperOpacityRange');
+            let savedOpacity = 28;
+            let savedWp = '';
+            try {
+                savedOpacity = Number(localStorage.getItem(WALLPAPER_OPACITY_KEY) || 28);
+                savedWp = localStorage.getItem(WALLPAPER_STORAGE_KEY) || '';
+            } catch (e) {}
+
+            const tableRange = document.getElementById('tableTransparencyRange');
+            let savedTableTrans = 65;
+            try { savedTableTrans = Number(localStorage.getItem(TABLE_TRANSPARENCY_KEY) || 65); } catch (e) {}
+            if (tableRange) tableRange.value = String(savedTableTrans);
+            applyTableTransparency(savedTableTrans, false);
+
+            if (rangeInput) rangeInput.value = String(savedOpacity);
+            updateWallpaperOpacity(savedOpacity, false);
+            if (urlInput) {
+                urlInput.value = savedWp.startsWith('http') ? savedWp : '';
+            }
+            updateWallpaperStatusLabel();
+
+            if (modal) {
+                modal.style.display = 'flex';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (typeof safeCreateIcons === 'function') safeCreateIcons();
+            }
+        }
+
+        function closeWallpaperModal() {
+            const modal = document.getElementById('wallpaperModal');
+            if (modal) {
+                modal.style.display = 'none';
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function updateWallpaperStatusLabel() {
+            const infoEl = document.getElementById('wallpaperStatusInfo');
+            if (!infoEl) return;
+            const savedWp = localStorage.getItem(WALLPAPER_STORAGE_KEY) || '';
+            const savedType = localStorage.getItem(WALLPAPER_MEDIA_TYPE_KEY) || 'image';
+            if (!savedWp) {
+                infoEl.textContent = 'Belum ada wallpaper aktif';
+                return;
+            }
+            if (savedWp.startsWith('data:')) {
+                infoEl.textContent = savedType === 'video' ? 'Aktif: Video lokal tersimpan' : 'Aktif: Gambar lokal tersimpan';
+            } else {
+                infoEl.textContent = `Aktif: ${savedWp}`;
+            }
+        }
+
+        function updateWallpaperOpacity(val, save = true) {
+            const num = Math.max(5, Math.min(85, Number(val) || 28));
+            const layer = document.getElementById('customWallpaperLayer');
+            const label = document.getElementById('wallpaperOpacityLabel');
+            if (layer) {
+                layer.style.opacity = String(num / 100);
+            }
+            if (label) {
+                label.textContent = `${num}%`;
+            }
+            if (save) {
+                localStorage.setItem(WALLPAPER_OPACITY_KEY, String(num));
+            }
+        }
+
+        function applyWallpaperData(src, mediaType = 'image', save = true) {
+            const layer = document.getElementById('customWallpaperLayer');
+            const videoEl = document.getElementById('customWallpaperVideo');
+            if (!layer || !videoEl) return;
+
+            if (!src) {
+                layer.classList.remove('has-wallpaper');
+                layer.style.backgroundImage = '';
+                videoEl.style.display = 'none';
+                videoEl.removeAttribute('src');
+                videoEl.load();
+                if (save) {
+                    localStorage.removeItem(WALLPAPER_STORAGE_KEY);
+                    localStorage.removeItem(WALLPAPER_MEDIA_TYPE_KEY);
+                }
+                updateWallpaperStatusLabel();
+                return;
+            }
+
+            layer.classList.add('has-wallpaper');
+            const savedOpacity = Number(localStorage.getItem(WALLPAPER_OPACITY_KEY) || 42);
+            layer.style.opacity = String(savedOpacity / 100);
+
+            if (mediaType === 'video') {
+                layer.style.backgroundImage = '';
+                videoEl.src = src;
+                videoEl.style.display = 'block';
+                videoEl.play().catch(() => {});
+            } else {
+                videoEl.style.display = 'none';
+                videoEl.removeAttribute('src');
+                videoEl.load();
+                layer.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
+            }
+
+            if (save) {
+                try {
+                    localStorage.setItem(WALLPAPER_STORAGE_KEY, src);
+                    localStorage.setItem(WALLPAPER_MEDIA_TYPE_KEY, mediaType);
+                } catch (err) {
+                    console.warn('Penyimpanan lokal penuh untuk file besar:', err);
+                    showToast('Wallpaper diterapkan untuk sesi ini (ukuran file terlalu besar untuk disimpan permanen)', 'info');
+                }
+            }
+            updateWallpaperStatusLabel();
+        }
+
+        function handleWallpaperFileChange(event) {
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+
+            const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|ogg)$/i.test(file.name);
+            if (!isVideo && !file.type.startsWith('image/')) {
+                alert('Pilih file gambar (JPG, PNG, WEBP) atau video (MP4, WEBM).');
+                return;
+            }
+
+            if (isVideo && file.size > 25 * 1024 * 1024) {
+                alert('Ukuran file video maksimal 25 MB agar performa browser tetap lancar.');
+                return;
+            }
+            if (!isVideo && file.size > 8 * 1024 * 1024) {
+                alert('Ukuran file gambar maksimal 8 MB.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target && e.target.result ? String(e.target.result) : '';
+                if (!dataUrl) return;
+                applyWallpaperData(dataUrl, isVideo ? 'video' : 'image', true);
+                showToast('Wallpaper berhasil diperbarui!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyWallpaperUrl() {
+            const input = document.getElementById('wallpaperUrlInput');
+            const url = (input ? input.value : '').trim();
+            if (!url) {
+                alert('Masukkan URL gambar terlebih dahulu.');
+                return;
+            }
+            const isVideoUrl = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+            applyWallpaperData(url, isVideoUrl ? 'video' : 'image', true);
+            updateWallpaperStatusLabel();
+            showToast('Wallpaper URL diterapkan!');
+        }
+
+        function removeWallpaper() {
+            const fileInput = document.getElementById('wallpaperFileInput');
+            const urlInput = document.getElementById('wallpaperUrlInput');
+            if (fileInput) fileInput.value = '';
+            if (urlInput) urlInput.value = '';
+            applyWallpaperData('', 'image', true);
+            showToast('Wallpaper dihapus', 'info');
+        }
+
+        function initSavedWallpaper() {
+            const savedWp = localStorage.getItem(WALLPAPER_STORAGE_KEY) || '';
+            const savedType = localStorage.getItem(WALLPAPER_MEDIA_TYPE_KEY) || 'image';
+            const savedOpacity = Number(localStorage.getItem(WALLPAPER_OPACITY_KEY) || 42);
+            let savedTableTrans = 65;
+            try { savedTableTrans = Number(localStorage.getItem(TABLE_TRANSPARENCY_KEY) || 65); } catch (e) {}
+            applyTableTransparency(savedTableTrans, false);
+            updateWallpaperOpacity(savedOpacity, false);
+            if (savedWp) {
+                applyWallpaperData(savedWp, savedType, false);
+            }
+        }
+
         function applyThemeUI() {
             const isDark = document.documentElement.classList.contains('dark');
             const iconEl = document.getElementById('themeIcon');
@@ -1134,13 +1462,22 @@
                 currentUser = sessionUser;
                 saveUserPrefs();
             }
+
+            const wpBtn = document.getElementById('openWallpaperBtn');
+            if (wpBtn) {
+                wpBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openWallpaperModal();
+                });
+            }
+            initSavedWallpaper();
             initUsersDropdown();
             populateOutletFilterDropdown();
             resetModalBadgesState();
             renderAllModalBadges();
             initHandScrollEvents();
 
-            // Jika URL memiliki ?track=ID_TRACKING, otomatis isi kolom pencarian
             try {
                 const params = new URLSearchParams(window.location.search);
                 const trackParam = (params.get('track') || '').trim();
@@ -1270,12 +1607,7 @@
                 const isSelected = selectedVal === item;
                 const activeCls = VENDOR_ACTIVE_THEMES[idx % VENDOR_ACTIVE_THEMES.length];
                 return `
-                    <button
-                        type="button"
-                        onclick="selectSingleBadgeModal('${fieldKey}', '${escapeAttr(item)}')"
-                        aria-pressed="${isSelected}"
-                        class="px-2.5 py-1 rounded-md border text-[11px] leading-tight transition cursor-pointer ${isSelected ? activeCls : VENDOR_INACTIVE_CLS}"
-                    >${escapeHtml(item)}</button>
+                    <button type="button" onclick="selectSingleBadgeModal('${fieldKey}', '${escapeAttr(item)}')" aria-pressed="${isSelected}" class="px-2.5 py-1 rounded-md border text-[11px] leading-tight transition cursor-pointer ${isSelected ? activeCls : VENDOR_INACTIVE_CLS}">${escapeHtml(item)}</button>
                 `;
             }).join('');
         }
@@ -1332,18 +1664,8 @@
                 const activeCls = VENDOR_ACTIVE_THEMES[idx % VENDOR_ACTIVE_THEMES.length];
                 return `
                     <span class="inline-flex items-center rounded-md border text-[11px] leading-tight overflow-hidden ${isSelected ? activeCls : VENDOR_INACTIVE_CLS}">
-                        <button
-                            type="button"
-                            onclick="toggleModalVendor('${escapeAttr(v)}')"
-                            aria-pressed="${isSelected}"
-                            class="px-2 py-1 transition cursor-pointer"
-                        >${escapeHtml(v)}</button>
-                        <button
-                            type="button"
-                            onclick="removeVendorOption('${escapeAttr(v)}')"
-                            class="px-1.5 py-1 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold"
-                            title="Hapus vendor dari daftar"
-                        >&times;</button>
+                        <button type="button" onclick="toggleModalVendor('${escapeAttr(v)}')" aria-pressed="${isSelected}" class="px-2 py-1 transition cursor-pointer">${escapeHtml(v)}</button>
+                        <button type="button" onclick="removeVendorOption('${escapeAttr(v)}')" class="px-1.5 py-1 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold" title="Hapus vendor dari daftar">&times;</button>
                     </span>
                 `;
             }).join('');
@@ -1454,6 +1776,16 @@
             if (userList.some(u => u.name === name)) return;
             userList.push({ name, role: roleInput.value });
             saveUserPrefs();
+
+            const wpBtn = document.getElementById('openWallpaperBtn');
+            if (wpBtn) {
+                wpBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openWallpaperModal();
+                });
+            }
+            initSavedWallpaper();
             initUsersDropdown();
             renderManageUserList();
             renderProduksiData();
@@ -1464,6 +1796,16 @@
             if (!userList[idx]) return;
             userList[idx].role = newRole;
             saveUserPrefs();
+
+            const wpBtn = document.getElementById('openWallpaperBtn');
+            if (wpBtn) {
+                wpBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openWallpaperModal();
+                });
+            }
+            initSavedWallpaper();
             initUsersDropdown();
             renderProduksiData();
         }
@@ -1474,7 +1816,17 @@
                 const removed = userList.splice(idx, 1)[0];
                 if (currentUser === removed.name) currentUser = userList[0] ? userList[0].name : '';
                 saveUserPrefs();
-                initUsersDropdown();
+    
+            const wpBtn = document.getElementById('openWallpaperBtn');
+            if (wpBtn) {
+                wpBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openWallpaperModal();
+                });
+            }
+            initSavedWallpaper();
+            initUsersDropdown();
                 renderManageUserList();
                 renderProduksiData();
             }
@@ -1588,7 +1940,17 @@
                 if (snapshot.exists()) {
                     userList = normalizeUsers(snapshot.val());
                     localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
-                    initUsersDropdown();
+        
+            const wpBtn = document.getElementById('openWallpaperBtn');
+            if (wpBtn) {
+                wpBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openWallpaperModal();
+                });
+            }
+            initSavedWallpaper();
+            initUsersDropdown();
                     renderProduksiData();
                 }
             });
@@ -1754,7 +2116,6 @@
                     ? optionsMaster.ketKasir
                     : (job.ketKasir ? [job.ketKasir, ...optionsMaster.ketKasir] : optionsMaster.ketKasir);
 
-                // Jika tidak di-expand lewat ikon mata, hanya vendor terpilih yang ditampilkan
                 const vendorListForRow = isExpandedVendors
                     ? Array.from(new Set([...optionsMaster.vendor, ...selectedVendors]))
                     : selectedVendors;
@@ -1764,18 +2125,8 @@
                     const activeCls = VENDOR_ACTIVE_THEMES[vIdx % VENDOR_ACTIVE_THEMES.length];
                     return `
                         <span class="inline-flex items-center rounded-md border text-[10px] leading-tight overflow-hidden whitespace-nowrap ${isActive ? activeCls : VENDOR_INACTIVE_CLS}">
-                            <button
-                                type="button"
-                                onclick="toggleJobVendorBadge('${safeId}', '${escapeAttr(v)}')"
-                                aria-pressed="${isActive}"
-                                class="px-2 py-0.5 transition cursor-pointer"
-                            >${escapeHtml(v)}</button>
-                            <button
-                                type="button"
-                                onclick="removeVendorFromJob('${safeId}', '${escapeAttr(v)}')"
-                                class="px-1 py-0.5 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold"
-                                title="Hapus vendor ini"
-                            >&times;</button>
+                            <button type="button" onclick="toggleJobVendorBadge('${safeId}', '${escapeAttr(v)}')" aria-pressed="${isActive}" class="px-2 py-0.5 transition cursor-pointer">${escapeHtml(v)}</button>
+                            <button type="button" onclick="removeVendorFromJob('${safeId}', '${escapeAttr(v)}')" class="px-1.5 py-0.5 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold" title="Hapus vendor ini">&times;</button>
                         </span>
                     `;
                 }).join('');
@@ -1795,18 +2146,8 @@
                         <td class="p-3.5 text-center font-mono text-slate-400">${idx + 1}</td>
                         <td class="p-3.5 whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
-                                <button
-                                    type="button"
-                                    onclick="copyTrackingId('${safeId}')"
-                                    title="Klik untuk salin ID Tracking Konsumen"
-                                    class="px-2 py-1 rounded-lg bg-slate-950 surface-muted hover:bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-emerald-400 cursor-pointer transition"
-                                >${safeTrack}</button>
-                                <button
-                                    type="button"
-                                    onclick="copyTrackingLink('${safeId}')"
-                                    title="Salin Link Tracking"
-                                    class="p-1 rounded-lg bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-300 hover:text-sky-400 border border-slate-700 cursor-pointer transition"
-                                ><i data-lucide="link-2" class="w-3 h-3"></i></button>
+                                <button type="button" onclick="copyTrackingId('${safeId}')" title="Klik untuk salin ID Tracking Konsumen" class="px-2 py-1 rounded-lg bg-slate-950 surface-muted hover:bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-emerald-400 cursor-pointer transition">${safeTrack}</button>
+                                <button type="button" onclick="copyTrackingLink('${safeId}')" title="Salin Link Tracking" class="p-1 rounded-lg bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-300 hover:text-sky-400 border border-slate-700 cursor-pointer transition"><i data-lucide="link-2" class="w-3 h-3"></i></button>
                             </div>
                         </td>
                         <td class="p-3.5 text-center">
@@ -1817,19 +2158,8 @@
                         </td>
                         <td class="p-3.5 min-w-[230px] max-w-[280px]">
                             <div class="flex items-center gap-1.5">
-                                <input
-                                    type="text"
-                                    value="${safeDesc}"
-                                    title="${safeDesc}"
-                                    onchange="updateJobField('${safeId}', 'deskripsi', this.value)"
-                                    class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-semibold text-white modal-title focus:outline-none"
-                                >
-                                <button
-                                    type="button"
-                                    data-job-id="${safeId}"
-                                    class="btn-eye-desc shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/40 rounded-lg text-xs leading-none transition cursor-pointer"
-                                    title="Lihat / Edit Deskripsi Lengkap"
-                                >&#128065;</button>
+                                <input type="text" value="${safeDesc}" title="${safeDesc}" onchange="updateJobField('${safeId}', 'deskripsi', this.value)" class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-semibold text-white modal-title focus:outline-none">
+                                <button type="button" data-job-id="${safeId}" class="btn-eye-desc shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/40 rounded-lg text-xs leading-none transition cursor-pointer" title="Lihat / Edit Deskripsi Lengkap">&#128065;</button>
                             </div>
                         </td>
                         <td class="p-3.5">
@@ -1844,19 +2174,8 @@
                         <td class="p-3.5 text-[11px] text-slate-300 font-mono whitespace-nowrap">${escapeHtml(job.orderMasuk || '-')}</td>
                         <td class="p-3.5 whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">
-                                <input
-                                    type="date"
-                                    value="${escapeHtml(job.deadline || '')}"
-                                    ${isDeadlineLocked ? 'disabled' : ''}
-                                    onchange="updateJobField('${safeId}', 'deadline', this.value)"
-                                    class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}"
-                                >
-                                <button
-                                    type="button"
-                                    onclick="toggleDeadlineLock('${safeId}')"
-                                    class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}"
-                                    title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka (User & Password)' : 'Deadline Terbuka - Klik untuk Kunci'}"
-                                >${isDeadlineLocked ? '🔒' : '🔓'}</button>
+                                <input type="date" value="${escapeHtml(job.deadline || '')}" ${isDeadlineLocked ? 'disabled' : ''} onchange="updateJobField('${safeId}', 'deadline', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}">
+                                <button type="button" onclick="toggleDeadlineLock('${safeId}')" class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}" title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka (User & Password)' : 'Deadline Terbuka - Klik untuk Kunci'}">${isDeadlineLocked ? '🔒' : '🔓'}</button>
                             </div>
                         </td>
                         <td class="p-3.5">
@@ -1867,15 +2186,9 @@
                         </td>
                         <td class="p-3.5 text-center whitespace-nowrap">
                             <div class="flex flex-col items-center gap-1">
-                                <button
-                                    type="button"
-                                    onclick="toggleSiapPracetak('${safeId}')"
-                                    aria-pressed="${isSiapPracetak}"
-                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${isSiapPracetak
-                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 shadow-sm'
-                                        : 'bg-slate-900/70 surface-muted text-slate-400 border-slate-700 hover:text-slate-200'}"
-                                    title="Klik untuk menandai file siap pracetak"
-                                >${isSiapPracetak ? '✓ Siap Pracetak' : 'Belum Siap'}</button>
+                                <button type="button" onclick="toggleSiapPracetak('${safeId}')" aria-pressed="${isSiapPracetak}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${isSiapPracetak
+                                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 shadow-sm'
+                                    : 'bg-slate-900/70 surface-muted text-slate-400 border-slate-700 hover:text-slate-200'}" title="Klik untuk menandai file siap pracetak">${isSiapPracetak ? '✓ Siap Pracetak' : 'Belum Siap'}</button>
                                 ${pracetakStatusLabel ? `<span class="text-[10px] text-sky-400 font-medium">${escapeHtml(pracetakStatusLabel)}</span>` : ''}
                             </div>
                         </td>
@@ -1884,14 +2197,9 @@
                         <td class="p-3.5 min-w-[180px] max-w-[300px]">
                             <div class="flex flex-wrap items-center gap-1">
                                 ${vendorBadgesHtml || `<span class="text-[10px] text-slate-500 italic">-</span>`}
-                                <button
-                                    type="button"
-                                    onclick="toggleVendorExpandRow('${safeId}')"
-                                    class="px-1.5 py-0.5 rounded-md border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-0.5 ${isExpandedVendors
-                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                                        : 'bg-slate-800/80 surface-muted text-slate-300 hover:text-emerald-400 border-slate-700'}"
-                                    title="${isExpandedVendors ? 'Sembunyikan daftar vendor lain (tampilkan terpilih saja)' : 'Tampilkan semua opsi vendor'}"
-                                ><i data-lucide="${isExpandedVendors ? 'eye-off' : 'eye'}" class="w-3 h-3"></i></button>
+                                <button type="button" onclick="toggleVendorExpandRow('${safeId}')" class="px-1.5 py-0.5 rounded-md border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-0.5 ${isExpandedVendors
+                                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                                    : 'bg-slate-800/80 surface-muted text-slate-300 hover:text-emerald-400 border-slate-700'}" title="${isExpandedVendors ? 'Sembunyikan daftar vendor lain (tampilkan terpilih saja)' : 'Tampilkan semua opsi vendor'}"><i data-lucide="${isExpandedVendors ? 'eye-off' : 'eye'}" class="w-3 h-3"></i></button>
                                 <button type="button" onclick="addVendorToJob('${safeId}')" class="px-1.5 py-0.5 rounded-md border border-dashed border-slate-700 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition cursor-pointer" title="Tambah Vendor Baru">+ Vendor</button>
                             </div>
                         </td>
@@ -1904,6 +2212,7 @@
                         <td class="p-3.5 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 <button type="button" onclick="kirimKePracetak('${safeId}')" class="px-2.5 py-1 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Salin Job Order ke Dashboard Pracetak">&rarr; Pracetak</button>
+                                <button type="button" onclick="teruskanKeProduksiFinishing('${safeId}')" class="px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Teruskan Job Order ke Produksi &amp; Finishing">&rarr; ProduksiFinishing</button>
                                 <button type="button" onclick="copyDescriptionById('${safeId}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[11px] transition cursor-pointer" title="Salin Deskripsi">Salin</button>
                                 <button type="button" onclick="deleteJob('${safeId}')" class="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[11px] transition cursor-pointer" title="Hapus Job">Clear</button>
                             </div>
@@ -1915,7 +2224,95 @@
             safeCreateIcons();
         }
 
-        // --- INTEGRASI PRACETAK ---
+        function teruskanKeProduksiFinishing(id) {
+            const job = produksiJobs.find(j => String(j.id) === String(id));
+            if (!job) return;
+
+            const trackCode = ensureJobTrackingId(job);
+            const pfId = 'PF-' + String(job.id);
+            const now = new Date();
+            const dateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const timeStr = dateIso + '/' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const selectedVendors = getJobVendorsArray(job);
+
+            const pfPayload = {
+                id: pfId,
+                trackingId: trackCode,
+                sourceModule: 'Status Produksi',
+                sourceJobId: String(job.id),
+                outlet: job.outlet || '-',
+                deskripsi: job.deskripsi || '',
+                bahan: job.bahan || '-',
+                jumlah: job.jumlah || '-',
+                deadline: job.deadline || '',
+                vendors: selectedVendors,
+                vendor: selectedVendors.join(', '),
+                ketKasir: job.ketKasir || '',
+                statusFinishing: 'Antrian Finishing',
+                status: 'Antrian Finishing',
+                catatan: job.catatanProduksi || '',
+                waktuMasuk: timeStr,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            };
+
+            applyJobUpdateLocal(id, {
+                finishingStatus: job.finishingStatus && job.finishingStatus !== '-' ? job.finishingStatus : 'Antrian Finishing',
+                ringkasanTahapan: job.ringkasanTahapan || 'Diteruskan ke Produksi & Finishing'
+            });
+
+            ['rgi_produksi_finishing_cache', 'rgi_finishing_cache'].forEach((cacheKey) => {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+                    const arr = Array.isArray(cached) ? cached : [];
+                    const idx = arr.findIndex(item => String(item.id) === pfId || String(item.sourceJobId) === String(job.id));
+                    if (idx >= 0) {
+                        arr[idx] = {
+                            ...arr[idx],
+                            trackingId: arr[idx].trackingId || trackCode,
+                            outlet: pfPayload.outlet,
+                            deskripsi: pfPayload.deskripsi,
+                            bahan: pfPayload.bahan,
+                            jumlah: pfPayload.jumlah,
+                            deadline: pfPayload.deadline,
+                            vendors: pfPayload.vendors,
+                            vendor: pfPayload.vendor,
+                            updatedAt: Date.now()
+                        };
+                    } else {
+                        arr.unshift(pfPayload);
+                    }
+                    localStorage.setItem(cacheKey, JSON.stringify(arr));
+                } catch (e) {}
+            });
+
+            if (db) {
+                ['rgi_produksi_finishing_jobs/', 'rgi_finishing_jobs/'].forEach((prefix) => {
+                    const ref = db.ref(prefix + pfId);
+                    ref.once('value').then((snap) => {
+                        if (snap.exists()) {
+                            return ref.update({
+                                trackingId: trackCode,
+                                outlet: pfPayload.outlet,
+                                deskripsi: pfPayload.deskripsi,
+                                bahan: pfPayload.bahan,
+                                jumlah: pfPayload.jumlah,
+                                deadline: pfPayload.deadline,
+                                vendors: pfPayload.vendors,
+                                vendor: pfPayload.vendor,
+                                updatedAt: Date.now()
+                            });
+                        }
+                        return ref.set(pfPayload);
+                    }).catch((err) => {
+                        console.error('Gagal meneruskan ke ' + prefix + ':', err);
+                    });
+                });
+            }
+
+            showToast(`Job (${trackCode}) diteruskan ke Produksi & Finishing`);
+        }
+
         function toggleSiapPracetak(id) {
             const job = produksiJobs.find(j => String(j.id) === String(id));
             if (!job) return;
@@ -2005,7 +2402,6 @@
             }
         }
 
-        // --- POPOVER LOKAL DESKRIPSI PER BARIS ---
         function openDescPopover(triggerEl, jobId) {
             const job = produksiJobs.find(j => String(j.id) === String(jobId));
             const popover = document.getElementById("descRowPopover");
@@ -2073,7 +2469,6 @@
             }
         }
 
-        // --- MULTI VENDOR BADGES ---
         function toggleJobVendorBadge(jobId, vendorName) {
             const job = produksiJobs.find(j => String(j.id) === String(jobId));
             if (!job) return;
@@ -2401,13 +2796,12 @@
         }
 
         function exportLaporanCSV() {
-            let csv = "﻿No,IDTracking,Outlet,Deskripsi,Bahan,Jumlah,OrderMasuk,Deadline,KetKasir,SiapPracetak,WaktuMasuk,WaktuSelesai,Vendor,TahapanProduksiFinishing\n";
+            let csv = "\uFEFFNo,IDTracking,Outlet,Deskripsi,Bahan,Jumlah,OrderMasuk,Deadline,KetKasir,SiapPracetak,WaktuMasuk,WaktuSelesai,Vendor,TahapanProduksiFinishing\n";
             produksiJobs.forEach((j, i) => {
                 const trackCode = ensureJobTrackingId(j);
                 const vendorStr = getJobVendorsArray(j).join(' | ');
                 const stageStr = j.ringkasanTahapan || j.finishingStatus || '-';
-                csv += `"${i+1}","${trackCode.replace(/"/g, '""')}","${(j.outlet||'').replace(/"/g, '""')}","${(j.deskripsi||'').replace(/"/g, '""')}","${(j.bahan||'').replace(/"/g, '""')}","${(j.jumlah||'').replace(/"/g, '""')}","${(j.orderMasuk||'').replace(/"/g, '""')}","${(j.deadline||'').replace(/"/g, '""')}","${(j.ketKasir||'').replace(/"/g, '""')}","${j.siapPracetak?'Ya':'Belum'}","${(j.waktuMasuk||'').replace(/"/g, '""')}","${(j.waktuSelesai||'').replace(/"/g, '""')}","${vendorStr.replace(/"/g, '""')}","${stageStr.replace(/"/g, '""')}"
-`;
+                csv += `"${i+1}","${trackCode.replace(/"/g, '""')}","${(j.outlet||'').replace(/"/g, '""')}","${(j.deskripsi||'').replace(/"/g, '""')}","${(j.bahan||'').replace(/"/g, '""')}","${(j.jumlah||'').replace(/"/g, '""')}","${(j.orderMasuk||'').replace(/"/g, '""')}","${(j.deadline||'').replace(/"/g, '""')}","${(j.ketKasir||'').replace(/"/g, '""')}","${j.siapPracetak?'Ya':'Belum'}","${(j.waktuMasuk||'').replace(/"/g, '""')}","${(j.waktuSelesai||'').replace(/"/g, '""')}","${vendorStr.replace(/"/g, '""')}","${stageStr.replace(/"/g, '""')}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
