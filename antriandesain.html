@@ -285,6 +285,10 @@
                 <i data-lucide="plus" class="w-4 h-4"></i> Tambah Antrian Baru
             </button>
 
+            <button type="button" onclick="openClearCompletedModal()" class="px-3 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 dark:text-rose-300 border border-rose-500/40 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Hapus data laporan selesai per rentang tanggal">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Selesai
+            </button>
+
             <button type="button" onclick="exportToCSV()" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-200 transition cursor-pointer flex items-center gap-1.5">
                 <i data-lucide="download" class="w-4 h-4"></i> Ekspor
             </button>
@@ -302,7 +306,6 @@
         <a href="antriandesain.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Antrian Desain</a>
         <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
         <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
-        <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
         <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
@@ -361,6 +364,11 @@
                     <button type="button" id="filterPriorityBtn" onclick="togglePriorityFilter()" class="px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1" title="Filter Hanya Target Hari Ini">
                         <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
                         <span>Target Hari Ini</span>
+                    </button>
+
+                    <button type="button" id="inlineClearCompletedBtn" onclick="openClearCompletedModal()" class="hidden px-2.5 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 dark:text-rose-300 border border-rose-500/40 rounded-xl text-[11px] font-semibold cursor-pointer transition items-center gap-1" title="Hapus laporan selesai per rentang tanggal">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Clear Rentang Tanggal</span>
                     </button>
 
                     <button type="button" onclick="resetAllFilters()" class="px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 rounded-xl cursor-pointer transition" title="Reset Semua Filter">Reset Filter</button>
@@ -747,6 +755,60 @@
 
             <div class="flex justify-end border-t border-slate-800 pt-3">
                 <button type="button" onclick="closeUserManageModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hapus Data Laporan Selesai per Rentang Tanggal -->
+    <div id="clearCompletedModal" onclick="if(event.target === this) closeClearCompletedModal()" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i> Hapus Laporan Selesai per Rentang Tanggal
+                </h3>
+                <button type="button" onclick="closeClearCompletedModal()" class="text-slate-400 hover:text-red-400 text-lg font-bold cursor-pointer px-1">&times;</button>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Hanya data antrian berstatus <strong class="text-emerald-400">SELESAI</strong> dalam rentang tanggal di bawah yang akan dihapus dari Firebase &amp; cache lokal. Data yang masih <em>Antrian</em>, <em>In Progress</em>, atau <em>Confirm</em> tidak akan terhapus.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label for="clearStartDate" class="block text-slate-400 mb-1 font-semibold">Dari Tanggal</label>
+                    <input type="date" id="clearStartDate" onchange="updateClearCompletedPreview()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label for="clearEndDate" class="block text-slate-400 mb-1 font-semibold">Sampai Tanggal</label>
+                    <input type="date" id="clearEndDate" onchange="updateClearCompletedPreview()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-rose-500">
+                </div>
+            </div>
+
+            <div class="text-xs">
+                <label for="clearDateBasis" class="block text-slate-400 mb-1 font-semibold">Acuan Tanggal Laporan</label>
+                <select id="clearDateBasis" onchange="updateClearCompletedPreview()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-semibold focus:outline-none focus:border-rose-500">
+                    <option value="auto">Otomatis (Tanggal Selesai / Tanggal Masuk)</option>
+                    <option value="tglSelesai">Tanggal Selesai</option>
+                    <option value="tglMasuk">Tanggal Masuk</option>
+                </select>
+            </div>
+
+            <div class="bg-slate-950/75 surface-muted border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Data Selesai Terpilih:</span>
+                    <span id="clearCompletedCount" class="text-sm font-bold text-rose-400 tabular-nums">0 data</span>
+                </div>
+                <p id="clearCompletedPreviewText" class="text-[11px] text-slate-400 line-clamp-2">-</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+                <button type="button" onclick="backupMatchedCompletedCSV()" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup CSV
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeClearCompletedModal()" class="px-3.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold cursor-pointer">Batal</button>
+                    <button type="button" onclick="executeClearCompletedRange()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow cursor-pointer transition">Hapus Permanen</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1603,6 +1665,9 @@
                 if (!document.getElementById('briefingModal')?.classList.contains('hidden')) {
                     renderBriefingData();
                 }
+                if (!document.getElementById('clearCompletedModal')?.classList.contains('hidden')) {
+                    updateClearCompletedPreview();
+                }
             });
 
             onValue(ref(window.db, 'antrian_desain'), (snapshot) => {
@@ -1978,6 +2043,13 @@
 
                 return matchKeyword && matchTab && matchStatus && matchOp && matchBulanTahun && matchPriority;
             });
+
+            const inlineClearBtn = document.getElementById('inlineClearCompletedBtn');
+            if (inlineClearBtn) {
+                const showInlineClear = activeTab === 'SELESAI' || statusFilter === 'SELESAI';
+                inlineClearBtn.classList.toggle('hidden', !showInlineClear);
+                inlineClearBtn.classList.toggle('inline-flex', showInlineClear);
+            }
 
             document.getElementById('resultCount').innerText = `Menampilkan ${filtered.length} dari ${allJobs.length} data`;
 
@@ -2662,6 +2734,170 @@
                 renderChatMessages();
             }
             showToast('Riwayat chat dihapus!', 'info');
+        }
+
+        // --- HAPUS DATA LAPORAN SELESAI PER RENTANG TANGGAL ---
+        function normalizeIsoDateString(val) {
+            if (!val) return '';
+            if (typeof val === 'number') {
+                const d = new Date(val);
+                if (Number.isNaN(d.getTime())) return '';
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            const str = String(val).trim();
+            const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : '';
+        }
+
+        function getCompletedJobCompareDate(job, basis = 'auto') {
+            if (!job) return '';
+            if (basis === 'tglSelesai') {
+                return normalizeIsoDateString(job.tglSelesai) || normalizeIsoDateString(job.updatedAt) || normalizeIsoDateString(job.tglMasuk);
+            }
+            if (basis === 'tglMasuk') {
+                return normalizeIsoDateString(job.tglMasuk) || normalizeIsoDateString(job.createdAt);
+            }
+            return normalizeIsoDateString(job.tglSelesai) || normalizeIsoDateString(job.tglMasuk) || normalizeIsoDateString(job.updatedAt) || normalizeIsoDateString(job.createdAt);
+        }
+
+        function getMatchedCompletedJobs(startDate, endDate, basis = 'auto') {
+            return allJobs.filter(job => {
+                if (normalizeStatusValue(job.status) !== 'SELESAI') return false;
+                const dStr = getCompletedJobCompareDate(job, basis);
+                if (!dStr) return false;
+                if (startDate && dStr < startDate) return false;
+                if (endDate && dStr > endDate) return false;
+                return true;
+            });
+        }
+
+        function openClearCompletedModal() {
+            const modal = document.getElementById('clearCompletedModal');
+            if (!modal) return;
+            const startEl = document.getElementById('clearStartDate');
+            const endEl = document.getElementById('clearEndDate');
+
+            const completedList = allJobs.filter(j => normalizeStatusValue(j.status) === 'SELESAI');
+            const dates = completedList.map(j => getCompletedJobCompareDate(j, 'auto')).filter(Boolean).sort();
+            const todayStr = getFormattedDate();
+
+            if (startEl && !startEl.value) {
+                startEl.value = dates.length > 0 ? dates[0] : todayStr;
+            }
+            if (endEl && !endEl.value) {
+                endEl.value = todayStr;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateClearCompletedPreview();
+            safeCreateIcons();
+        }
+
+        function closeClearCompletedModal() {
+            const modal = document.getElementById('clearCompletedModal');
+            if (!modal) return;
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function updateClearCompletedPreview() {
+            const startDate = document.getElementById('clearStartDate')?.value || '';
+            const endDate = document.getElementById('clearEndDate')?.value || '';
+            const basis = document.getElementById('clearDateBasis')?.value || 'auto';
+            const matched = getMatchedCompletedJobs(startDate, endDate, basis);
+
+            const countEl = document.getElementById('clearCompletedCount');
+            const previewEl = document.getElementById('clearCompletedPreviewText');
+
+            if (countEl) {
+                countEl.innerText = `${matched.length} data`;
+                countEl.className = `text-sm font-bold tabular-nums ${matched.length > 0 ? 'text-rose-400' : 'text-slate-400'}`;
+            }
+
+            if (previewEl) {
+                if (matched.length === 0) {
+                    previewEl.innerText = 'Tidak ada laporan berstatus SELESAI dalam rentang tanggal ini.';
+                } else {
+                    const sample = matched.slice(0, 4).map(j => `${j.jobCode || '-'}: ${j.keterangan || '-'}`).join(' • ');
+                    previewEl.innerText = matched.length > 4 ? `${sample} (+${matched.length - 4} lainnya)` : sample;
+                }
+            }
+        }
+
+        function backupMatchedCompletedCSV() {
+            const startDate = document.getElementById('clearStartDate')?.value || '';
+            const endDate = document.getElementById('clearEndDate')?.value || '';
+            const basis = document.getElementById('clearDateBasis')?.value || 'auto';
+            const matched = getMatchedCompletedJobs(startDate, endDate, basis);
+
+            if (matched.length === 0) {
+                showToast('Tidak ada data selesai pada rentang tanggal tersebut untuk di-backup!', 'info');
+                return;
+            }
+
+            let csv = "\uFEFFNo,Kode,Keterangan,OP Desain,Status,Tgl Masuk,Jam Masuk,Tgl Selesai,Jam Selesai\n";
+            matched.forEach((j, idx) => {
+                csv += [
+                    idx + 1,
+                    `"${(j.jobCode || generateJobCode(idx)).replace(/"/g, '""')}"`,
+                    `"${(j.keterangan || '').replace(/"/g, '""')}"`,
+                    `"${(j.op || '').replace(/"/g, '""')}"`,
+                    `"${(j.status || '').replace(/"/g, '""')}"`,
+                    `"${(j.tglMasuk || '').replace(/"/g, '""')}"`,
+                    `"${(j.jamMasuk || '').replace(/"/g, '""')}"`,
+                    `"${(j.tglSelesai || '').replace(/"/g, '""')}"`,
+                    `"${(j.jamSelesai || '').replace(/"/g, '""')}"`
+                ].join(",") + "\n";
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_Laporan_Desain_Selesai_${startDate || 'awal'}_sd_${endDate || 'akhir'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Backup ${matched.length} laporan selesai diunduh!`);
+        }
+
+        function executeClearCompletedRange() {
+            const startDate = document.getElementById('clearStartDate')?.value || '';
+            const endDate = document.getElementById('clearEndDate')?.value || '';
+            const basis = document.getElementById('clearDateBasis')?.value || 'auto';
+
+            if (startDate && endDate && startDate > endDate) {
+                showToast('Tanggal mulai tidak boleh lebih besar dari tanggal sampai!', 'info');
+                return;
+            }
+
+            const matched = getMatchedCompletedJobs(startDate, endDate, basis);
+            if (matched.length === 0) {
+                showToast('Tidak ada data laporan selesai dalam rentang tanggal ini!', 'info');
+                return;
+            }
+
+            const rangeLabel = `${startDate || 'awal'} s/d ${endDate || 'akhir'}`;
+            if (!confirm(`Hapus permanen ${matched.length} laporan berstatus SELESAI pada rentang ${rangeLabel} dari Firebase & cache lokal?`)) {
+                return;
+            }
+
+            const matchedKeys = new Set(matched.map(j => j.key));
+            allJobs = allJobs.filter(j => !matchedKeys.has(j.key));
+            saveLocalCache();
+            populateBulanTahunOptions();
+            renderData();
+            updateClearCompletedPreview();
+            closeClearCompletedModal();
+
+            if (window.isFirebaseActive && window.db && window.firebaseRefs) {
+                const { ref, remove } = window.firebaseRefs;
+                matched.forEach(j => {
+                    remove(ref(window.db, `antrian_desain/${j.key}`)).catch((err) => console.error(err));
+                });
+            }
+
+            showToast(`${matched.length} laporan selesai (${rangeLabel}) berhasil dihapus!`, 'info');
         }
 
         function exportToCSV() {
