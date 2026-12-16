@@ -25,6 +25,16 @@
             background-size: 200% 100%;
             animation: waveGlow 3s infinite linear;
         }
+        /* Mode Hand Tool (Shortcut H) */
+        html.hand-pan-mode,
+        html.hand-pan-mode * {
+            cursor: grab !important;
+            user-select: none !important;
+        }
+        html.hand-pan-mode.hand-pan-dragging,
+        html.hand-pan-mode.hand-pan-dragging * {
+            cursor: grabbing !important;
+        }
         html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
         html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
         html:not(.dark) header h1, html:not(.dark) .modal-title { color: #0f172a; }
@@ -67,10 +77,10 @@
     <link rel="icon" type="image/png" href="icon-192.png">
     <meta name="theme-color" content="#020617">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors w-full overflow-x-hidden">
 
     <!-- HEADER UTAMA -->
-    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-5 py-3 flex flex-wrap justify-between items-center gap-2.5 w-full">
         <div class="flex items-center gap-3">
             <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
                 <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
@@ -80,7 +90,7 @@
                     <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" title="Menghubungkan ke Firebase..."></span>
                     JOB PRINT &amp; CUTTING TERPADU
                 </h1>
-                <p id="firebaseStatusText" class="text-xs text-slate-400">Flowvyn™ OS &bull; 1 Layar Print &amp; Cutting (3 Mesin)</p>
+                <p id="firebaseStatusText" class="text-xs text-slate-400">Flowvyn™ OS &bull; 1 Layar Print &amp; Cutting (4 Mesin)</p>
             </div>
         </div>
         <div class="flex items-center flex-wrap gap-2">
@@ -91,6 +101,11 @@
                     <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
+
+            <button id="handToolToggleBtn" type="button" onclick="toggleHandPanMode()" class="flex items-center gap-1.5 px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer" title="Mode Hand Geser (Shortcut Keyboard: H)">
+                <i data-lucide="hand" class="w-4 h-4"></i>
+                <span>Hand (H)</span>
+            </button>
 
             <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                 <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
@@ -124,47 +139,48 @@
     </header>
 
     <!-- SUB NAVBAR ANTAR MODUL -->
-    <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
+    <nav class="bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold w-full">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
         <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
         <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
         <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
+        <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print & Cutting</a>
         <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
-    <!-- 1 LAYAR TERPADU: SEMUA ELEMEN CUTTING YANG RELEVAN BERADA DI DALAM MODUL PRINT -->
-    <main class="flex-1 p-4 sm:p-6 max-w-[1640px] mx-auto w-full space-y-6">
+    <!-- 1 LAYAR TERPADU FULL WIDTH (TANPA SPACE KOSONG KANAN-KIRI) -->
+    <main class="flex-1 px-3 sm:px-4 py-4 w-full max-w-none space-y-4">
 
         <!-- BARIS 1: STATISTIK RINGKAS PRINT -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
                 <p class="text-xs text-slate-400">Total Job Print</p>
                 <h3 id="printStatTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
             </div>
-            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+            <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
                 <p class="text-xs text-amber-400">Antrian Print</p>
                 <h3 id="printStatAntrian" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+            <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
                 <p class="text-xs text-blue-400">Sedang Dicetak</p>
                 <h3 id="printStatProses" class="text-2xl font-bold text-blue-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div class="bg-slate-900/60 surface-card p-4 rounded-2xl border border-slate-800 shadow-sm">
+            <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
                 <p class="text-xs text-emerald-400">Print Selesai</p>
                 <h3 id="printStatSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
             </div>
         </div>
 
-        <!-- BARIS 2: BADGES RINGKAS 3 MESIN CUTTING (OUTPUT SEJAJAR + FITUR EYE) -->
+        <!-- BARIS 2: BADGES RINGKAS 4 MESIN (3 CUTTING + 1 FUJIFILM REVORIA + STATUS MAINTENANCE) -->
         <div class="bg-slate-900/50 surface-card border border-slate-800 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white modal-title">Badges 3 Mesin Cutting (Klik untuk Filter Baris)</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-white modal-title">Badges 4 Mesin Produksi (Klik untuk Filter Baris)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="toggleCuttingOutputEye()" id="toggleCuttingOutputEyeBtn" class="px-2.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5" title="Tampilkan / Sembunyikan Output Cutting 3 Mesin">
+                    <button type="button" onclick="toggleCuttingOutputEye()" id="toggleCuttingOutputEyeBtn" class="px-2.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5" title="Tampilkan / Sembunyikan Output Mesin">
                         <i id="cuttingOutputEyeIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
                         <span id="cuttingOutputEyeLabel">Output Cutting</span>
                     </button>
@@ -173,49 +189,78 @@
                     </button>
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                <!-- M1 Innovatec -->
                 <div id="cardMesin1" onclick="filterCuttingByMesin('Innovatec')" class="bg-slate-950/70 surface-muted hover:bg-slate-900 border border-slate-800 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group">
                     <div id="barMesin1" class="absolute top-0 right-0 w-1.5 h-full bg-blue-500"></div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-white modal-title group-hover:text-blue-400 transition">M1 • Innovatec</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span id="badgeMesin1" class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-full text-[10px] font-semibold">Standby</span>
+                            <button type="button" id="maintBtnMesin1" onclick="event.stopPropagation(); toggleMachineMaintenance(1)" class="px-1.5 py-0.5 bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 rounded-md text-[10px] font-semibold transition cursor-pointer" title="Toggle Status Maintenance M1">
+                                <i data-lucide="wrench" class="w-3 h-3 inline"></i>
+                            </button>
                             <span id="todayMesin1" class="cutting-output-badge hidden px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">0 lbr</span>
                         </div>
                     </div>
                     <p id="infoMesin1" class="text-[11px] text-slate-400 truncate mt-1.5">Mesin Siap Digunakan</p>
                 </div>
 
+                <!-- M2 Falcon Procut -->
                 <div id="cardMesin2" onclick="filterCuttingByMesin('Falcon Procut (2)')" class="bg-slate-950/70 surface-muted hover:bg-slate-900 border border-slate-800 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group">
                     <div id="barMesin2" class="absolute top-0 right-0 w-1.5 h-full bg-purple-500"></div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-white modal-title group-hover:text-purple-400 transition">M2 • Falcon Procut</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span id="badgeMesin2" class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-full text-[10px] font-semibold">Standby</span>
+                            <button type="button" id="maintBtnMesin2" onclick="event.stopPropagation(); toggleMachineMaintenance(2)" class="px-1.5 py-0.5 bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 rounded-md text-[10px] font-semibold transition cursor-pointer" title="Toggle Status Maintenance M2">
+                                <i data-lucide="wrench" class="w-3 h-3 inline"></i>
+                            </button>
                             <span id="todayMesin2" class="cutting-output-badge hidden px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-mono font-bold">0 lbr</span>
                         </div>
                     </div>
                     <p id="infoMesin2" class="text-[11px] text-slate-400 truncate mt-1.5">Mesin Siap Digunakan</p>
                 </div>
 
+                <!-- M3 Falcon Procut -->
                 <div id="cardMesin3" onclick="filterCuttingByMesin('Falcon Procut (3)')" class="bg-slate-950/70 surface-muted hover:bg-slate-900 border border-slate-800 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group">
                     <div id="barMesin3" class="absolute top-0 right-0 w-1.5 h-full bg-amber-500"></div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-white modal-title group-hover:text-amber-400 transition">M3 • Falcon Procut</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span id="badgeMesin3" class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-full text-[10px] font-semibold">Standby</span>
+                            <button type="button" id="maintBtnMesin3" onclick="event.stopPropagation(); toggleMachineMaintenance(3)" class="px-1.5 py-0.5 bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 rounded-md text-[10px] font-semibold transition cursor-pointer" title="Toggle Status Maintenance M3">
+                                <i data-lucide="wrench" class="w-3 h-3 inline"></i>
+                            </button>
                             <span id="todayMesin3" class="cutting-output-badge hidden px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">0 lbr</span>
                         </div>
                     </div>
                     <p id="infoMesin3" class="text-[11px] text-slate-400 truncate mt-1.5">Mesin Siap Digunakan</p>
                 </div>
+
+                <!-- M4 Fujifilm Revoria (Mesin Print Utama) -->
+                <div id="cardMesin4" onclick="filterCuttingByMesin('Fujifilm Revoria')" class="bg-slate-950/70 surface-muted hover:bg-slate-900 border border-slate-800 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group">
+                    <div id="barMesin4" class="absolute top-0 right-0 w-1.5 h-full bg-emerald-500"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-white modal-title group-hover:text-emerald-400 transition">M4 • Fujifilm Revoria</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span id="badgeMesin4" class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-full text-[10px] font-semibold">Standby</span>
+                            <button type="button" id="maintBtnMesin4" onclick="event.stopPropagation(); toggleMachineMaintenance(4)" class="px-1.5 py-0.5 bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 rounded-md text-[10px] font-semibold transition cursor-pointer" title="Toggle Status Maintenance Fujifilm Revoria">
+                                <i data-lucide="wrench" class="w-3 h-3 inline"></i>
+                            </button>
+                            <span id="todayMesin4" class="cutting-output-badge hidden px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold">0 lbr</span>
+                        </div>
+                    </div>
+                    <p id="infoMesin4" class="text-[11px] text-slate-400 truncate mt-1.5">Mesin Print Siap Digunakan</p>
+                </div>
             </div>
             <div id="cuttingOutputSummaryRow" class="hidden pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
                 <div class="flex flex-wrap items-center gap-3">
-                    <span>Total Output Hari Ini: <strong id="cuttingLembarHariIni" class="text-indigo-300">0</strong> lembar (3 mesin)</span>
+                    <span>Total Output Cutting Hari Ini: <strong id="cuttingLembarHariIni" class="text-indigo-300">0</strong> lembar (3 mesin)</span>
                     <span>M1: <strong id="summaryCutM1" class="text-blue-400">0</strong></span>
                     <span>M2: <strong id="summaryCutM2" class="text-purple-400">0</strong></span>
                     <span>M3: <strong id="summaryCutM3" class="text-amber-400">0</strong></span>
+                    <span>M4 Revoria: <strong id="summaryPrintM4" class="text-emerald-400">0</strong> lbr</span>
                 </div>
                 <span id="cuttingRejectTodayBadge" class="hidden px-2 py-0.5 bg-red-500/20 text-red-300 border border-red-500/30 rounded text-[10px] font-bold">0 Reject</span>
             </div>
@@ -279,7 +324,7 @@
         </div>
 
         <!-- BARIS 4: TAB & PENCARIAN SATU TABEL TERPADU -->
-        <div class="bg-slate-900/40 surface-card p-4 rounded-2xl border border-slate-800 space-y-3">
+        <div class="bg-slate-900/40 surface-card p-3.5 rounded-2xl border border-slate-800 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center space-x-2 text-xs font-semibold">
                     <button type="button" onclick="setPrintTabFilter('semua')" id="printTabBtn-semua" class="px-4 py-2 rounded-xl transition bg-emerald-600 text-white cursor-pointer">Semua Antrian Aktif</button>
@@ -295,7 +340,7 @@
                             <i data-lucide="trash-2" class="w-3 h-3"></i> Clear Rentang
                         </button>
                     </div>
-                    <input type="text" id="printSearchInput" oninput="renderUnifiedTable()" placeholder="Cari keterangan, operator, mesin, atau status cutting..." class="w-full sm:w-72 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <input type="text" id="printSearchInput" oninput="renderUnifiedTable()" placeholder="Cari keterangan, operator, mesin, atau status cutting..." class="w-full sm:w-80 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                 </div>
             </div>
 
@@ -344,28 +389,34 @@
             </div>
         </div>
 
-        <!-- BARIS 5: SATU TABEL TERPADU (PRINT + CUTTING TANPA KOLOM DOBEL) -->
-        <div class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl">
-            <table class="w-full text-xs text-left text-slate-300 min-w-[1460px]">
+        <!-- BARIS 5: SATU TABEL TERPADU FULL-WIDTH (PRINT + CUTTING TANPA KOLOM DOBEL) -->
+        <div id="tableScrollContainer" class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl w-full">
+            <table class="w-full text-xs text-left text-slate-300">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
-                        <th class="py-3 px-3">No</th>
-                        <th class="py-3 px-3">Keterangan / Job</th>
-                        <th class="py-3 px-3">Operator</th>
-                        <th class="py-3 px-3">Status Print</th>
-                        <th class="py-3 px-3">Waktu Masuk</th>
-                        <th class="py-3 px-3">Mulai &amp; Selesai Print</th>
-                        <th class="py-3 px-3">Mesin Tujuan</th>
-                        <th class="py-3 px-3">Status Cutting</th>
-                        <th class="py-3 px-3">Mulai &amp; Selesai Cutting</th>
-                        <th class="py-3 px-3 text-center">Diskusi</th>
-                        <th class="py-3 px-3 text-center">Aksi</th>
+                        <th class="py-2.5 px-2.5">No</th>
+                        <th class="py-2.5 px-2.5">Keterangan / Job</th>
+                        <th class="py-2.5 px-2.5">Operator</th>
+                        <th class="py-2.5 px-2.5">Status Print</th>
+                        <th class="py-2.5 px-2.5">Waktu Masuk</th>
+                        <th class="py-2.5 px-2.5">Mulai &amp; Selesai Print</th>
+                        <th class="py-2.5 px-2.5">Mesin Tujuan</th>
+                        <th class="py-2.5 px-2.5">Status Cutting</th>
+                        <th class="py-2.5 px-2.5">Mulai &amp; Selesai Cutting</th>
+                        <th class="py-2.5 px-2.5 text-center">Diskusi</th>
+                        <th class="py-2.5 px-2.5 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="unifiedTableBody" class="divide-y divide-slate-800/60"></tbody>
             </table>
         </div>
     </main>
+
+    <!-- INDIKATOR MODE HAND TOOL (SHORTCUT H) -->
+    <div id="handToolIndicator" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-semibold border border-emerald-400/50">
+        <i data-lucide="hand" class="w-4 h-4"></i>
+        <span>Mode Hand Aktif — Klik &amp; geser mouse untuk menggeser layar (Tekan <strong>H</strong> atau <strong>Esc</strong> untuk keluar)</span>
+    </div>
 
     <!-- POPOVER DETAIL / EDIT / SALIN KETERANGAN -->
     <div id="ketRowPopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
@@ -429,14 +480,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Operator Print</label>
-                        <select id="inputOpPrint" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+                        <select id="inputOpPrint" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Mesin Cutting Tujuan (Opsional)</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Mesin Tujuan (Opsional)</label>
                         <select id="printInputMesinCutting" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                             <option value="Mesin Cutting 1 (Innovatec)">Mesin Cutting 1 (Innovatec)</option>
                             <option value="Mesin Cutting 2 (Falcon Procut)">Mesin Cutting 2 (Falcon Procut)</option>
                             <option value="Mesin Cutting 3 (Falcon Procut)">Mesin Cutting 3 (Falcon Procut)</option>
+                            <option value="Mesin 4 (Fujifilm Revoria)">Mesin 4 (Fujifilm Revoria)</option>
                         </select>
                     </div>
                 </div>
@@ -468,16 +520,17 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Pilih Mesin Cutting</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Pilih Mesin Tujuan</label>
                         <select id="inputMesin" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                             <option value="Mesin Cutting 1 (Innovatec)">Mesin Cutting 1 (Innovatec)</option>
                             <option value="Mesin Cutting 2 (Falcon Procut)">Mesin Cutting 2 (Falcon Procut)</option>
                             <option value="Mesin Cutting 3 (Falcon Procut)">Mesin Cutting 3 (Falcon Procut)</option>
+                            <option value="Mesin 4 (Fujifilm Revoria)">Mesin 4 (Fujifilm Revoria)</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Operator Cutting</label>
-                        <select id="inputOpCutting" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+                        <select id="inputOpCutting" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
                     </div>
                 </div>
                 <div>
@@ -601,16 +654,11 @@
 
     <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- LOGIKA TERPADU 1 LAYAR: JOB PRINT + CUTTING -->
+    <!-- LOGIKA TERPADU 1 LAYAR: JOB PRINT + CUTTING + 4 MESIN + HAND PAN TOOL -->
     <script>
     (function () {
-        const DEFAULT_USERS = [
-            { name: 'FAHMI', role: 'OPERATOR' },
-            { name: 'ANDIKA', role: 'OPERATOR' },
-            { name: 'OKA', role: 'OPERATOR' },
-            { name: 'AZAT', role: 'OPERATOR' },
-            { name: 'ADMIN UTAMA', role: 'ADMIN' }
-        ];
+        const USER_STORAGE_KEY = 'antrian_desain_users_v2';
+        const USER_INIT_FLAG_KEY = 'antrian_desain_users_initialized_v2';
 
         const PRINT_STATUS_BADGES = [
             {
@@ -678,6 +726,14 @@
                 title: 'Mesin Cutting 3 (Falcon Procut)',
                 activeClass: 'bg-amber-500/25 text-amber-200 border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.5)] opacity-100',
                 dotActive: 'bg-amber-400 animate-pulse'
+            },
+            {
+                id: 'm4',
+                value: 'Mesin 4 (Fujifilm Revoria)',
+                shortLabel: 'M4 Revoria',
+                title: 'Mesin 4 (Fujifilm Revoria)',
+                activeClass: 'bg-emerald-500/25 text-emerald-200 border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.5)] opacity-100',
+                dotActive: 'bg-emerald-400 animate-pulse'
             }
         ];
 
@@ -688,26 +744,36 @@
                 badgeActive: 'px-2 py-0.5 bg-blue-500 text-white rounded-full text-[10px] font-bold animate-pulse',
                 cardActive: 'bg-slate-950/90 surface-muted border border-blue-500 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group animate-wave-glow',
                 barActive: 'absolute top-0 right-0 w-2 h-full bg-blue-500',
-                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-blue-500'
+                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-blue-500',
+                defaultIdleText: 'Mesin Siap Digunakan'
             },
             2: {
                 badgeActive: 'px-2 py-0.5 bg-purple-500 text-white rounded-full text-[10px] font-bold animate-pulse',
                 cardActive: 'bg-slate-950/90 surface-muted border border-purple-500 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group animate-wave-glow',
                 barActive: 'absolute top-0 right-0 w-2 h-full bg-purple-500',
-                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-purple-500'
+                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-purple-500',
+                defaultIdleText: 'Mesin Siap Digunakan'
             },
             3: {
                 badgeActive: 'px-2 py-0.5 bg-amber-500 text-white rounded-full text-[10px] font-bold animate-pulse',
                 cardActive: 'bg-slate-950/90 surface-muted border border-amber-500 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group animate-wave-glow',
                 barActive: 'absolute top-0 right-0 w-2 h-full bg-amber-500',
-                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-amber-500'
+                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-amber-500',
+                defaultIdleText: 'Mesin Siap Digunakan'
+            },
+            4: {
+                badgeActive: 'px-2 py-0.5 bg-emerald-500 text-white rounded-full text-[10px] font-bold animate-pulse',
+                cardActive: 'bg-slate-950/90 surface-muted border border-emerald-500 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group animate-wave-glow',
+                barActive: 'absolute top-0 right-0 w-2 h-full bg-emerald-500',
+                barStandby: 'absolute top-0 right-0 w-1.5 h-full bg-emerald-500',
+                defaultIdleText: 'Mesin Print Siap Digunakan'
             }
         };
 
         const state = {
             firebaseSyncInitialized: false,
             userList: [],
-            currentUser: 'FAHMI',
+            currentUser: '',
             activeChatDomain: 'print',
             printJobs: [],
             cuttingJobs: [],
@@ -715,23 +781,33 @@
             printChatList: [],
             cuttingChatList: [],
             printBriefingNotes: [],
+            machineMaintenance: { 1: false, 2: false, 3: false, 4: false },
             printTab: 'semua',
             activeKetKey: null,
             isDailySummaryOpen: false,
             isCuttingOutputOpen: false,
             isPrintAccumOpen: false,
-            activeMesinFilter: null
+            activeMesinFilter: null,
+            isHandPanMode: false
         };
 
         function normalizeUsers(raw) {
-            if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USERS.slice();
+            if (!Array.isArray(raw)) return [];
+            const seen = new Set();
             return raw.map(u => {
-                if (typeof u === 'string') return { name: u.trim().toUpperCase(), role: 'OPERATOR' };
+                if (!u) return null;
+                if (typeof u === 'string') {
+                    return { name: u.trim().toUpperCase(), role: 'OPERATOR' };
+                }
                 return {
                     name: String(u.name || '').trim().toUpperCase(),
                     role: String(u.role || 'OPERATOR').trim().toUpperCase()
                 };
-            }).filter(u => u.name);
+            }).filter(u => {
+                if (!u || !u.name || seen.has(u.name)) return false;
+                seen.add(u.name);
+                return true;
+            });
         }
 
         function safeCreateIcons() {
@@ -783,6 +859,10 @@
             return getFormattedDate(y);
         }
 
+        function getActiveActorName() {
+            return state.currentUser || 'ADMIN';
+        }
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
@@ -820,33 +900,134 @@
             applyThemeUI();
         }
 
-        function saveUserPrefs() {
-            localStorage.setItem('antrian_desain_user', state.currentUser);
-            localStorage.setItem('antrian_desain_current_user', state.currentUser);
-            localStorage.setItem('antrian_desain_users_v2', JSON.stringify(state.userList));
+        /* ================= HAND PAN TOOL (SHORTCUT KEYBOARD H) ================= */
+        function syncHandPanUI() {
+            document.documentElement.classList.toggle('hand-pan-mode', state.isHandPanMode);
+            const btn = document.getElementById('handToolToggleBtn');
+            const ind = document.getElementById('handToolIndicator');
+            if (btn) {
+                btn.className = state.isHandPanMode
+                    ? 'flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white border border-emerald-400 rounded-xl text-xs font-semibold shadow-lg transition cursor-pointer'
+                    : 'flex items-center gap-1.5 px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer';
+            }
+            if (ind) {
+                ind.classList.toggle('hidden', !state.isHandPanMode);
+                ind.classList.toggle('flex', state.isHandPanMode);
+            }
+            safeCreateIcons();
+        }
+
+        function toggleHandPanMode(forceState) {
+            state.isHandPanMode = typeof forceState === 'boolean' ? forceState : !state.isHandPanMode;
+            if (!state.isHandPanMode) {
+                document.documentElement.classList.remove('hand-pan-dragging');
+            }
+            syncHandPanUI();
+        }
+
+        function setupHandPanListeners() {
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let startWinX = 0;
+            let startWinY = 0;
+            let activeScrollEl = null;
+            let startElScrollLeft = 0;
+            let startElScrollTop = 0;
+
+            document.addEventListener('keydown', (e) => {
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+                const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+                if (isEditable) return;
+
+                if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'h' || e.key === 'H')) {
+                    e.preventDefault();
+                    toggleHandPanMode();
+                } else if (e.key === 'Escape' && state.isHandPanMode) {
+                    toggleHandPanMode(false);
+                }
+            });
+
+            document.addEventListener('mousedown', (e) => {
+                if (!state.isHandPanMode || e.button !== 0) return;
+                if (e.target.closest('button, a, input, select, textarea')) return;
+
+                e.preventDefault();
+                isDragging = true;
+                document.documentElement.classList.add('hand-pan-dragging');
+                startX = e.clientX;
+                startY = e.clientY;
+                startWinX = window.scrollX;
+                startWinY = window.scrollY;
+
+                const tableContainer = e.target.closest('#tableScrollContainer');
+                if (tableContainer && tableContainer.scrollWidth > tableContainer.clientWidth) {
+                    activeScrollEl = tableContainer;
+                    startElScrollLeft = tableContainer.scrollLeft;
+                    startElScrollTop = tableContainer.scrollTop;
+                } else {
+                    activeScrollEl = null;
+                }
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging || !state.isHandPanMode) return;
+                e.preventDefault();
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                if (activeScrollEl) {
+                    activeScrollEl.scrollLeft = startElScrollLeft - dx;
+                }
+                window.scrollTo(startWinX - dx, startWinY - dy);
+            });
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                activeScrollEl = null;
+                document.documentElement.classList.remove('hand-pan-dragging');
+            };
+
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('blur', endDrag);
+        }
+
+        /* ================= MANAJEMEN USER (DEFAULT KOSONG & PERMANEN) ================= */
+        function saveUserPrefs(syncCloud = true) {
+            localStorage.setItem(USER_INIT_FLAG_KEY, '1');
+            localStorage.setItem('antrian_desain_user', state.currentUser || '');
+            localStorage.setItem('antrian_desain_current_user', state.currentUser || '');
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(state.userList));
             localStorage.setItem('antrian_desain_users', JSON.stringify(state.userList));
-            if (window.isFirebaseActive && window.db && window.firebaseRefs) {
+            if (syncCloud && window.isFirebaseActive && window.db && window.firebaseRefs) {
                 const { ref, set } = window.firebaseRefs;
-                set(ref(window.db, 'flowvyn_shared_users'), state.userList).catch((err) => console.error(err));
+                set(ref(window.db, 'flowvyn_shared_users'), state.userList.length > 0 ? state.userList : null)
+                    .catch((err) => console.error('Gagal simpan user ke Firebase:', err));
             }
         }
 
         function setupUserDropdowns() {
-            if (!state.userList.some(u => u.name === state.currentUser) && state.userList.length > 0) {
-                state.currentUser = state.userList[0].name;
-                saveUserPrefs();
+            if (!state.userList.some(u => u.name === state.currentUser)) {
+                state.currentUser = state.userList.length > 0 ? state.userList[0].name : '';
             }
 
             const selectCurr = document.getElementById('currentUserSelect');
             if (selectCurr) {
-                selectCurr.innerHTML = state.userList
-                    .map(u => `<option value="${escapeAttr(u.name)}" ${state.currentUser === u.name ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.role)})</option>`)
-                    .join('');
+                if (state.userList.length === 0) {
+                    selectCurr.innerHTML = `<option value="">(Belum ada user)</option>`;
+                } else {
+                    selectCurr.innerHTML = state.userList
+                        .map(u => `<option value="${escapeAttr(u.name)}" ${state.currentUser === u.name ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.role)})</option>`)
+                        .join('');
+                }
             }
 
             const ops = state.userList.filter(u => u.role === 'OPERATOR').map(u => u.name);
             const candidates = ops.length > 0 ? ops : state.userList.map(u => u.name);
-            const opOptionsHtml = candidates.map(op => `<option value="${escapeAttr(op)}">${escapeHtml(op)}</option>`).join('');
+            const opOptionsHtml = candidates.length > 0
+                ? `<option value="">-- Pilih Operator --</option>` + candidates.map(op => `<option value="${escapeAttr(op)}">${escapeHtml(op)}</option>`).join('')
+                : `<option value="">(Belum ada operator)</option>`;
 
             const selectOpPrint = document.getElementById('inputOpPrint');
             if (selectOpPrint) selectOpPrint.innerHTML = opOptionsHtml;
@@ -857,8 +1038,8 @@
 
         function switchUser(newUserName) {
             state.currentUser = newUserName;
-            saveUserPrefs();
-            showToast(`Beralih akun ke: ${state.currentUser}`);
+            saveUserPrefs(false);
+            if (newUserName) showToast(`Beralih akun ke: ${state.currentUser}`);
             renderUnifiedTable();
             renderFloatingChatMessages();
         }
@@ -883,7 +1064,7 @@
             const container = document.getElementById('manageUserListDisplay');
             if (!container) return;
             if (!state.userList || state.userList.length === 0) {
-                container.innerHTML = '<p class="text-xs text-slate-500 italic py-2 text-center">Belum ada user terdaftar.</p>';
+                container.innerHTML = '<p class="text-xs text-slate-500 italic py-2 text-center">Belum ada user terdaftar. Silakan tambah user baru di atas.</p>';
                 return;
             }
             container.innerHTML = state.userList.map((u, idx) => {
@@ -919,18 +1100,18 @@
 
             state.userList.push({ name, role });
             if (!state.currentUser) state.currentUser = name;
-            saveUserPrefs();
+            saveUserPrefs(true);
             setupUserDropdowns();
             renderManageUserList();
             renderUnifiedTable();
             nameInput.value = '';
-            showToast(`User ${name} (${role}) ditambahkan!`);
+            showToast(`User ${name} (${role}) tersimpan permanen!`);
         }
 
         function changeUserRole(index, newRole) {
             if (!state.userList[index]) return;
             state.userList[index].role = newRole;
-            saveUserPrefs();
+            saveUserPrefs(true);
             setupUserDropdowns();
             renderManageUserList();
             renderUnifiedTable();
@@ -945,7 +1126,7 @@
                 if (state.currentUser === target.name) {
                     state.currentUser = state.userList[0] ? state.userList[0].name : '';
                 }
-                saveUserPrefs();
+                saveUserPrefs(true);
                 setupUserDropdowns();
                 renderManageUserList();
                 renderUnifiedTable();
@@ -953,6 +1134,35 @@
             }
         }
 
+        /* ================= STATUS MAINTENANCE 4 MESIN ================= */
+        function saveMachineMaintenance() {
+            localStorage.setItem('flowvyn_machine_maintenance', JSON.stringify(state.machineMaintenance));
+            if (window.isFirebaseActive && window.db && window.firebaseRefs) {
+                const { ref, set } = window.firebaseRefs;
+                set(ref(window.db, 'flowvyn_machine_maintenance'), state.machineMaintenance)
+                    .catch((err) => console.error(err));
+            }
+        }
+
+        function toggleMachineMaintenance(idx) {
+            state.machineMaintenance[idx] = !state.machineMaintenance[idx];
+            saveMachineMaintenance();
+            updateMesinBadgesAndSummary();
+            const names = {
+                1: 'M1 Innovatec',
+                2: 'M2 Falcon Procut',
+                3: 'M3 Falcon Procut',
+                4: 'M4 Fujifilm Revoria'
+            };
+            showToast(
+                state.machineMaintenance[idx]
+                    ? `${names[idx]} diset ke status MAINTENANCE`
+                    : `${names[idx]} selesai maintenance (Siap digunakan)`,
+                state.machineMaintenance[idx] ? 'info' : 'success'
+            );
+        }
+
+        /* ================= CHAT FLOATING ================= */
         function setActiveChatDomain(domain, prefillJobName = '') {
             state.activeChatDomain = domain === 'cutting' ? 'cutting' : 'print';
             const btnPrint = document.getElementById('chatTabPrint');
@@ -1015,7 +1225,7 @@
             }
 
             container.innerHTML = list.map(chat => {
-                const isMe = chat.sender === state.currentUser;
+                const isMe = chat.sender === getActiveActorName();
                 return `
                     <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
                         <div class="max-w-[85%] p-2.5 rounded-xl border ${isMe ? 'bg-emerald-950/80 border-emerald-800/80 text-emerald-100' : 'bg-slate-950 border-slate-800 text-slate-200'}">
@@ -1053,7 +1263,7 @@
             const inputEl = document.getElementById('inputFloatingChatText');
             const text = (inputEl ? inputEl.value : '').trim();
             if (!text) return;
-            const msg = { sender: state.currentUser, text, time: getFormattedTime() };
+            const msg = { sender: getActiveActorName(), text, time: getFormattedTime() };
             if (state.activeChatDomain === 'cutting') appendCuttingChatMessage(msg);
             else appendPrintChatMessage(msg);
             if (inputEl) inputEl.value = '';
@@ -1089,6 +1299,7 @@
             if (event.key === 'Enter') sendActiveFloatingChat();
         }
 
+        /* ================= NORMALISASI & CLOUD SYNC JOB ================= */
         function extractJumlahLembar(keterangan = '', existingQty = null) {
             if (existingQty !== null && existingQty !== undefined && existingQty !== '' && !isNaN(Number(existingQty))) {
                 return Math.max(0, parseInt(existingQty, 10));
@@ -1208,7 +1419,7 @@
                 sourcePrintKey: row.printJob.key,
                 keterangan: row.printJob.keterangan || '',
                 sumberDesain: row.printJob.sumberDesain || '',
-                operator: row.printJob.operator || state.currentUser,
+                operator: row.printJob.operator || state.currentUser || '',
                 mesin: row.printJob.mesinTujuan || 'Mesin Cutting 1 (Innovatec)',
                 mesinConfirmed: true,
                 status: 'ANTRIAN',
@@ -1260,7 +1471,7 @@
 
         function hitungStatistikCuttingHariIni() {
             const todayStr = getFormattedDate();
-            let totalLembar = 0, totalReject = 0, m1Lembar = 0, m2Lembar = 0, m3Lembar = 0;
+            let totalLembar = 0, totalReject = 0, m1Lembar = 0, m2Lembar = 0, m3Lembar = 0, m4Lembar = 0;
 
             state.cuttingJobs.forEach(job => {
                 const qty = Number(job.jumlahLembar || 0);
@@ -1269,59 +1480,101 @@
                 const isToday = jobDate === todayStr || (!job.waktuSelesai && !job.waktuMasuk && job.status === 'SELESAI');
 
                 if (job.status === 'SELESAI' && isToday) {
-                    totalLembar += qty;
                     const m = (job.mesin || '');
-                    if (m.includes('2')) m2Lembar += qty;
-                    else if (m.includes('3')) m3Lembar += qty;
-                    else m1Lembar += qty;
+                    if (m.includes('Revoria')) {
+                        m4Lembar += qty;
+                    } else {
+                        totalLembar += qty;
+                        if (m.includes('2')) m2Lembar += qty;
+                        else if (m.includes('3')) m3Lembar += qty;
+                        else m1Lembar += qty;
+                    }
                 }
                 if (isToday && rej > 0) totalReject += rej;
             });
 
-            return { totalLembar, totalReject, m1Lembar, m2Lembar, m3Lembar };
+            return { totalLembar, totalReject, m1Lembar, m2Lembar, m3Lembar, m4Lembar };
+        }
+
+        function isMesinAssigned(row, keyword) {
+            const mCut = (row.cuttingJob && row.cuttingJob.mesin) ? row.cuttingJob.mesin : '';
+            const mPrint = (row.printJob && row.printJob.mesinTujuan) ? row.printJob.mesinTujuan : '';
+            const m = mCut || mPrint || 'Mesin Cutting 1 (Innovatec)';
+            if (keyword === 'Innovatec') return m.includes('Innovatec');
+            if (keyword === 'Mesin Cutting 2') return m.includes('Mesin Cutting 2');
+            if (keyword === 'Mesin Cutting 3') return m.includes('Mesin Cutting 3');
+            if (keyword === 'Revoria') return m.includes('Revoria');
+            return false;
+        }
+
+        function isRowRunningOnMesin(row, keyword) {
+            if (!isMesinAssigned(row, keyword)) return false;
+            const pRunning = row.printJob && row.printJob.status === 'PROSES';
+            const cRunning = row.cuttingJob && row.cuttingJob.status === 'PROSES';
+            return Boolean(pRunning || cRunning);
         }
 
         function updateMesinBadgesAndSummary() {
-            const active1 = state.cuttingJobs.find(j => (j.mesin || '').includes('Innovatec') && j.status === 'PROSES');
-            const active2 = state.cuttingJobs.find(j => (j.mesin || '').includes('Mesin Cutting 2') && j.status === 'PROSES');
-            const active3 = state.cuttingJobs.find(j => (j.mesin || '').includes('Mesin Cutting 3') && j.status === 'PROSES');
+            const rows = buildUnifiedRows();
+            const active1 = rows.find(r => isRowRunningOnMesin(r, 'Innovatec'));
+            const active2 = rows.find(r => isRowRunningOnMesin(r, 'Mesin Cutting 2'));
+            const active3 = rows.find(r => isRowRunningOnMesin(r, 'Mesin Cutting 3'));
+            const active4 = rows.find(r => isRowRunningOnMesin(r, 'Revoria'));
 
-            const setCard = (idx, active) => {
+            const setCard = (idx, activeRow) => {
                 const badge = document.getElementById(`badgeMesin${idx}`);
                 const card = document.getElementById(`cardMesin${idx}`);
                 const bar = document.getElementById(`barMesin${idx}`);
                 const info = document.getElementById(`infoMesin${idx}`);
+                const maintBtn = document.getElementById(`maintBtnMesin${idx}`);
                 const theme = MACHINE_THEMES[idx];
+                const isMaint = Boolean(state.machineMaintenance[idx]);
                 if (!badge || !card || !bar || !info || !theme) return;
-                if (active) {
+
+                if (maintBtn) {
+                    maintBtn.className = isMaint
+                        ? 'px-1.5 py-0.5 bg-rose-500/25 text-rose-300 border border-rose-500/60 rounded-md text-[10px] font-semibold transition cursor-pointer'
+                        : 'px-1.5 py-0.5 bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 rounded-md text-[10px] font-semibold transition cursor-pointer';
+                }
+
+                if (isMaint) {
+                    badge.innerText = 'MAINTENANCE';
+                    badge.className = 'px-2 py-0.5 bg-rose-500/20 text-rose-300 border border-rose-500/50 rounded-full text-[10px] font-bold';
+                    card.className = 'bg-rose-950/20 surface-muted hover:bg-rose-950/30 border border-rose-500/60 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group';
+                    bar.className = 'absolute top-0 right-0 w-2 h-full bg-rose-500';
+                    info.innerText = 'Sedang Maintenance / Perawatan';
+                } else if (activeRow) {
                     badge.innerText = 'RUNNING';
                     badge.className = theme.badgeActive;
                     card.className = theme.cardActive;
                     bar.className = theme.barActive;
-                    info.innerText = active.keterangan || 'Sedang memotong';
+                    info.innerText = activeRow.keterangan || (idx === 4 ? 'Sedang mencetak' : 'Sedang memotong');
                 } else {
                     badge.innerText = 'Standby';
                     badge.className = 'px-2 py-0.5 bg-slate-800 text-slate-300 rounded-full text-[10px] font-semibold';
                     card.className = 'bg-slate-950/70 surface-muted hover:bg-slate-900 border border-slate-800 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group';
                     bar.className = theme.barStandby;
-                    info.innerText = 'Mesin Siap Digunakan';
+                    info.innerText = theme.defaultIdleText;
                 }
             };
 
             setCard(1, active1);
             setCard(2, active2);
             setCard(3, active3);
+            setCard(4, active4);
 
             const todayStats = hitungStatistikCuttingHariIni();
             const statLembarEl = document.getElementById('cuttingLembarHariIni');
             const sumM1 = document.getElementById('summaryCutM1');
             const sumM2 = document.getElementById('summaryCutM2');
             const sumM3 = document.getElementById('summaryCutM3');
+            const sumM4 = document.getElementById('summaryPrintM4');
             const statRejectBadge = document.getElementById('cuttingRejectTodayBadge');
             if (statLembarEl) statLembarEl.innerText = todayStats.totalLembar.toLocaleString('id-ID');
             if (sumM1) sumM1.innerText = todayStats.m1Lembar.toLocaleString('id-ID');
             if (sumM2) sumM2.innerText = todayStats.m2Lembar.toLocaleString('id-ID');
             if (sumM3) sumM3.innerText = todayStats.m3Lembar.toLocaleString('id-ID');
+            if (sumM4) sumM4.innerText = todayStats.m4Lembar.toLocaleString('id-ID');
             if (statRejectBadge) {
                 if (todayStats.totalReject > 0) {
                     statRejectBadge.classList.remove('hidden');
@@ -1333,9 +1586,11 @@
             const t1 = document.getElementById('todayMesin1');
             const t2 = document.getElementById('todayMesin2');
             const t3 = document.getElementById('todayMesin3');
+            const t4 = document.getElementById('todayMesin4');
             if (t1) t1.innerText = `${todayStats.m1Lembar} lbr`;
             if (t2) t2.innerText = `${todayStats.m2Lembar} lbr`;
             if (t3) t3.innerText = `${todayStats.m3Lembar} lbr`;
+            if (t4) t4.innerText = `${todayStats.m4Lembar} lbr`;
             syncCuttingOutputEye();
         }
 
@@ -1355,16 +1610,19 @@
         function resolveMesinIndex(mesinVal = '') {
             const exact = MACHINE_BADGE_LIST.findIndex(m => m.value === mesinVal);
             if (exact !== -1) return exact;
+            if (mesinVal.includes('Revoria') || mesinVal.includes('4')) return 3;
             if (mesinVal.includes('2')) return 1;
             if (mesinVal.includes('3')) return 2;
             return 0;
         }
 
-        function getMesinTujuanBadgesHtml(rowId, cuttingJob) {
+        function getMesinTujuanBadgesHtml(rowId, cuttingJob, printJob) {
             const safeId = escapeAttr(rowId);
-            const mesinVal = cuttingJob ? (cuttingJob.mesin || '') : '';
+            const mesinVal = (cuttingJob && cuttingJob.mesin)
+                ? cuttingJob.mesin
+                : ((printJob && printJob.mesinTujuan) ? printJob.mesinTujuan : '');
             const activeIdx = resolveMesinIndex(mesinVal);
-            const isLit = Boolean(cuttingJob && (cuttingJob.mesinConfirmed || cuttingJob.mesin));
+            const isLit = Boolean((cuttingJob && (cuttingJob.mesinConfirmed || cuttingJob.mesin)) || (printJob && printJob.mesinTujuan));
 
             return `
                 <div class="inline-flex items-center gap-1 flex-nowrap">
@@ -1392,8 +1650,15 @@
             cutJob.mesin = mesinValue;
             cutJob.mesinConfirmed = true;
             saveCuttingJobToCloud(cutJob);
+
+            const row = state.unifiedRows.find(r => r.rowId === String(rowId));
+            if (row && row.printJob && !row.printJob._isCuttingOnly) {
+                row.printJob.mesinTujuan = mesinValue;
+                savePrintJobToCloud(row.printJob);
+            }
+
             renderUnifiedTable();
-            showToast(`Mesin tujuan cutting: ${mesinValue}`);
+            showToast(`Mesin tujuan: ${mesinValue}`);
         }
 
         function updateRowCuttingOperator(rowId, opName) {
@@ -1412,7 +1677,7 @@
                 list.unshift(cleanSelected);
             }
             if (list.length === 0) {
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-400 border border-slate-700/80 text-[10px] font-semibold">-</span>`;
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-500 border border-slate-700/80 text-[10px] italic">Kosong</span>`;
             }
 
             const activeCls = domain === 'cutting'
@@ -1443,14 +1708,14 @@
             const norm = normalizeStatusValue(status);
             const activeVal = norm === 'CONFIRM' ? 'PROSES' : norm;
             return `
-                <div class="inline-flex items-center gap-1.5 flex-nowrap">
+                <div class="inline-flex items-center gap-1 flex-nowrap">
                     ${CUTTING_STATUS_BADGES.map(b => {
                         const isActive = b.value === activeVal;
                         const btnStyle = isActive ? b.activeClass : DIM_BADGE_CLASS;
                         return `
                             <button type="button"
                                 onclick="selectRowCuttingStatus('${safeId}', '${escapeAttr(b.value)}')"
-                                class="inline-flex items-center justify-center px-2.5 py-1 rounded-xl border text-[11px] font-semibold whitespace-nowrap transition cursor-pointer active:scale-95 ${btnStyle}"
+                                class="inline-flex items-center justify-center px-2 py-1 rounded-xl border text-[11px] font-semibold whitespace-nowrap transition cursor-pointer active:scale-95 ${btnStyle}"
                                 title="Set Status Cutting: ${escapeAttr(b.label)}"
                             >
                                 <span>${escapeHtml(b.label)}</span>
@@ -1859,14 +2124,14 @@
             const norm = normalizeStatusValue(status);
             const activeVal = norm === 'CONFIRM' ? 'PROSES' : norm;
             return `
-                <div class="inline-flex items-center gap-1.5 flex-nowrap">
+                <div class="inline-flex items-center gap-1 flex-nowrap">
                     ${PRINT_STATUS_BADGES.map(b => {
                         const isActive = b.value === activeVal;
                         const btnStyle = isActive ? b.activeClass : DIM_BADGE_CLASS;
                         return `
                             <button type="button"
                                 onclick="selectPrintStatusBadge('${safeKey}', '${escapeAttr(b.value)}')"
-                                class="inline-flex items-center justify-center px-2.5 py-1 rounded-xl border text-[11px] font-semibold whitespace-nowrap transition cursor-pointer active:scale-95 ${btnStyle}"
+                                class="inline-flex items-center justify-center px-2 py-1 rounded-xl border text-[11px] font-semibold whitespace-nowrap transition cursor-pointer active:scale-95 ${btnStyle}"
                                 title="Set Status Print: ${escapeAttr(b.label)}"
                             >
                                 <span>${escapeHtml(b.label)}</span>
@@ -1933,7 +2198,7 @@
                     sourcePrintKey: job.key,
                     keterangan: job.keterangan || '',
                     sumberDesain: job.sumberDesain || '',
-                    operator: job.operator || state.currentUser,
+                    operator: job.operator || state.currentUser || '',
                     mesin: job.mesinTujuan || 'Mesin Cutting 1 (Innovatec)',
                     mesinConfirmed: true,
                     status: 'PROSES',
@@ -1973,7 +2238,7 @@
                 deskripsi: job.keterangan || '',
                 keterangan: job.keterangan || '',
                 catatan: job.catatan || '',
-                operator: job.operator || state.currentUser,
+                operator: job.operator || state.currentUser || '',
                 finishingStatus: 'Antrian Finishing',
                 status: 'ANTRIAN',
                 waktuMasuk: nowDate,
@@ -2079,14 +2344,14 @@
         function simpanJobPrintManual(event) {
             event.preventDefault();
             const keterangan = document.getElementById('printInputKeterangan').value.trim();
-            const operator = document.getElementById('inputOpPrint').value;
+            const operator = (document.getElementById('inputOpPrint').value || '').trim();
             const mesinTujuan = document.getElementById('printInputMesinCutting')?.value || 'Mesin Cutting 1 (Innovatec)';
             const catatan = document.getElementById('printInputCatatan').value.trim();
             if (!keterangan) return;
 
             if (catatan) {
                 appendPrintChatMessage({
-                    sender: state.currentUser,
+                    sender: getActiveActorName(),
                     text: `[Job Print: ${keterangan}] ${catatan}`,
                     time: getFormattedTime()
                 });
@@ -2152,13 +2417,13 @@
             event.preventDefault();
             const keterangan = document.getElementById('cuttingInputKeterangan').value.trim();
             const mesin = document.getElementById('inputMesin').value;
-            const operator = document.getElementById('inputOpCutting').value;
+            const operator = (document.getElementById('inputOpCutting').value || '').trim();
             const catatan = document.getElementById('cuttingInputCatatan').value.trim();
             if (!keterangan) return;
 
             if (catatan) {
                 appendCuttingChatMessage({
-                    sender: state.currentUser,
+                    sender: getActiveActorName(),
                     text: `[Cutting: ${keterangan} | ${mesin}] ${catatan}`,
                     time: getFormattedTime()
                 });
@@ -2375,7 +2640,7 @@
             const now = new Date();
             const sub = document.getElementById('briefingDateSub');
             if (sub) {
-                sub.innerText = `Tanggal: ${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • Petugas: ${state.currentUser}`;
+                sub.innerText = `Tanggal: ${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • Petugas: ${getActiveActorName()}`;
             }
             document.getElementById('briefingCountAntrian').innerText = state.printJobs.filter(j => j.status === 'ANTRIAN').length;
             document.getElementById('briefingCountProses').innerText = state.printJobs.filter(j => j.status === 'PROSES').length;
@@ -2404,7 +2669,7 @@
             container.innerHTML = state.printBriefingNotes.map(item => `
                 <div class="bg-slate-950/80 surface-muted border border-slate-800 rounded-xl p-2.5 space-y-1">
                     <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-                        <span class="font-bold text-amber-400">${escapeHtml(item.author || state.currentUser)}</span>
+                        <span class="font-bold text-amber-400">${escapeHtml(item.author || getActiveActorName())}</span>
                         <span>${escapeHtml(item.date || '')} ${escapeHtml(item.time || '')}</span>
                     </div>
                     <p class="text-xs text-slate-200 whitespace-pre-line">${escapeHtml(item.note || '')}</p>
@@ -2420,7 +2685,7 @@
 
             const entry = {
                 id: 'BRF-' + Date.now(),
-                author: state.currentUser,
+                author: getActiveActorName(),
                 date: getFormattedDate(),
                 time: getFormattedTime(),
                 note
@@ -2434,7 +2699,7 @@
             }
 
             appendPrintChatMessage({
-                sender: state.currentUser,
+                sender: getActiveActorName(),
                 text: `[BRIEFING PRINT] ${note}`,
                 time: getFormattedTime()
             });
@@ -2475,6 +2740,7 @@
             if (state.activeMesinFilter) {
                 filtered = filtered.filter(row => {
                     const m = (row.cuttingJob && row.cuttingJob.mesin) ? row.cuttingJob.mesin : (row.printJob.mesinTujuan || '');
+                    if (state.activeMesinFilter.includes('Revoria')) return m.includes('Revoria');
                     if (state.activeMesinFilter.includes('Innovatec')) return m.includes('Innovatec');
                     if (state.activeMesinFilter.includes('2')) return m.includes('Mesin Cutting 2');
                     if (state.activeMesinFilter.includes('3')) return m.includes('Mesin Cutting 3');
@@ -2577,8 +2843,8 @@
 
                 return `
                     <tr class="hover:bg-slate-900/60 transition">
-                        <td class="px-3 py-3.5 font-mono text-slate-500">${index + 1}</td>
-                        <td class="px-3 py-3.5 min-w-[230px] max-w-[320px] font-medium text-white modal-title">
+                        <td class="px-2.5 py-3 font-mono text-slate-500">${index + 1}</td>
+                        <td class="px-2.5 py-3 min-w-[180px] max-w-[250px] font-medium text-white modal-title">
                             <div class="flex items-center gap-1.5">
                                 <input
                                     type="text"
@@ -2596,7 +2862,7 @@
                             </div>
                             ${row.sumberDesain ? `<div class="text-[10px] text-emerald-400 font-mono mt-0.5 px-2">Ref: ${escapeHtml(row.sumberDesain)}</div>` : ''}
                         </td>
-                        <td class="px-3 py-3.5 min-w-[220px]">
+                        <td class="px-2.5 py-3 min-w-[165px]">
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-[10px] font-semibold text-slate-400 w-11 shrink-0">print :</span>
@@ -2608,8 +2874,8 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="px-3 py-3.5">${pBadgesHtml}</td>
-                        <td class="px-3 py-3.5 font-mono text-[11px] whitespace-nowrap">
+                        <td class="px-2.5 py-3">${pBadgesHtml}</td>
+                        <td class="px-2.5 py-3 font-mono text-[11px] whitespace-nowrap">
                             <div class="text-slate-300 font-semibold">${escapeHtml(masukInfo.tanggalStr)}</div>
                             ${masukInfo.jamRealtimeStr
                                 ? `<div class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[10px] font-semibold">
@@ -2619,26 +2885,26 @@
                                 : `<div class="mt-0.5 text-[10px] text-slate-500">Realtime: -</div>`
                             }
                         </td>
-                        <td class="px-3 py-3.5 text-[11px] font-mono whitespace-nowrap">
+                        <td class="px-2.5 py-3 text-[11px] font-mono whitespace-nowrap">
                             <div class="text-blue-400 cursor-pointer hover:underline" onclick="togglePrintTime('${safePrintKey}', 'jamMulai')">Mulai: ${escapeHtml(pJamMulai)}</div>
                             <div class="text-emerald-400 cursor-pointer hover:underline mt-0.5" onclick="togglePrintTime('${safePrintKey}', 'jamSelesai')">Selesai: ${escapeHtml(pJamSelesai)}</div>
                         </td>
-                        <td class="px-3 py-3.5">${getMesinTujuanBadgesHtml(safeRowId, cj)}</td>
-                        <td class="px-3 py-3.5">${cBadgesHtml}</td>
-                        <td class="px-3 py-3.5 text-[11px] font-mono whitespace-nowrap">
+                        <td class="px-2.5 py-3">${getMesinTujuanBadgesHtml(safeRowId, cj, pj)}</td>
+                        <td class="px-2.5 py-3">${cBadgesHtml}</td>
+                        <td class="px-2.5 py-3 text-[11px] font-mono whitespace-nowrap">
                             <div class="text-indigo-400 cursor-pointer hover:underline" onclick="toggleRowCuttingTime('${safeRowId}', 'jamMulai')">Mulai: ${escapeHtml(cJamMulai)}</div>
                             <div class="text-emerald-400 cursor-pointer hover:underline mt-0.5" onclick="toggleRowCuttingTime('${safeRowId}', 'jamSelesai')">Selesai: ${escapeHtml(cJamSelesai)}</div>
                             <div class="mt-1 text-[10px] text-slate-400">
                                 Aktual: <span class="text-amber-300 font-semibold">${escapeHtml(cDurasi)}</span>
                             </div>
                         </td>
-                        <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                        <td class="px-2.5 py-3 text-center whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
                                 <button type="button" data-job-name="${safeKet}" onclick="setActiveChatDomain('print', this.dataset.jobName)" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-lg text-[10px] font-semibold cursor-pointer">Print</button>
                                 <button type="button" data-job-name="${safeKet}" onclick="setActiveChatDomain('cutting', this.dataset.jobName)" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-lg text-[10px] font-semibold cursor-pointer">Cut</button>
                             </div>
                         </td>
-                        <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                        <td class="px-2.5 py-3 text-center whitespace-nowrap">
                             <div class="inline-flex flex-wrap items-center justify-center gap-1">
                                 <button type="button" onclick="teruskanKeProduksiFinishing('${safePrintKey}')" class="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-lg text-[10px] font-semibold transition cursor-pointer" title="Teruskan ke Produksi & Finishing">&rarr; Fin</button>
                                 <button type="button" onclick="copyPrintKeteranganByKey('${safePrintKey}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[10px] transition cursor-pointer" title="Salin Keterangan">Salin</button>
@@ -2661,10 +2927,31 @@
 
             onValue(ref(window.db, 'flowvyn_shared_users'), (snapshot) => {
                 if (snapshot.exists()) {
-                    state.userList = normalizeUsers(snapshot.val());
-                    localStorage.setItem('antrian_desain_users_v2', JSON.stringify(state.userList));
+                    const remoteUsers = normalizeUsers(snapshot.val());
+                    state.userList = remoteUsers;
+                    localStorage.setItem(USER_INIT_FLAG_KEY, '1');
+                    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(state.userList));
                     setupUserDropdowns();
+                    renderManageUserList();
                     renderUnifiedTable();
+                } else {
+                    if (state.userList.length > 0) {
+                        saveUserPrefs(true);
+                    }
+                }
+            });
+
+            onValue(ref(window.db, 'flowvyn_machine_maintenance'), (snapshot) => {
+                if (snapshot.exists()) {
+                    const val = snapshot.val() || {};
+                    state.machineMaintenance = {
+                        1: Boolean(val[1]),
+                        2: Boolean(val[2]),
+                        3: Boolean(val[3]),
+                        4: Boolean(val[4])
+                    };
+                    localStorage.setItem('flowvyn_machine_maintenance', JSON.stringify(state.machineMaintenance));
+                    updateMesinBadgesAndSummary();
                 }
             });
 
@@ -2745,19 +3032,29 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
-            state.userList = normalizeUsers(
-                JSON.parse(localStorage.getItem('antrian_desain_users_v2') || localStorage.getItem('antrian_desain_users') || 'null')
-            );
+            const isInitialized = localStorage.getItem(USER_INIT_FLAG_KEY) === '1';
+            if (isInitialized) {
+                const storedRaw = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || '[]');
+                state.userList = normalizeUsers(storedRaw);
+            } else {
+                state.userList = [];
+                localStorage.setItem(USER_INIT_FLAG_KEY, '1');
+                localStorage.setItem(USER_STORAGE_KEY, '[]');
+            }
+
             state.currentUser =
                 localStorage.getItem('antrian_desain_user') ||
                 localStorage.getItem('antrian_desain_current_user') ||
-                (state.userList[0] ? state.userList[0].name : 'FAHMI');
+                (state.userList[0] ? state.userList[0].name : '');
 
-            const sessionUser = (sessionStorage.getItem('rgi_user_name') || '').trim().toUpperCase();
-            if (sessionUser && !state.userList.some(u => u.name === sessionUser)) {
-                state.userList.unshift({ name: sessionUser, role: 'ADMIN' });
-                state.currentUser = sessionUser;
-                saveUserPrefs();
+            const savedMaint = JSON.parse(localStorage.getItem('flowvyn_machine_maintenance') || 'null');
+            if (savedMaint && typeof savedMaint === 'object') {
+                state.machineMaintenance = {
+                    1: Boolean(savedMaint[1]),
+                    2: Boolean(savedMaint[2]),
+                    3: Boolean(savedMaint[3]),
+                    4: Boolean(savedMaint[4])
+                };
             }
 
             const rawPrint = JSON.parse(localStorage.getItem('flowvyn_print_jobs') || '[]');
@@ -2795,6 +3092,7 @@
                 }
             });
 
+            setupHandPanListeners();
             applyThemeUI();
             setupUserDropdowns();
             renderUnifiedTable();
@@ -2823,6 +3121,8 @@
         Object.assign(window, {
             switchUser,
             toggleThemeMode,
+            toggleHandPanMode,
+            toggleMachineMaintenance,
             openUserManageModal,
             closeUserManageModal,
             saveNewUserManage,
