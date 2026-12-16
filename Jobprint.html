@@ -394,15 +394,12 @@
             <table class="w-full text-xs text-left text-slate-300">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
-                        <th class="py-2.5 px-2.5">No</th>
-                        <th class="py-2.5 px-2.5">Keterangan / Job</th>
+                        <th class="py-2.5 px-2.5 w-10">No</th>
+                        <th class="py-2.5 px-2.5">Keterangan / Job &amp; Waktu Masuk</th>
                         <th class="py-2.5 px-2.5">Operator</th>
-                        <th class="py-2.5 px-2.5">Status Print</th>
-                        <th class="py-2.5 px-2.5">Waktu Masuk</th>
-                        <th class="py-2.5 px-2.5">Mulai &amp; Selesai Print</th>
+                        <th class="py-2.5 px-2.5">Alur Print (Status &amp; Waktu)</th>
                         <th class="py-2.5 px-2.5">Mesin Tujuan</th>
-                        <th class="py-2.5 px-2.5">Status Cutting</th>
-                        <th class="py-2.5 px-2.5">Mulai &amp; Selesai Cutting</th>
+                        <th class="py-2.5 px-2.5">Alur Cutting (Status &amp; Waktu)</th>
                         <th class="py-2.5 px-2.5 text-center">Diskusi</th>
                         <th class="py-2.5 px-2.5 text-center">Aksi</th>
                     </tr>
@@ -1625,7 +1622,7 @@
             const isLit = Boolean((cuttingJob && (cuttingJob.mesinConfirmed || cuttingJob.mesin)) || (printJob && printJob.mesinTujuan));
 
             return `
-                <div class="inline-flex items-center gap-1 flex-nowrap">
+                <div class="grid grid-cols-2 gap-1 min-w-[175px]">
                     ${MACHINE_BADGE_LIST.map((m, idx) => {
                         const litThis = isLit && idx === activeIdx;
                         const btnStyle = litThis ? m.activeClass : DIM_BADGE_CLASS;
@@ -2767,7 +2764,7 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="11" class="text-center py-12 text-slate-500">
+                        <td colspan="8" class="text-center py-12 text-slate-500">
                             ${state.printTab === 'semua' ? 'Belum ada antrian aktif.' : 'Belum ada laporan selesai.'}
                         </td>
                     </tr>`;
@@ -2842,9 +2839,9 @@
                 const masukInfo = formatWaktuMasukRealtime(row, pj, cj);
 
                 return `
-                    <tr class="hover:bg-slate-900/60 transition">
+                    <tr class="hover:bg-slate-900/60 transition align-top">
                         <td class="px-2.5 py-3 font-mono text-slate-500">${index + 1}</td>
-                        <td class="px-2.5 py-3 min-w-[180px] max-w-[250px] font-medium text-white modal-title">
+                        <td class="px-2.5 py-3 min-w-[200px] max-w-[260px] font-medium text-white modal-title">
                             <div class="flex items-center gap-1.5">
                                 <input
                                     type="text"
@@ -2860,7 +2857,17 @@
                                     title="Lihat / Edit / Salin Keterangan"
                                 >&#128065;</button>
                             </div>
-                            ${row.sumberDesain ? `<div class="text-[10px] text-emerald-400 font-mono mt-0.5 px-2">Ref: ${escapeHtml(row.sumberDesain)}</div>` : ''}
+                            <div class="mt-1.5 px-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                                <span class="text-slate-400">Masuk: <strong class="text-slate-300">${escapeHtml(masukInfo.tanggalStr)}</strong></span>
+                                ${masukInfo.jamRealtimeStr
+                                    ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-semibold">
+                                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                           <span>${escapeHtml(masukInfo.jamRealtimeStr)}</span>
+                                       </span>`
+                                    : ''
+                                }
+                                ${row.sumberDesain ? `<span class="text-emerald-400">• Ref: ${escapeHtml(row.sumberDesain)}</span>` : ''}
+                            </div>
                         </td>
                         <td class="px-2.5 py-3 min-w-[165px]">
                             <div class="space-y-1.5">
@@ -2874,28 +2881,27 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="px-2.5 py-3">${pBadgesHtml}</td>
-                        <td class="px-2.5 py-3 font-mono text-[11px] whitespace-nowrap">
-                            <div class="text-slate-300 font-semibold">${escapeHtml(masukInfo.tanggalStr)}</div>
-                            ${masukInfo.jamRealtimeStr
-                                ? `<div class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[10px] font-semibold">
-                                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                       <span>${escapeHtml(masukInfo.jamRealtimeStr)}</span>
-                                   </div>`
-                                : `<div class="mt-0.5 text-[10px] text-slate-500">Realtime: -</div>`
-                            }
-                        </td>
-                        <td class="px-2.5 py-3 text-[11px] font-mono whitespace-nowrap">
-                            <div class="text-blue-400 cursor-pointer hover:underline" onclick="togglePrintTime('${safePrintKey}', 'jamMulai')">Mulai: ${escapeHtml(pJamMulai)}</div>
-                            <div class="text-emerald-400 cursor-pointer hover:underline mt-0.5" onclick="togglePrintTime('${safePrintKey}', 'jamSelesai')">Selesai: ${escapeHtml(pJamSelesai)}</div>
+                        <td class="px-2.5 py-3 whitespace-nowrap">
+                            <div class="space-y-1.5">
+                                <div>${pBadgesHtml}</div>
+                                <div class="flex items-center gap-2 text-[10px] font-mono bg-slate-950/60 surface-muted border border-slate-800/80 rounded-lg px-2 py-1">
+                                    <span class="text-blue-400 cursor-pointer hover:underline" onclick="togglePrintTime('${safePrintKey}', 'jamMulai')">Mulai: <strong>${escapeHtml(pJamMulai)}</strong></span>
+                                    <span class="text-slate-600">|</span>
+                                    <span class="text-emerald-400 cursor-pointer hover:underline" onclick="togglePrintTime('${safePrintKey}', 'jamSelesai')">Selesai: <strong>${escapeHtml(pJamSelesai)}</strong></span>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-2.5 py-3">${getMesinTujuanBadgesHtml(safeRowId, cj, pj)}</td>
-                        <td class="px-2.5 py-3">${cBadgesHtml}</td>
-                        <td class="px-2.5 py-3 text-[11px] font-mono whitespace-nowrap">
-                            <div class="text-indigo-400 cursor-pointer hover:underline" onclick="toggleRowCuttingTime('${safeRowId}', 'jamMulai')">Mulai: ${escapeHtml(cJamMulai)}</div>
-                            <div class="text-emerald-400 cursor-pointer hover:underline mt-0.5" onclick="toggleRowCuttingTime('${safeRowId}', 'jamSelesai')">Selesai: ${escapeHtml(cJamSelesai)}</div>
-                            <div class="mt-1 text-[10px] text-slate-400">
-                                Aktual: <span class="text-amber-300 font-semibold">${escapeHtml(cDurasi)}</span>
+                        <td class="px-2.5 py-3 whitespace-nowrap">
+                            <div class="space-y-1.5">
+                                <div>${cBadgesHtml}</div>
+                                <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono bg-slate-950/60 surface-muted border border-slate-800/80 rounded-lg px-2 py-1">
+                                    <span class="text-indigo-400 cursor-pointer hover:underline" onclick="toggleRowCuttingTime('${safeRowId}', 'jamMulai')">Mulai: <strong>${escapeHtml(cJamMulai)}</strong></span>
+                                    <span class="text-slate-600">|</span>
+                                    <span class="text-emerald-400 cursor-pointer hover:underline" onclick="toggleRowCuttingTime('${safeRowId}', 'jamSelesai')">Selesai: <strong>${escapeHtml(cJamSelesai)}</strong></span>
+                                    <span class="text-slate-600">|</span>
+                                    <span class="text-slate-400">Aktual: <strong class="text-amber-300">${escapeHtml(cDurasi)}</strong></span>
+                                </div>
                             </div>
                         </td>
                         <td class="px-2.5 py-3 text-center whitespace-nowrap">
@@ -2905,7 +2911,7 @@
                             </div>
                         </td>
                         <td class="px-2.5 py-3 text-center whitespace-nowrap">
-                            <div class="inline-flex flex-wrap items-center justify-center gap-1">
+                            <div class="inline-flex items-center justify-center gap-1">
                                 <button type="button" onclick="teruskanKeProduksiFinishing('${safePrintKey}')" class="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-lg text-[10px] font-semibold transition cursor-pointer" title="Teruskan ke Produksi & Finishing">&rarr; Fin</button>
                                 <button type="button" onclick="copyPrintKeteranganByKey('${safePrintKey}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[10px] transition cursor-pointer" title="Salin Keterangan">Salin</button>
                                 <button type="button" onclick="deleteUnifiedRow('${safeRowId}')" class="px-2 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition text-[10px] cursor-pointer">Hapus</button>
