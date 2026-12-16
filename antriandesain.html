@@ -1257,8 +1257,23 @@
             return 'ANTRIAN';
         }
 
-        let userList = normalizeUsers(JSON.parse(localStorage.getItem('antrian_desain_users_v2') || localStorage.getItem('antrian_desain_users') || 'null'));
-        let currentUser = localStorage.getItem('antrian_desain_user') || localStorage.getItem('antrian_desain_current_user') || (userList[0] ? userList[0].name : 'ANDIKA');
+        // --- ISOLASI USER KHUSUS ANTRIAN DESAIN (TIDAK TERGABUNG KE MODUL LAIN) ---
+        const DESAIN_USERS_FB_PATH = 'flowvyn_desain_users';
+        const DESAIN_USERS_LS_KEY = 'antrian_desain_only_users';
+        const DESAIN_CURRENT_USER_LS_KEY = 'antrian_desain_only_current_user';
+
+        function loadDesainUsersLocal() {
+            try {
+                const raw = localStorage.getItem(DESAIN_USERS_LS_KEY);
+                if (!raw) return DEFAULT_USERS.slice();
+                return normalizeUsers(JSON.parse(raw));
+            } catch (e) {
+                return DEFAULT_USERS.slice();
+            }
+        }
+
+        let userList = loadDesainUsersLocal();
+        let currentUser = localStorage.getItem(DESAIN_CURRENT_USER_LS_KEY) || (userList[0] ? userList[0].name : 'ANDIKA');
         if (REMOVED_USERS.includes(String(currentUser || '').toUpperCase())) {
             currentUser = userList[0] ? userList[0].name : 'ANDIKA';
         }
@@ -1304,13 +1319,11 @@
             if (REMOVED_USERS.includes(String(currentUser || '').toUpperCase())) {
                 currentUser = userList[0] ? userList[0].name : 'ANDIKA';
             }
-            localStorage.setItem('antrian_desain_user', currentUser);
-            localStorage.setItem('antrian_desain_current_user', currentUser);
-            localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
-            localStorage.setItem('antrian_desain_users', JSON.stringify(userList));
+            localStorage.setItem(DESAIN_CURRENT_USER_LS_KEY, currentUser);
+            localStorage.setItem(DESAIN_USERS_LS_KEY, JSON.stringify(userList));
             if (window.isFirebaseActive && window.db && window.firebaseRefs) {
                 const { ref, set } = window.firebaseRefs;
-                set(ref(window.db, 'flowvyn_shared_users'), userList).catch((err) => console.error(err));
+                set(ref(window.db, DESAIN_USERS_FB_PATH), userList).catch((err) => console.error(err));
             }
         }
 
@@ -1573,7 +1586,7 @@
             renderManageUserList();
             renderData();
             nameInput.value = '';
-            showToast(`User ${name} (${role}) ditambahkan!`);
+            showToast(`User ${name} (${role}) ditambahkan (khusus Antrian Desain)!`);
         }
 
         function changeUserRole(index, newRole) {
@@ -1589,7 +1602,7 @@
         function deleteUserManage(index) {
             if (!userList[index]) return;
             const target = userList[index];
-            if (confirm(`Hapus user "${target.name}"?`)) {
+            if (confirm(`Hapus user "${target.name}" dari Antrian Desain?`)) {
                 userList.splice(index, 1);
                 if (currentUser === target.name) {
                     currentUser = userList[0] ? userList[0].name : '';
@@ -1637,7 +1650,7 @@
             }
             const { ref, onValue } = window.firebaseRefs;
 
-            onValue(ref(window.db, 'flowvyn_shared_users'), (snapshot) => {
+            onValue(ref(window.db, DESAIN_USERS_FB_PATH), (snapshot) => {
                 if (snapshot.exists()) {
                     const normalized = normalizeUsers(snapshot.val());
                     const hadRemoved = Array.isArray(snapshot.val()) && snapshot.val().some(u => {
@@ -1648,12 +1661,12 @@
                     if (REMOVED_USERS.includes(String(currentUser || '').toUpperCase())) {
                         currentUser = userList[0] ? userList[0].name : 'ANDIKA';
                     }
-                    localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
-                    localStorage.setItem('antrian_desain_users', JSON.stringify(userList));
+                    localStorage.setItem(DESAIN_USERS_LS_KEY, JSON.stringify(userList));
                     if (hadRemoved && window.firebaseRefs) {
-                        window.firebaseRefs.set(ref(window.db, 'flowvyn_shared_users'), userList).catch(() => {});
+                        window.firebaseRefs.set(ref(window.db, DESAIN_USERS_FB_PATH), userList).catch(() => {});
                     }
                     setupUserDropdowns();
+                    renderManageUserList();
                     renderData();
                 }
             });
@@ -1716,13 +1729,6 @@
         window.addEventListener('DOMContentLoaded', async () => {
             applyThemeUI();
             await restoreSavedVideoFromDB();
-
-            const sessionUser = (sessionStorage.getItem('rgi_user_name') || '').trim().toUpperCase();
-            if (sessionUser && !REMOVED_USERS.includes(sessionUser) && !userList.some(u => u.name === sessionUser)) {
-                userList.unshift({ name: sessionUser, role: 'ADMIN' });
-                currentUser = sessionUser;
-                saveUserPrefs();
-            }
 
             dailyBriefingNotes = loadBriefingCache();
             allJobs = loadLocalCache();
