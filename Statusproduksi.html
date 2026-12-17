@@ -151,7 +151,6 @@
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
 
-
         #customWallpaperLayer {
             position: fixed;
             inset: 0;
@@ -172,9 +171,27 @@
             object-fit: cover;
             display: none;
         }
-        body > *:not(#customWallpaperLayer):not(#adminAccessGateModal):not(#wallpaperModal):not(#toastContainer) {
+
+        body > *:not(#customWallpaperLayer):not(#adminAccessGateModal):not(#wallpaperModal):not(#modalTambahProduksi):not(#userManageModal):not(#deadlineAuthModal):not(#descRowPopover):not(#floatingChatPanel):not(#chatToggleBtn):not(#toastContainer) {
             position: relative;
             z-index: 1;
+        }
+
+        #modalTambahProduksi,
+        #userManageModal {
+            z-index: 80 !important;
+        }
+        #deadlineAuthModal {
+            z-index: 90 !important;
+        }
+        #descRowPopover {
+            z-index: 75 !important;
+        }
+        #floatingChatPanel {
+            z-index: 65 !important;
+        }
+        #chatToggleBtn {
+            z-index: 60 !important;
         }
         #wallpaperModal {
             z-index: 120 !important;
@@ -224,13 +241,11 @@
             backdrop-filter: blur(6px);
         }
 
-
-
         /* Interaktivitas & indikator urgensi kolom Deadline */
         .deadline-sort-btn {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             cursor: pointer;
             user-select: none;
             background: transparent;
@@ -239,7 +254,7 @@
             font: inherit;
             text-transform: inherit;
             letter-spacing: inherit;
-            padding: 2px 6px;
+            padding: 2px 4px;
             border-radius: 6px;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
@@ -328,7 +343,6 @@
         <video id="customWallpaperVideo" autoplay loop muted playsinline></video>
     </div>
 
-
     <div id="adminAccessGateModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle">
         <div class="bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
@@ -368,7 +382,7 @@
     </div>
 
     <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
-        <div class="max-w-[98%] mx-auto w-full flex flex-wrap justify-between items-center gap-3">
+        <div class="max-w-[99%] mx-auto w-full flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 bg-slate-900 surface-muted border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
                     <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
@@ -437,32 +451,31 @@
         <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
         <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
         <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
-        <a href="Jobcutting.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Cutting (3 Mesin)</a>
         <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
         <a href="landing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
-    <main class="flex-1 p-4 sm:p-6 max-w-[98%] mx-auto w-full space-y-6">
+    <main class="flex-1 p-3 sm:p-5 max-w-[99%] mx-auto w-full space-y-4">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-5 rounded-2xl">
+            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 rounded-2xl">
                 <p class="text-xs text-slate-400">Total Job Produksi</p>
                 <h3 id="statTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
             </div>
-            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-5 rounded-2xl">
+            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 rounded-2xl">
                 <p class="text-xs text-slate-400">Antrian Masuk (Bahan/Pending)</p>
                 <h3 id="statMasuk" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-5 rounded-2xl">
+            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 rounded-2xl">
                 <p class="text-xs text-slate-400">Sedang Proses (Cetak/Print/Poly)</p>
                 <h3 id="statRunning" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
             </div>
-            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-5 rounded-2xl">
+            <div class="bg-slate-900/60 surface-card border border-slate-800 shadow-sm flex flex-col justify-between p-4 rounded-2xl">
                 <p class="text-xs text-slate-400">Selesai Produksi</p>
                 <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
             </div>
         </div>
 
-        <div class="flex flex-col lg:flex-row justify-between items-center gap-4 bg-slate-900/50 surface-card p-4 rounded-2xl border border-slate-800">
+        <div class="flex flex-col lg:flex-row justify-between items-center gap-3 bg-slate-900/50 surface-card p-3.5 rounded-2xl border border-slate-800">
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <button type="button" onclick="setFilter('aktif')" id="btnFilterAktif" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition shadow cursor-pointer">Job Aktif</button>
                 <button type="button" onclick="setFilter('selesai')" id="btnFilterSelesai" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white transition cursor-pointer">Selesai</button>
@@ -488,36 +501,34 @@
                 <button type="button" onclick="resetDateFilter()" class="text-[10px] text-rose-400 hover:underline ml-1 cursor-pointer">Reset</button>
             </div>
 
-            <div class="w-full lg:w-80">
-                <input type="text" id="searchInput" oninput="renderProduksiData()" placeholder="Cari ID tracking, deskripsi, vendor, outlet..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+            <div class="w-full lg:w-72">
+                <input type="text" id="searchInput" oninput="renderProduksiData()" placeholder="Cari ID, deskripsi, vendor, outlet..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
             </div>
         </div>
 
         <div class="table-glass-shell border border-slate-800/70 rounded-2xl overflow-hidden shadow-xl">
-            <div id="produksiScrollContainer" class="hand-scroll-container overflow-x-auto overflow-y-auto max-h-[72vh]">
-                <table class="w-full text-left border-collapse text-xs min-w-[1480px]">
+            <div id="produksiScrollContainer" class="hand-scroll-container overflow-x-auto overflow-y-auto max-h-[74vh]">
+                <table class="w-full text-left border-collapse text-xs">
                     <thead class="sticky top-0 z-20">
                         <tr class="bg-slate-950/90 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
-                            <th class="p-3.5 text-center w-12">No</th>
-                            <th class="p-3.5">ID Tracking</th>
-                            <th class="p-3.5 text-center">Outlet</th>
-                            <th class="p-3.5">Deskripsi</th>
-                            <th class="p-3.5">Bahan</th>
-                            <th class="p-3.5">Jumlah</th>
-                            <th class="p-3.5">Order Masuk</th>
-                            <th class="p-3.5">
-                                <button type="button" id="deadlineSortHeaderBtn" onclick="cycleDeadlineSortMode()" class="deadline-sort-btn" title="Klik untuk ganti urutan deadline (Terdekat -> Terjauh -> Terjauh -> Default)">
+                            <th class="px-2 py-3 text-center w-9">No</th>
+                            <th class="px-2 py-3 whitespace-nowrap">ID Tracking</th>
+                            <th class="px-1.5 py-3 text-center w-20">Outlet</th>
+                            <th class="px-2.5 py-3 min-w-[180px] max-w-[240px]">Deskripsi</th>
+                            <th class="px-1.5 py-3 whitespace-nowrap">Bahan</th>
+                            <th class="px-2 py-3 whitespace-nowrap">Jml</th>
+                            <th class="px-2 py-3 whitespace-nowrap">Masuk / Selesai</th>
+                            <th class="px-2 py-3 whitespace-nowrap">
+                                <button type="button" id="deadlineSortHeaderBtn" onclick="cycleDeadlineSortMode()" class="deadline-sort-btn" title="Klik untuk ganti urutan deadline (Terdekat -> Terjauh -> Default)">
                                     <span>Deadline</span>
-                                    <span id="deadlineSortIndicator" class="text-[10px] font-mono text-emerald-400">▲ Terdekat</span>
+                                    <span id="deadlineSortIndicator" class="text-[10px] font-mono text-emerald-400">▲</span>
                                 </button>
                             </th>
-                            <th class="p-3.5">Ket Kasir</th>
-                            <th class="p-3.5 text-center">Siap Pracetak</th>
-                            <th class="p-3.5">Waktu Masuk</th>
-                            <th class="p-3.5">Waktu Selesai</th>
-                            <th class="p-3.5">Vendor (Terpilih)</th>
-                            <th class="p-3.5">Status &amp; Tahapan</th>
-                            <th class="p-3.5 text-center">Aksi</th>
+                            <th class="px-1.5 py-3 whitespace-nowrap">Kasir</th>
+                            <th class="px-2 py-3 text-center whitespace-nowrap">Pracetak</th>
+                            <th class="px-2 py-3 max-w-[190px]">Vendor</th>
+                            <th class="px-2 py-3 max-w-[170px]">Status &amp; Tahapan</th>
+                            <th class="px-2 py-3 text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tableBodyProduksi" class="divide-y divide-slate-800/60"></tbody>
@@ -526,7 +537,7 @@
         </div>
     </main>
 
-    <div id="deadlineAuthModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
+    <div id="deadlineAuthModal" style="display: none;" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-slate-900 surface-card border border-amber-500/40 rounded-2xl w-full max-w-xs p-4 shadow-2xl text-slate-100 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                 <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
@@ -552,7 +563,7 @@
         </div>
     </div>
 
-    <div id="descRowPopover" class="fixed hidden z-[60] w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
+    <div id="descRowPopover" class="fixed hidden w-80 sm:w-96 bg-slate-900 surface-card border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 space-y-2.5 text-slate-100">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span id="descPopoverTitle" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Detail &amp; Edit Deskripsi</span>
             <button type="button" onclick="closeDescPopover()" class="text-slate-400 hover:text-rose-400 text-base font-bold leading-none cursor-pointer px-1">&times;</button>
@@ -569,10 +580,10 @@
         </div>
     </div>
 
-    <div id="floatingChatPanel" class="fixed bottom-24 right-6 w-80 md:w-96 bg-slate-900 surface-card border border-slate-800 rounded-2xl shadow-2xl hidden flex-col z-50 overflow-hidden">
+    <div id="floatingChatPanel" style="display: none;" class="fixed bottom-24 right-6 w-80 md:w-96 bg-slate-900 surface-card border border-slate-800 rounded-2xl shadow-2xl hidden flex-col overflow-hidden">
         <div class="bg-slate-950 surface-muted px-4 py-3 border-b border-slate-800 flex justify-between items-center">
             <span class="text-xs font-bold text-white modal-title flex items-center gap-2">
-                <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i> Diskusi Produksi (Realtime Cloud)
+                <i data-lucide="message-square" class="w-4 h-4 text-emerald-400 shrink-0"></i> Diskusi Produksi (Realtime Cloud)
             </span>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="clearChat()" class="text-[10px] text-slate-400 hover:text-rose-400 transition font-semibold cursor-pointer">Clear</button>
@@ -586,14 +597,14 @@
         </div>
     </div>
 
-    <button type="button" onclick="toggleChatPanel()" class="fixed bottom-6 right-6 w-12 h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-2xl flex items-center justify-center transition z-50 cursor-pointer">
-        <i data-lucide="message-square" class="w-5 h-5"></i>
+    <button id="chatToggleBtn" type="button" onclick="toggleChatPanel()" aria-label="Buka Diskusi Produksi" title="Diskusi Produksi" class="fixed bottom-6 right-6 w-12 h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-2xl flex items-center justify-center transition cursor-pointer shrink-0">
+        <i data-lucide="message-square" class="w-5 h-5 text-white shrink-0"></i>
     </button>
 
-    <div id="modalTambahProduksi" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modalTambahProduksi" style="display: none;" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTambahProduksiTitle">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50 sticky top-0 z-10">
-                <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                <h3 id="modalTambahProduksiTitle" class="text-sm font-bold text-white modal-title flex items-center gap-2">
                     <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Tambah Job Produksi Baru
                 </h3>
                 <button type="button" onclick="tutupModalTambahProduksi()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -681,7 +692,7 @@
         </div>
     </div>
 
-    <div id="userManageModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div id="userManageModal" style="display: none;" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
@@ -712,7 +723,7 @@
     </div>
 
     <!-- MODAL UPLOAD WALLPAPER -->
-    <div id="wallpaperModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div id="wallpaperModal" style="display: none;" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
@@ -994,6 +1005,16 @@
             } else {
                 prompt("Salin Link Tracking:", link);
             }
+        }
+
+        function formatCompactTimestamp(job) {
+            const raw = String(job.waktuMasuk || job.orderMasuk || '-').trim();
+            if (!raw || raw === '-') return { datePart: '-', timePart: '' };
+            if (raw.includes('/')) {
+                const [d, t] = raw.split('/');
+                return { datePart: (d || '').trim(), timePart: (t || '').trim() };
+            }
+            return { datePart: raw, timePart: '' };
         }
 
         let expandedVendorRows = new Set();
@@ -1297,8 +1318,6 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
         }
-
-
 
         const TABLE_TRANSPARENCY_KEY = 'flowvyn_table_transparency_pct';
 
@@ -1816,16 +1835,22 @@
 
         function openUserManageModal() {
             const modal = document.getElementById('userManageModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            if (modal) {
+                modal.style.display = 'flex';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
             renderManageUserList();
             safeCreateIcons();
         }
 
         function closeUserManageModal() {
             const modal = document.getElementById('userManageModal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
+            if (modal) {
+                modal.style.display = 'none';
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
         }
 
         function renderManageUserList() {
@@ -1855,16 +1880,6 @@
             if (userList.some(u => u.name === name)) return;
             userList.push({ name, role: roleInput.value });
             saveUserPrefs();
-
-            const wpBtn = document.getElementById('openWallpaperBtn');
-            if (wpBtn) {
-                wpBtn.addEventListener('click', (ev) => {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    openWallpaperModal();
-                });
-            }
-            initSavedWallpaper();
             initUsersDropdown();
             renderManageUserList();
             renderProduksiData();
@@ -1875,16 +1890,6 @@
             if (!userList[idx]) return;
             userList[idx].role = newRole;
             saveUserPrefs();
-
-            const wpBtn = document.getElementById('openWallpaperBtn');
-            if (wpBtn) {
-                wpBtn.addEventListener('click', (ev) => {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    openWallpaperModal();
-                });
-            }
-            initSavedWallpaper();
             initUsersDropdown();
             renderProduksiData();
         }
@@ -1895,17 +1900,7 @@
                 const removed = userList.splice(idx, 1)[0];
                 if (currentUser === removed.name) currentUser = userList[0] ? userList[0].name : '';
                 saveUserPrefs();
-    
-            const wpBtn = document.getElementById('openWallpaperBtn');
-            if (wpBtn) {
-                wpBtn.addEventListener('click', (ev) => {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    openWallpaperModal();
-                });
-            }
-            initSavedWallpaper();
-            initUsersDropdown();
+                initUsersDropdown();
                 renderManageUserList();
                 renderProduksiData();
             }
@@ -1916,6 +1911,7 @@
             if (modal) {
                 resetModalBadgesState();
                 renderAllModalBadges();
+                modal.style.display = 'flex';
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 safeCreateIcons();
@@ -1925,6 +1921,7 @@
         function tutupModalTambahProduksi() {
             const modal = document.getElementById('modalTambahProduksi');
             if (modal) {
+                modal.style.display = 'none';
                 modal.classList.remove('flex');
                 modal.classList.add('hidden');
             }
@@ -1937,8 +1934,16 @@
         function toggleChatPanel() {
             const panel = document.getElementById('floatingChatPanel');
             if (panel) {
-                panel.classList.toggle('hidden');
-                panel.classList.toggle('flex');
+                const isOpen = !panel.classList.contains('hidden');
+                if (isOpen) {
+                    panel.style.display = 'none';
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
+                } else {
+                    panel.style.display = 'flex';
+                    panel.classList.remove('hidden');
+                    panel.classList.add('flex');
+                }
                 safeCreateIcons();
             }
         }
@@ -2019,17 +2024,7 @@
                 if (snapshot.exists()) {
                     userList = normalizeUsers(snapshot.val());
                     localStorage.setItem('antrian_desain_users_v2', JSON.stringify(userList));
-        
-            const wpBtn = document.getElementById('openWallpaperBtn');
-            if (wpBtn) {
-                wpBtn.addEventListener('click', (ev) => {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    openWallpaperModal();
-                });
-            }
-            initSavedWallpaper();
-            initUsersDropdown();
+                    initUsersDropdown();
                     renderProduksiData();
                 }
             });
@@ -2079,6 +2074,7 @@
             if (userInput) userInput.value = '';
             if (pwInput) pwInput.value = '';
             if (modal) {
+                modal.style.display = 'flex';
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 if (userInput) userInput.focus();
@@ -2088,6 +2084,7 @@
         function closeDeadlineAuthModal() {
             const modal = document.getElementById('deadlineAuthModal');
             if (modal) {
+                modal.style.display = 'none';
                 modal.classList.remove('flex');
                 modal.classList.add('hidden');
             }
@@ -2193,13 +2190,13 @@
             const ind = document.getElementById('deadlineSortIndicator');
             if (!ind) return;
             if (deadlineSortMode === 'asc') {
-                ind.textContent = '▲ Terdekat';
+                ind.textContent = '▲';
                 ind.className = 'text-[10px] font-mono text-emerald-400';
             } else if (deadlineSortMode === 'desc') {
-                ind.textContent = '▼ Terjauh';
+                ind.textContent = '▼';
                 ind.className = 'text-[10px] font-mono text-sky-400';
             } else {
-                ind.textContent = '• Default';
+                ind.textContent = '•';
                 ind.className = 'text-[10px] font-mono text-slate-400';
             }
         }
@@ -2290,7 +2287,7 @@
             }
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="15" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="13" class="p-8 text-center text-slate-500 italic">Tidak ada data status produksi.</td></tr>`;
                 return;
             }
 
@@ -2307,6 +2304,8 @@
                 const finishingBadge = job.finishingStatus || '';
                 const tahapanDetail = job.ringkasanTahapan || '';
                 const isDeadlineLocked = job.deadlineLocked !== false;
+                const tsInfo = formatCompactTimestamp(job);
+                const hasSelesai = job.waktuSelesai && job.waktuSelesai !== '-';
 
                 const outletOptions = optionsMaster.outlet.includes(job.outlet)
                     ? optionsMaster.outlet
@@ -2326,9 +2325,9 @@
                     const isActive = selectedVendors.includes(v);
                     const activeCls = VENDOR_ACTIVE_THEMES[vIdx % VENDOR_ACTIVE_THEMES.length];
                     return `
-                        <span class="inline-flex items-center rounded-md border text-[10px] leading-tight overflow-hidden whitespace-nowrap ${isActive ? activeCls : VENDOR_INACTIVE_CLS}">
-                            <button type="button" onclick="toggleJobVendorBadge('${safeId}', '${escapeAttr(v)}')" aria-pressed="${isActive}" class="px-2 py-0.5 transition cursor-pointer">${escapeHtml(v)}</button>
-                            <button type="button" onclick="removeVendorFromJob('${safeId}', '${escapeAttr(v)}')" class="px-1.5 py-0.5 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold" title="Hapus vendor ini">&times;</button>
+                        <span class="inline-flex items-center rounded border text-[10px] leading-tight overflow-hidden max-w-[140px] ${isActive ? activeCls : VENDOR_INACTIVE_CLS}">
+                            <button type="button" onclick="toggleJobVendorBadge('${safeId}', '${escapeAttr(v)}')" aria-pressed="${isActive}" title="${escapeAttr(v)}" class="px-1.5 py-0.5 truncate transition cursor-pointer">${escapeHtml(v)}</button>
+                            <button type="button" onclick="removeVendorFromJob('${safeId}', '${escapeAttr(v)}')" class="px-1 py-0.5 hover:bg-rose-500/30 hover:text-rose-300 border-l border-current/20 transition cursor-pointer font-bold" title="Hapus vendor ini">&times;</button>
                         </span>
                     `;
                 }).join('');
@@ -2345,36 +2344,40 @@
 
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
-                        <td class="p-3.5 text-center font-mono text-slate-400">${idx + 1}</td>
-                        <td class="p-3.5 whitespace-nowrap">
+                        <td class="px-2 py-2.5 text-center font-mono text-slate-400">${idx + 1}</td>
+                        <td class="px-2 py-2.5 whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
-                                <button type="button" onclick="copyTrackingId('${safeId}')" title="Klik untuk salin ID Tracking Konsumen" class="px-2 py-1 rounded-lg bg-slate-950 surface-muted hover:bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-emerald-400 cursor-pointer transition">${safeTrack}</button>
-                                <button type="button" onclick="copyTrackingLink('${safeId}')" title="Salin Link Tracking" class="p-1 rounded-lg bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-300 hover:text-sky-400 border border-slate-700 cursor-pointer transition"><i data-lucide="link-2" class="w-3 h-3"></i></button>
+                                <button type="button" onclick="copyTrackingId('${safeId}')" title="Klik untuk salin ID Tracking Konsumen" class="px-1.5 py-0.5 rounded bg-slate-950 surface-muted hover:bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-emerald-400 cursor-pointer transition">${safeTrack}</button>
+                                <button type="button" onclick="copyTrackingLink('${safeId}')" title="Salin Link Tracking" class="p-1 rounded bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-300 hover:text-sky-400 border border-slate-700 cursor-pointer transition"><i data-lucide="link-2" class="w-3 h-3"></i></button>
                             </div>
                         </td>
-                        <td class="p-3.5 text-center">
-                            <select onchange="updateJobField('${safeId}', 'outlet', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 font-bold focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <td class="px-1.5 py-2.5 text-center w-20">
+                            <select onchange="updateJobField('${safeId}', 'outlet', this.value)" class="w-16 bg-slate-900 border border-slate-700 text-white text-[11px] rounded-lg px-1 py-1 font-bold text-center focus:outline-none focus:border-emerald-500 cursor-pointer">
                                 ${outletOptions.map(opt => `<option value="${escapeHtml(opt)}" class="bg-slate-900 text-white" ${job.outlet === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
+                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Baru</option>
                             </select>
                         </td>
-                        <td class="p-3.5 min-w-[230px] max-w-[280px]">
-                            <div class="flex items-center gap-1.5">
-                                <input type="text" value="${safeDesc}" title="${safeDesc}" onchange="updateJobField('${safeId}', 'deskripsi', this.value)" class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-semibold text-white modal-title focus:outline-none">
-                                <button type="button" data-job-id="${safeId}" class="btn-eye-desc shrink-0 px-2 py-1 bg-slate-800 surface-muted hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/40 rounded-lg text-xs leading-none transition cursor-pointer" title="Lihat / Edit Deskripsi Lengkap">&#128065;</button>
+                        <td class="px-2.5 py-2.5 min-w-[180px] max-w-[240px]">
+                            <div class="flex items-center gap-1">
+                                <input type="text" value="${safeDesc}" title="${safeDesc}" onchange="updateJobField('${safeId}', 'deskripsi', this.value)" class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-1.5 py-1 text-xs font-semibold text-white modal-title focus:outline-none">
+                                <button type="button" data-job-id="${safeId}" class="btn-eye-desc shrink-0 px-1.5 py-1 bg-slate-800 surface-muted hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/40 rounded-lg text-[11px] leading-none transition cursor-pointer" title="Lihat / Edit Deskripsi Lengkap">&#128065;</button>
                             </div>
                         </td>
-                        <td class="p-3.5">
-                            <select onchange="updateJobField('${safeId}', 'bahan', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <td class="px-1.5 py-2.5 whitespace-nowrap">
+                            <select onchange="updateJobField('${safeId}', 'bahan', this.value)" class="max-w-[96px] bg-slate-900 border border-slate-700 text-white text-[11px] rounded-lg px-1.5 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer">
                                 ${bahanOptions.map(opt => `<option value="${escapeHtml(opt)}" class="bg-slate-900 text-white" ${job.bahan === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
+                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Baru</option>
                             </select>
                         </td>
-                        <td data-job-id="${safeId}" data-field="jumlah" onclick="editFieldTextFromCell(this)" class="p-3.5 text-emerald-400 font-mono cursor-pointer hover:text-white transition">
+                        <td data-job-id="${safeId}" data-field="jumlah" onclick="editFieldTextFromCell(this)" class="px-2 py-2.5 text-emerald-400 font-mono text-[11px] whitespace-nowrap cursor-pointer hover:text-white transition">
                             ${safeJumlah}
                         </td>
-                        <td class="p-3.5 text-[11px] text-slate-300 font-mono whitespace-nowrap">${escapeHtml(job.orderMasuk || '-')}</td>
-                        <td class="p-3.5 whitespace-nowrap">
+                        <td class="px-2 py-2.5 text-[10px] font-mono whitespace-nowrap leading-tight">
+                            <div class="text-slate-300">${escapeHtml(tsInfo.datePart)}</div>
+                            ${tsInfo.timePart ? `<div class="text-slate-400">${escapeHtml(tsInfo.timePart)}</div>` : ''}
+                            ${hasSelesai ? `<div class="text-emerald-400 mt-0.5" title="Waktu Selesai">✓ ${escapeHtml(job.waktuSelesai)}</div>` : ''}
+                        </td>
+                        <td class="px-2 py-2.5 whitespace-nowrap">
                             ${(() => {
                                 const dlTs = parseDeadlineValue(job.deadline);
                                 const urg = getDeadlineUrgencyMeta(dlTs);
@@ -2383,52 +2386,50 @@
                                     : '';
                                 return `
                                     <div class="flex flex-col gap-1">
-                                        <div class="inline-flex items-center gap-1.5">
-                                            <input type="date" value="${escapeHtml(job.deadline || '')}" ${isDeadlineLocked ? 'disabled' : ''} onchange="updateJobField('${safeId}', 'deadline', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}">
-                                            <button type="button" onclick="toggleDeadlineLock('${safeId}')" class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}" title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka (User & Password)' : 'Deadline Terbuka - Klik untuk Kunci'}">${isDeadlineLocked ? '🔒' : '🔓'}</button>
+                                        <div class="inline-flex items-center gap-1">
+                                            <input type="date" value="${escapeHtml(job.deadline || '')}" ${isDeadlineLocked ? 'disabled' : ''} onchange="updateJobField('${safeId}', 'deadline', this.value)" class="w-[114px] bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-1 text-[10px] font-mono text-amber-300 focus:outline-none ${isDeadlineLocked ? 'opacity-60 cursor-not-allowed' : ''}">
+                                            <button type="button" onclick="toggleDeadlineLock('${safeId}')" class="px-1.5 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer hover:opacity-85 ${lockBtnCls}" title="${isDeadlineLocked ? 'Deadline Terkunci - Klik untuk Buka' : 'Deadline Terbuka - Klik untuk Kunci'}">${isDeadlineLocked ? '🔒' : '🔓'}</button>
                                         </div>
                                         ${urgBadge ? `<div>${urgBadge}</div>` : ''}
                                     </div>
                                 `;
                             })()}
                         </td>
-                        <td class="p-3.5">
-                            <select onchange="updateJobField('${safeId}', 'ketKasir', this.value)" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1 font-semibold focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <td class="px-1.5 py-2.5 whitespace-nowrap">
+                            <select onchange="updateJobField('${safeId}', 'ketKasir', this.value)" class="max-w-[88px] bg-slate-900 border border-slate-700 text-white text-[11px] rounded-lg px-1.5 py-1 font-semibold focus:outline-none focus:border-emerald-500 cursor-pointer">
                                 ${ketKasirOptions.map(opt => `<option value="${escapeHtml(opt)}" class="bg-slate-900 text-white" ${job.ketKasir === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Tambah Baru...</option>
+                                <option value="+tambah" class="bg-slate-900 text-emerald-400">+ Baru</option>
                             </select>
                         </td>
-                        <td class="p-3.5 text-center whitespace-nowrap">
-                            <div class="flex flex-col items-center gap-1">
-                                <button type="button" onclick="toggleSiapPracetak('${safeId}')" aria-pressed="${isSiapPracetak}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${isSiapPracetak
+                        <td class="px-2 py-2.5 text-center whitespace-nowrap">
+                            <div class="flex flex-col items-center gap-0.5">
+                                <button type="button" onclick="toggleSiapPracetak('${safeId}')" aria-pressed="${isSiapPracetak}" class="px-2 py-1 rounded-lg border text-[10px] font-semibold transition cursor-pointer ${isSiapPracetak
                                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 shadow-sm'
-                                    : 'bg-slate-900/70 surface-muted text-slate-400 border-slate-700 hover:text-slate-200'}" title="Klik untuk menandai file siap pracetak">${isSiapPracetak ? '✓ Siap Pracetak' : 'Belum Siap'}</button>
-                                ${pracetakStatusLabel ? `<span class="text-[10px] text-sky-400 font-medium">${escapeHtml(pracetakStatusLabel)}</span>` : ''}
+                                    : 'bg-slate-900/70 surface-muted text-slate-400 border-slate-700 hover:text-slate-200'}" title="Klik untuk menandai file siap pracetak">${isSiapPracetak ? '✓ Siap' : 'Belum'}</button>
+                                ${pracetakStatusLabel ? `<span class="text-[9px] text-sky-400 font-medium">${escapeHtml(pracetakStatusLabel)}</span>` : ''}
                             </div>
                         </td>
-                        <td class="p-3.5 text-[11px] text-slate-400 font-mono">${escapeHtml(job.waktuMasuk || '-')}</td>
-                        <td class="p-3.5 text-[11px] text-slate-400 font-mono">${escapeHtml(job.waktuSelesai || '-')}</td>
-                        <td class="p-3.5 min-w-[180px] max-w-[300px]">
+                        <td class="px-2 py-2.5 max-w-[190px]">
                             <div class="flex flex-wrap items-center gap-1">
                                 ${vendorBadgesHtml || `<span class="text-[10px] text-slate-500 italic">-</span>`}
-                                <button type="button" onclick="toggleVendorExpandRow('${safeId}')" class="px-1.5 py-0.5 rounded-md border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-0.5 ${isExpandedVendors
+                                <button type="button" onclick="toggleVendorExpandRow('${safeId}')" class="px-1.5 py-0.5 rounded border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-0.5 ${isExpandedVendors
                                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                                    : 'bg-slate-800/80 surface-muted text-slate-300 hover:text-emerald-400 border-slate-700'}" title="${isExpandedVendors ? 'Sembunyikan daftar vendor lain (tampilkan terpilih saja)' : 'Tampilkan semua opsi vendor'}"><i data-lucide="${isExpandedVendors ? 'eye-off' : 'eye'}" class="w-3 h-3"></i></button>
-                                <button type="button" onclick="addVendorToJob('${safeId}')" class="px-1.5 py-0.5 rounded-md border border-dashed border-slate-700 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition cursor-pointer" title="Tambah Vendor Baru">+ Vendor</button>
+                                    : 'bg-slate-800/80 surface-muted text-slate-300 hover:text-emerald-400 border-slate-700'}" title="${isExpandedVendors ? 'Sembunyikan opsi vendor lain' : 'Tampilkan semua opsi vendor'}"><i data-lucide="${isExpandedVendors ? 'eye-off' : 'eye'}" class="w-3 h-3"></i></button>
+                                <button type="button" onclick="addVendorToJob('${safeId}')" class="px-1.5 py-0.5 rounded border border-dashed border-slate-700 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition cursor-pointer" title="Tambah Vendor Baru">+</button>
                             </div>
                         </td>
-                        <td class="p-3.5 min-w-[190px]">
-                            <div class="flex flex-col gap-1.5">
-                                ${finishingBadge ? `<a href="ProduksiFinishing.html?from=Statusproduksi" title="${escapeAttr(tahapanDetail || finishingBadge)}" class="inline-block w-fit px-2 py-0.5 rounded border text-[10px] font-semibold transition hover:opacity-85 ${pfBadgeCls}">${escapeHtml(finishingBadge)}</a>` : `<span class="text-[11px] text-slate-500">-</span>`}
-                                ${tahapanDetail ? `<span class="text-[10px] text-slate-400 leading-snug">${escapeHtml(tahapanDetail)}</span>` : ''}
+                        <td class="px-2 py-2.5 max-w-[170px]">
+                            <div class="flex flex-col gap-1">
+                                ${finishingBadge ? `<a href="ProduksiFinishing.html?from=Statusproduksi" title="${escapeAttr(tahapanDetail || finishingBadge)}" class="inline-block w-fit max-w-full truncate px-1.5 py-0.5 rounded border text-[10px] font-semibold transition hover:opacity-85 ${pfBadgeCls}">${escapeHtml(finishingBadge)}</a>` : `<span class="text-[11px] text-slate-500">-</span>`}
+                                ${tahapanDetail ? `<span class="text-[9px] text-slate-400 leading-tight line-clamp-2" title="${escapeAttr(tahapanDetail)}">${escapeHtml(tahapanDetail)}</span>` : ''}
                             </div>
                         </td>
-                        <td class="p-3.5 text-center whitespace-nowrap">
-                            <div class="flex items-center justify-center gap-1.5">
-                                <button type="button" onclick="kirimKePracetak('${safeId}')" class="px-2.5 py-1 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Salin Job Order ke Dashboard Pracetak">&rarr; Pracetak</button>
-                                <button type="button" onclick="teruskanKeProduksiFinishing('${safeId}')" class="px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-lg text-[11px] font-semibold transition cursor-pointer" title="Teruskan Job Order ke Produksi &amp; Finishing">&rarr; ProduksiFinishing</button>
-                                <button type="button" onclick="copyDescriptionById('${safeId}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[11px] transition cursor-pointer" title="Salin Deskripsi">Salin</button>
-                                <button type="button" onclick="deleteJob('${safeId}')" class="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[11px] transition cursor-pointer" title="Hapus Job">Clear</button>
+                        <td class="px-2 py-2.5 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-1">
+                                <button type="button" onclick="kirimKePracetak('${safeId}')" class="px-2 py-1 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/40 rounded-lg text-[10px] font-semibold transition cursor-pointer" title="Salin ke Dashboard Pracetak">&rarr; Pracetak</button>
+                                <button type="button" onclick="teruskanKeProduksiFinishing('${safeId}')" class="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-lg text-[10px] font-semibold transition cursor-pointer" title="Teruskan ke Produksi &amp; Finishing">&rarr; Finishing</button>
+                                <button type="button" onclick="copyDescriptionById('${safeId}')" class="px-1.5 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-sky-400 rounded-lg text-[10px] transition cursor-pointer" title="Salin Deskripsi">Salin</button>
+                                <button type="button" onclick="deleteJob('${safeId}')" class="px-1.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[10px] transition cursor-pointer" title="Hapus Job">Clear</button>
                             </div>
                         </td>
                     </tr>
