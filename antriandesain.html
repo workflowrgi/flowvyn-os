@@ -141,6 +141,48 @@
                 radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.18), transparent 40%);
         }
 
+        /* Badge Waktu Masuk Otomatis: Masuk: DD/MM/YYYY + Pill Jam Hijau */
+        .masuk-badge-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .masuk-label {
+            color: #94a3b8;
+        }
+
+        .masuk-date {
+            color: #e2e8f0;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .masuk-time-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.12rem 0.45rem;
+            border-radius: 0.4rem;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            background-color: rgba(6, 78, 59, 0.38);
+            color: #34d399;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .masuk-dot {
+            width: 0.42rem;
+            height: 0.42rem;
+            border-radius: 9999px;
+            background-color: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+            flex-shrink: 0;
+        }
+
         body {
             background-color: var(--bg-custom-color);
         }
@@ -157,6 +199,13 @@
         html:not(.dark) thead { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
         html:not(.dark) tbody tr { border-color: #e2e8f0; }
         html:not(.dark) tbody tr:hover { background-color: rgba(248, 250, 252, 0.8); }
+        html:not(.dark) .masuk-label { color: #64748b; }
+        html:not(.dark) .masuk-date { color: #0f172a; }
+        html:not(.dark) .masuk-time-pill {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(5, 150, 105, 0.35);
+            color: #047857;
+        }
 
         @media print {
             body * { visibility: hidden; }
@@ -310,7 +359,8 @@
         <a href="index.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
     </nav>
 
-    <main class="flex-1 p-4 sm:p-6 max-w-[1440px] mx-auto w-full space-y-6">
+    <main class="flex-1 p-4 sm:p-6 mx-auto w-fit max-w-full space-y-6">
+        <div id="syncedSectionStack" class="flex flex-col gap-6 w-full">
 
         <!-- Kartu Statistik KPI -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -377,28 +427,39 @@
             </div>
         </div>
 
-        <!-- Tabel Utama -->
-        <div class="overflow-x-auto bg-slate-900/55 surface-card rounded-2xl border border-slate-800/80 shadow-xl backdrop-blur-sm">
-            <table class="w-full text-xs text-left text-slate-300 min-w-[1140px]">
+        <!-- Tabel Utama (Lebar Mengikuti Teks Keterangan Terpanjang) -->
+        <div id="mainTableCard" class="overflow-x-auto w-full bg-slate-900/55 surface-card rounded-2xl border border-slate-800/80 shadow-xl backdrop-blur-sm">
+            <table class="w-auto text-xs text-left text-slate-300">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
-                        <th class="py-3 px-2.5">No</th>
-                        <th class="py-3 px-2.5">Keterangan / Job</th>
-                        <th class="py-3 px-2.5">OP Desain</th>
-                        <th class="py-3 px-2.5">Status</th>
-                        <th class="py-3 px-2.5">Tgl Masuk</th>
-                        <th class="py-3 px-2.5">Jam Masuk</th>
-                        <th class="py-3 px-2.5">Tgl Selesai</th>
-                        <th class="py-3 px-2.5">Jam Selesai</th>
-                        <th class="py-3 px-2.5 text-center">Chat</th>
-                        <th class="py-3 px-2.5 text-center">Lanjut Produksi</th>
-                        <th class="py-3 px-2.5 text-center">Aksi</th>
+                        <th class="py-3 pl-2.5 pr-1.5 w-px whitespace-nowrap">No</th>
+                        <th class="py-3 px-2">Keterangan / Job &amp; Waktu Masuk</th>
+                        <th class="py-3 px-1.5 w-px whitespace-nowrap">OP Desain</th>
+                        <th class="py-3 px-1.5 w-px whitespace-nowrap">Status &amp; Waktu Proses</th>
+                        <th class="py-3 px-1.5 text-center w-px whitespace-nowrap">Chat</th>
+                        <th class="py-3 pl-1 pr-2.5 text-center w-px whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody" class="divide-y divide-slate-800/60"></tbody>
             </table>
         </div>
+        </div>
     </main>
+
+    <script>
+        function syncTopSectionsToTableWidth() {
+            const stack = document.getElementById('syncedSectionStack');
+            const tableCard = document.getElementById('mainTableCard');
+            const table = tableCard ? tableCard.querySelector('table') : null;
+            if (!stack || !table) return;
+            stack.style.width = 'auto';
+            const tableWidth = Math.ceil(table.getBoundingClientRect().width);
+            if (tableWidth > 0) {
+                stack.style.width = tableWidth + 'px';
+            }
+        }
+        window.addEventListener('resize', syncTopSectionsToTableWidth);
+    </script>
 
     <!-- Modal Color Picker, Wallpaper & Live Wallpaper MP4 -->
     <div id="appearanceModal" onclick="if(event.target === this) closeAppearanceModal()" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
@@ -414,7 +475,6 @@
             </div>
 
             <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
-                <!-- Mode Latar -->
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">1. Jenis Latar Belakang</label>
                     <div class="grid grid-cols-3 gap-2">
@@ -430,7 +490,6 @@
                     </div>
                 </div>
 
-                <!-- Color Picker -->
                 <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -453,7 +512,6 @@
                     </div>
                 </div>
 
-                <!-- Pilihan Wallpaper Statis -->
                 <div id="sectionStaticWallpaper" class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
                     <p class="font-semibold text-white modal-title">Preset Wallpaper Statis</p>
                     <div class="grid grid-cols-3 gap-2">
@@ -481,7 +539,6 @@
                     </div>
                 </div>
 
-                <!-- Pilihan Wallpaper Bergerak & Upload MP4 -->
                 <div id="sectionAnimatedWallpaper" class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <p class="font-semibold text-white modal-title">Wallpaper Bergerak (Preset &amp; Video MP4)</p>
@@ -561,7 +618,6 @@
                 </div>
             </div>
 
-            <!-- Kontrol Tanggal Briefing & Filter Operator -->
             <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 surface-muted p-3 rounded-xl border border-slate-800">
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex items-center gap-2">
@@ -578,7 +634,6 @@
                 <span id="briefingRefDates" class="text-[11px] font-mono text-slate-400"></span>
             </div>
 
-            <!-- Konten Briefing Per Operator -->
             <div id="briefingContentList" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
 
             <div class="flex justify-between items-center border-t border-slate-800 pt-3 text-[11px] text-slate-400">
@@ -830,6 +885,36 @@
             "Juli", "Agustus", "September", "Oktober", "November", "Desember"
         ];
 
+        const OP_ACTIVE_BADGE_PALETTE = [
+            'bg-emerald-500/20 text-emerald-300 border-emerald-400/75 ring-1 ring-emerald-400/35 shadow-[0_0_12px_rgba(16,185,129,0.28)] font-bold opacity-100',
+            'bg-sky-500/20 text-sky-300 border-sky-400/75 ring-1 ring-sky-400/35 shadow-[0_0_12px_rgba(56,189,248,0.28)] font-bold opacity-100',
+            'bg-amber-500/20 text-amber-300 border-amber-400/75 ring-1 ring-amber-400/35 shadow-[0_0_12px_rgba(251,191,36,0.28)] font-bold opacity-100',
+            'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/75 ring-1 ring-fuchsia-400/35 shadow-[0_0_12px_rgba(232,121,249,0.28)] font-bold opacity-100',
+            'bg-rose-500/20 text-rose-300 border-rose-400/75 ring-1 ring-rose-400/35 shadow-[0_0_12px_rgba(251,113,133,0.28)] font-bold opacity-100',
+            'bg-violet-500/20 text-violet-300 border-violet-400/75 ring-1 ring-violet-400/35 shadow-[0_0_12px_rgba(167,139,250,0.28)] font-bold opacity-100',
+            'bg-orange-500/20 text-orange-300 border-orange-400/75 ring-1 ring-orange-400/35 shadow-[0_0_12px_rgba(251,146,60,0.28)] font-bold opacity-100',
+            'bg-teal-500/20 text-teal-300 border-teal-400/75 ring-1 ring-teal-400/35 shadow-[0_0_12px_rgba(45,212,191,0.28)] font-bold opacity-100'
+        ];
+
+        const OP_KNOWN_ACTIVE_STYLES = {
+            'ANDIKA': OP_ACTIVE_BADGE_PALETTE[0], // Emerald (Hijau)
+            'OKA': OP_ACTIVE_BADGE_PALETTE[1],    // Sky (Biru Muda)
+            'AZAT': OP_ACTIVE_BADGE_PALETTE[2]    // Amber (Kuning/Emas)
+        };
+
+        function getOperatorActiveBadgeClass(opName, fallbackIdx = 0) {
+            const clean = String(opName || '').trim().toUpperCase();
+            if (OP_KNOWN_ACTIVE_STYLES[clean]) {
+                return OP_KNOWN_ACTIVE_STYLES[clean];
+            }
+            let hash = 0;
+            for (let i = 0; i < clean.length; i++) {
+                hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+            }
+            const idx = clean ? (hash % OP_ACTIVE_BADGE_PALETTE.length) : (fallbackIdx % OP_ACTIVE_BADGE_PALETTE.length);
+            return OP_ACTIVE_BADGE_PALETTE[idx];
+        }
+
         const STATUS_BADGES = [
             {
                 value: 'ANTRIAN',
@@ -936,17 +1021,17 @@
         }
 
         const DEFAULT_APPEARANCE = {
-            bgMode: 'color', // 'color' | 'static' | 'animated'
-            bgColor: '',     // kosong = ikut tema gelap/terang bawaan
-            staticPreset: 'grid', // 'grid' | 'tropical' | 'warm' | 'custom'
+            bgMode: 'color',
+            bgColor: '',
+            staticPreset: 'grid',
             customImage: '',
             customImageName: '',
-            animatedPreset: 'aurora', // 'aurora' | 'bokeh' | 'grid' | 'mp4'
+            animatedPreset: 'aurora',
             customVideoName: '',
             customVideoData: '',
             hasSavedMp4: false,
-            opacity: 40, // 10..90
-            speed: 18 // 6..36 detik
+            opacity: 40,
+            speed: 18
         };
 
         function loadAppearancePrefs() {
@@ -1257,7 +1342,7 @@
             return 'ANTRIAN';
         }
 
-        // --- ISOLASI USER KHUSUS ANTRIAN DESAIN (TIDAK TERGABUNG KE MODUL LAIN) ---
+        // --- ISOLASI USER KHUSUS ANTRIAN DESAIN ---
         const DESAIN_USERS_FB_PATH = 'flowvyn_desain_users';
         const DESAIN_USERS_LS_KEY = 'antrian_desain_only_users';
         const DESAIN_CURRENT_USER_LS_KEY = 'antrian_desain_only_current_user';
@@ -1278,7 +1363,7 @@
             currentUser = userList[0] ? userList[0].name : 'ANDIKA';
         }
         let allJobs = [];
-        let dailyBriefingNotes = {}; // { "YYYY-MM-DD": { "ANDIKA": "catatan..." } }
+        let dailyBriefingNotes = {};
         let activeTab = 'ALL';
         let onlyPriorityFilter = false;
         let activeChatJobKey = null;
@@ -1312,6 +1397,154 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        // --- FORMAT TANGGAL DD/MM/YYYY & JAM HH:MM:SS OTOMATIS SAAT ORDER DIBUAT ---
+        function formatDisplayDateDDMMYYYY(dateInput) {
+            if (!dateInput) return '--/--/----';
+            const str = String(dateInput).trim();
+
+            // Jika sudah DD/MM/YYYY
+            const dmy = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (dmy) return str;
+
+            // Jika YYYY-MM-DD (atau awalan YYYY-MM-DD)
+            const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (iso) {
+                return `${iso[3]}/${iso[2]}/${iso[1]}`;
+            }
+
+            const d = new Date(dateInput);
+            if (Number.isNaN(d.getTime())) return str;
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function formatDisplayTimeHMS(timeInput, fallbackTimestamp = null) {
+            if (timeInput) {
+                const tStr = String(timeInput).trim();
+                // Sudah HH:mm:ss (24 jam)
+                const hms24 = tStr.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+                if (hms24) {
+                    return `${hms24[1].padStart(2, '0')}:${hms24[2].padStart(2, '0')}:${hms24[3].padStart(2, '0')}`;
+                }
+                // Format AM/PM (misal 08:41 AM) -> konversi ke 24 jam
+                const ampm = tStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+                if (ampm) {
+                    let h = parseInt(ampm[1], 10);
+                    const m = ampm[2].padStart(2, '0');
+                    const s = (ampm[3] || '00').padStart(2, '0');
+                    const mer = ampm[4].toUpperCase();
+                    if (mer === 'PM' && h < 12) h += 12;
+                    if (mer === 'AM' && h === 12) h = 0;
+                    return `${String(h).padStart(2, '0')}:${m}:${s}`;
+                }
+                // Format HH:mm -> tambah :00
+                const hm24 = tStr.match(/^(\d{1,2}):(\d{2})$/);
+                if (hm24) {
+                    return `${hm24[1].padStart(2, '0')}:${hm24[2].padStart(2, '0')}:00`;
+                }
+            }
+
+            if (fallbackTimestamp) {
+                const d = new Date(fallbackTimestamp);
+                if (!Number.isNaN(d.getTime())) {
+                    return [
+                        String(d.getHours()).padStart(2, '0'),
+                        String(d.getMinutes()).padStart(2, '0'),
+                        String(d.getSeconds()).padStart(2, '0')
+                    ].join(':');
+                }
+            }
+
+            return '--:--:--';
+        }
+
+        function renderMasukBadge(job) {
+            const hasMasuk = Boolean(job.tglMasuk || job.jamMasuk || job.createdAt);
+            const tglDisplay = hasMasuk ? formatDisplayDateDDMMYYYY(job.tglMasuk || job.createdAt) : '--/--/----';
+            const jamDisplay = hasMasuk ? formatDisplayTimeHMS(job.jamMasuk || job.createdAt, job.createdAt) : '--:--:--';
+            return `
+                <div class="masuk-badge-wrap" title="Waktu saat keterangan order dibuat (DD/MM/YYYY • HH:mm:ss)">
+                    <span class="masuk-label">Masuk:</span>
+                    <span class="masuk-date">${escapeHtml(tglDisplay)}</span>
+                    <span class="masuk-time-pill ${hasMasuk ? '' : 'opacity-65'}">
+                        <span class="masuk-dot" aria-hidden="true"></span>
+                        <span>${escapeHtml(jamDisplay)}</span>
+                    </span>
+                </div>
+            `;
+        }
+
+        // --- HELPER WAKTU & DURASI AKTUAL ---
+        function parseDateTimeToMs(dateStr, timeStr) {
+            if (!dateStr || !timeStr) return null;
+            const dMatch = String(dateStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!dMatch) return null;
+            const year = parseInt(dMatch[1], 10);
+            const month = parseInt(dMatch[2], 10) - 1;
+            const day = parseInt(dMatch[3], 10);
+
+            const tClean = String(timeStr).trim();
+            const ampmMatch = tClean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+            let hours = 0;
+            let minutes = 0;
+            let seconds = 0;
+
+            if (ampmMatch) {
+                hours = parseInt(ampmMatch[1], 10);
+                minutes = parseInt(ampmMatch[2], 10);
+                seconds = ampmMatch[3] ? parseInt(ampmMatch[3], 10) : 0;
+                const mer = ampmMatch[4].toUpperCase();
+                if (mer === 'PM' && hours < 12) hours += 12;
+                if (mer === 'AM' && hours === 12) hours = 0;
+            } else {
+                const h24Match = tClean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+                if (!h24Match) return null;
+                hours = parseInt(h24Match[1], 10);
+                minutes = parseInt(h24Match[2], 10);
+                seconds = h24Match[3] ? parseInt(h24Match[3], 10) : 0;
+            }
+
+            const dt = new Date(year, month, day, hours, minutes, seconds);
+            return Number.isNaN(dt.getTime()) ? null : dt.getTime();
+        }
+
+        function formatActualDuration(startMs, endMs) {
+            if (!startMs || !endMs || endMs < startMs) return '-';
+            const diffMins = Math.floor((endMs - startMs) / 60000);
+            if (diffMins < 1) return '< 1m';
+            const days = Math.floor(diffMins / 1440);
+            const remMins = diffMins % 1440;
+            const hrs = Math.floor(remMins / 60);
+            const mins = remMins % 60;
+
+            const parts = [];
+            if (days > 0) parts.push(`${days}h`);
+            if (hrs > 0) parts.push(`${hrs}j`);
+            if (mins > 0 || parts.length === 0) parts.push(`${mins}m`);
+            return parts.join(' ');
+        }
+
+        function getJobDurationInfo(job) {
+            const startDate = job.tglInProgress || job.tglMasuk;
+            const startTime = job.jamInProgress || (job.status === 'IN PROGRESS' ? job.jamMasuk : '');
+            const startMs = parseDateTimeToMs(startDate, startTime);
+            const endDate = job.tglSelesai || startDate || job.tglMasuk;
+            const endMs = job.jamSelesai ? parseDateTimeToMs(endDate, job.jamSelesai) : null;
+
+            if (startMs && endMs && endMs >= startMs) {
+                return { label: formatActualDuration(startMs, endMs), isLive: false };
+            }
+            if (startMs && job.status === 'IN PROGRESS') {
+                const nowMs = Date.now();
+                if (nowMs >= startMs) {
+                    return { label: formatActualDuration(startMs, nowMs), isLive: true };
+                }
+            }
+            return { label: '-', isLive: false };
         }
 
         function saveUserPrefs() {
@@ -1737,6 +1970,12 @@
             renderData();
             safeCreateIcons();
 
+            setInterval(() => {
+                if (allJobs.some(j => j.status === 'IN PROGRESS' && j.jamMasuk && !j.jamSelesai)) {
+                    renderData();
+                }
+            }, 60000);
+
             setTimeout(() => {
                 if (!window.firebaseRefs) {
                     updateConnectionBadge(false, 'Mode Offline (Local Cache)');
@@ -1831,7 +2070,7 @@
 
             const refEl = document.getElementById('briefingRefDates');
             if (refEl) {
-                refEl.innerText = `Kemarin: ${yesterdayStr} → Hari Ini: ${briefingDate}`;
+                refEl.innerText = `Kemarin: ${formatDisplayDateDDMMYYYY(yesterdayStr)} → Hari Ini: ${formatDisplayDateDDMMYYYY(briefingDate)}`;
             }
 
             let operators = getOperatorCandidates();
@@ -1906,7 +2145,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">3. Catatan Harian / Kendala Briefing (${safeDate})</label>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">3. Catatan Harian / Kendala Briefing (${formatDisplayDateDDMMYYYY(safeDate)})</label>
                             <textarea
                                 rows="2"
                                 placeholder="Tulis catatan progress, kendala konfirmasi desain, atau rencana naik cetak/cutting..."
@@ -1933,7 +2172,7 @@
                 const { ref, set } = window.firebaseRefs;
                 set(ref(window.db, `flowvyn_daily_briefing/${dateStr}/${opName}`), cleanNote).catch((err) => console.error(err));
             }
-            showToast(`Catatan briefing ${opName} (${dateStr}) disimpan!`);
+            showToast(`Catatan briefing ${opName} (${formatDisplayDateDDMMYYYY(dateStr)}) disimpan!`);
         }
 
         function copyBriefingSummary() {
@@ -1950,7 +2189,7 @@
 
             const lines = [
                 `☀️ *BRIEFING PAGI DESAIN — RGI*`,
-                `📅 Tanggal: *${briefingDate}* (Acuan Kemarin: ${yesterdayStr})`,
+                `📅 Tanggal: *${formatDisplayDateDDMMYYYY(briefingDate)}* (Acuan Kemarin: ${formatDisplayDateDDMMYYYY(yesterdayStr)})`,
                 ``
             ];
 
@@ -2060,7 +2299,7 @@
             document.getElementById('resultCount').innerText = `Menampilkan ${filtered.length} dari ${allJobs.length} data`;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-12 text-slate-500">Tidak ada data antrian desain yang sesuai filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-12 text-slate-500">Tidak ada data antrian desain yang sesuai filter.</td></tr>`;
                 return;
             }
 
@@ -2073,13 +2312,25 @@
                 const codeLabel = escapeHtml(job.jobCode || generateJobCode(idx));
                 const isPlan = Boolean(job.todayPlan);
 
-                const opSelectOptions = operatorNames.includes(job.op)
+                const opBadgeList = operatorNames.includes(job.op)
                     ? operatorNames
                     : (job.op ? [job.op, ...operatorNames] : operatorNames);
 
-                const opOptionsHtml = opSelectOptions.map(op =>
-                    `<option value="${escapeHtml(op)}" ${job.op === op ? 'selected' : ''}>${escapeHtml(op)}</option>`
-                ).join('');
+                const opBadgesHtml = opBadgeList.map((op, opIdx) => {
+                    const isSelectedOp = job.op === op;
+                    const activeOpCls = getOperatorActiveBadgeClass(op, opIdx);
+                    const opBadgeCls = isSelectedOp
+                        ? activeOpCls
+                        : 'bg-slate-900/60 text-slate-400 border-slate-800/80 opacity-60 hover:opacity-100 hover:text-slate-200';
+                    return `
+                        <button
+                            type="button"
+                            onclick="updateField('${safeKey}', 'op', '${escapeHtml(op)}')"
+                            aria-pressed="${isSelectedOp}"
+                            class="px-2 py-0.5 rounded-md border text-[10px] leading-tight transition cursor-pointer whitespace-nowrap shrink-0 ${opBadgeCls}"
+                        >${escapeHtml(op)}</button>
+                    `;
+                }).join('');
 
                 const statusBadgesHtml = STATUS_BADGES.map(st => {
                     const isActive = job.status === st.value;
@@ -2089,7 +2340,7 @@
                             type="button"
                             onclick="handleStatusChange('${safeKey}', '${st.value}')"
                             aria-pressed="${isActive}"
-                            class="px-2 py-0.5 rounded-md border text-[10px] leading-tight transition cursor-pointer whitespace-nowrap ${styleCls}"
+                            class="px-2 py-0.5 rounded-md border text-[10px] leading-tight transition cursor-pointer whitespace-nowrap shrink-0 ${styleCls}"
                         >${st.label}</button>
                     `;
                 }).join('');
@@ -2098,73 +2349,95 @@
                     ? 'bg-amber-500/20 text-amber-300 border-amber-400/60 ring-1 ring-amber-400/30'
                     : 'bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-500 hover:text-amber-300 border-slate-700/80';
 
+                const mulaiLabel = job.jamInProgress ? escapeHtml(formatDisplayTimeHMS(job.jamInProgress, null)) : '--:--:--';
+                const selesaiLabel = job.jamSelesai
+                    ? escapeHtml(formatDisplayTimeHMS(job.jamSelesai))
+                    : '--:--:--';
+                const durasiInfo = getJobDurationInfo(job);
+
                 return `
                     <tr class="hover:bg-slate-900/60 transition ${isPlan ? 'bg-amber-500/[0.03]' : ''}">
-                        <td class="px-2.5 py-3 font-mono text-slate-500">
-                            <div>${idx + 1}</div>
-                            <div class="text-[10px] text-emerald-400/80">${codeLabel}</div>
+                        <!-- 1. No & Kode -->
+                        <td class="pl-2.5 pr-1.5 py-2.5 font-mono text-slate-500 align-top w-px whitespace-nowrap">
+                            <div class="text-slate-300 font-semibold">${idx + 1}</div>
+                            <div class="text-[10px] text-emerald-400/85">${codeLabel}</div>
                         </td>
-                        <td class="px-2.5 py-3 min-w-[240px] max-w-[290px]">
-                            <div class="flex items-center gap-1">
-                                <button type="button" onclick="toggleTodayPlan('${safeKey}')" class="shrink-0 p-1.5 border rounded-lg transition cursor-pointer ${priorityBtnCls}" title="${isPlan ? 'Target Hari Ini (Klik untuk lepas)' : 'Tandai sebagai Target Hari Ini'}">
+
+                        <!-- 2. Keterangan / Job & Waktu Masuk (Lebar mengikuti teks terpanjang) -->
+                        <td class="px-2 py-2.5 align-top whitespace-nowrap">
+                            <div class="inline-flex items-start gap-1.5 w-full">
+                                <button type="button" onclick="toggleTodayPlan('${safeKey}')" class="shrink-0 p-1.5 border rounded-lg transition cursor-pointer mt-0.5 ${priorityBtnCls}" title="${isPlan ? 'Target Hari Ini (Klik untuk lepas)' : 'Tandai sebagai Target Hari Ini'}">
                                     <i data-lucide="flame" class="w-3.5 h-3.5"></i>
                                 </button>
-                                <input type="text" value="${safeKet}" title="${safeKet}" onchange="updateField('${safeKey}', 'keterangan', this.value)" class="flex-1 min-w-0 bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-medium text-white modal-title focus:outline-none">
-                                <button type="button" onclick="openDetailKetModal('${safeKey}')" class="shrink-0 p-1.5 bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-400 hover:text-emerald-400 border border-slate-700/80 rounded-lg transition cursor-pointer" title="Lihat Detail Keterangan">
+                                <div class="grid flex-1 min-w-0">
+                                    <span aria-hidden="true" class="invisible col-start-1 row-start-1 px-2 py-1 text-xs font-medium leading-snug whitespace-pre">${safeKet || ' '}</span>
+                                    <textarea rows="1" title="${safeKet}" oninput="this.previousElementSibling.textContent=this.value||' ';this.style.height='auto';this.style.height=this.scrollHeight+'px';" onchange="updateField('${safeKey}', 'keterangan', this.value)" class="col-start-1 row-start-1 w-full bg-transparent hover:bg-slate-950 focus:bg-slate-950 border border-transparent focus:border-slate-700 rounded px-2 py-1 text-xs font-medium text-white modal-title focus:outline-none resize-none overflow-hidden leading-snug whitespace-pre">${safeKet}</textarea>
+                                </div>
+                                <button type="button" onclick="openDetailKetModal('${safeKey}')" class="shrink-0 p-1.5 bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-400 hover:text-emerald-400 border border-slate-700/80 rounded-lg transition cursor-pointer mt-0.5" title="Lihat Detail Keterangan">
                                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
-                        </td>
-                        <td class="px-2.5 py-3">
-                            <select onchange="updateField('${safeKey}', 'op', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200 focus:outline-none cursor-pointer">
-                                ${opOptionsHtml}
-                            </select>
-                        </td>
-                        <td class="px-2.5 py-3 min-w-[235px]">
-                            <div class="flex flex-wrap items-center gap-1">
-                                ${statusBadgesHtml}
+                            <div class="mt-1.5 pl-7 flex flex-wrap items-center gap-2">
+                                ${renderMasukBadge(job)}
                             </div>
                         </td>
-                        <td class="px-2.5 py-3">
-                            <input type="date" value="${escapeHtml(job.tglMasuk || '')}" onchange="updateField('${safeKey}', 'tglMasuk', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-300 focus:outline-none">
+
+                        <!-- 3. OP Desain (Rapat / Pas sesuai isi) -->
+                        <td class="px-1.5 py-2.5 align-top w-px whitespace-nowrap">
+                            <div class="inline-flex flex-nowrap items-center gap-1">
+                                ${opBadgesHtml}
+                            </div>
                         </td>
-                        <td class="px-2.5 py-3 font-mono text-[11px] text-blue-400 cursor-pointer hover:underline whitespace-nowrap" onclick="toggleTimeField('${safeKey}', 'jamMasuk')" title="Klik untuk set/reset jam masuk">
-                            ${escapeHtml(job.jamMasuk || 'Klik Set')}
+
+                        <!-- 4. Status (Satu Baris) & Waktu Proses (1 Baris di Bawah Badges Status) -->
+                        <td class="px-1.5 py-2.5 align-top w-px whitespace-nowrap">
+                            <div class="flex flex-col items-start gap-1.5">
+                                <div class="flex flex-nowrap items-center gap-1">
+                                    ${statusBadgesHtml}
+                                </div>
+                                <div class="inline-flex flex-nowrap items-center gap-2 bg-slate-950/75 surface-muted border border-slate-800/90 rounded-lg px-2 py-1 text-[10px] font-mono leading-none">
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="text-slate-500">Masuk:</span>
+                                        <span class="${job.jamInProgress ? 'text-emerald-400 font-semibold' : 'text-slate-500'}">${mulaiLabel}</span>
+                                    </span>
+                                    <span class="text-slate-700">|</span>
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="text-slate-500">Selesai:</span>
+                                        <span class="${job.jamSelesai ? 'text-emerald-400 font-semibold' : 'text-slate-300 font-semibold'}">${selesaiLabel}</span>
+                                    </span>
+                                    <span class="text-slate-700">|</span>
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="text-slate-500">Aktual:</span>
+                                        <span class="${durasiInfo.isLive ? 'text-amber-300 font-semibold' : 'text-slate-200 font-semibold'}">${escapeHtml(durasiInfo.label)}</span>
+                                    </span>
+                                </div>
+                            </div>
                         </td>
-                        <td class="px-2.5 py-3">
-                            <input type="date" value="${escapeHtml(job.tglSelesai || '')}" onchange="updateField('${safeKey}', 'tglSelesai', this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-300 focus:outline-none">
-                        </td>
-                        <td class="px-2.5 py-3 font-mono text-[11px] text-emerald-400 cursor-pointer hover:underline whitespace-nowrap" onclick="toggleTimeField('${safeKey}', 'jamSelesai')" title="Klik untuk set/reset jam selesai">
-                            ${escapeHtml(job.jamSelesai || 'Klik Set')}
-                        </td>
-                        <td class="px-2.5 py-3 text-center">
-                            <button type="button" onclick="openChatModal('${safeKey}')" class="relative px-2.5 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1 transition">
+
+                        <!-- 5. Chat (Rapat ke Status) -->
+                        <td class="px-1.5 py-2.5 text-center align-top w-px whitespace-nowrap">
+                            <button type="button" onclick="openChatModal('${safeKey}')" class="relative px-2 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1 transition">
                                 <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
                                 <span>${chatCount}</span>
                             </button>
                         </td>
-                        <td class="px-2.5 py-3 text-center">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" onclick="kirimKePrint('${safeKey}')" class="px-2 py-1 ${job.sentToPrint ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40' : 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border-blue-500/20'} border rounded-lg text-[11px] font-semibold cursor-pointer transition whitespace-nowrap" title="Kirim antrian ini ke Job Print">
-                                    ${job.sentToPrint ? '✓ Print' : '→ Print'}
-                                </button>
-                                <button type="button" onclick="kirimKeCutting('${safeKey}')" class="px-2 py-1 ${job.sentToCutting ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40' : 'bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border-purple-500/20'} border rounded-lg text-[11px] font-semibold cursor-pointer transition whitespace-nowrap" title="Kirim antrian ini ke Job Cutting">
-                                    ${job.sentToCutting ? '✓ Cutting' : '→ Cutting'}
-                                </button>
-                            </div>
-                        </td>
-                        <td class="px-2.5 py-3 text-center">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" onclick="printJobTicket('${safeKey}')" class="px-2 py-1 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 dark:text-indigo-300 rounded-lg border border-indigo-500/30 text-[11px] font-semibold cursor-pointer transition" title="Cetak Lembar Kerja">Cetak</button>
-                                <button type="button" onclick="duplicateJob('${safeKey}')" class="px-2 py-1 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 text-[11px] cursor-pointer transition" title="Duplikat Job">Copy</button>
-                                <button type="button" onclick="deleteJob('${safeKey}')" class="px-2 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 text-[11px] cursor-pointer transition" title="Hapus Job">Hapus</button>
-                            </div>
+
+                        <!-- 6. Aksi (Rapat ke Chat) -->
+                        <td class="pl-1 pr-2.5 py-2.5 text-center align-top w-px whitespace-nowrap">
+                            <button type="button" onclick="deleteJob('${safeKey}')" class="px-2 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 text-[11px] cursor-pointer transition" title="Hapus Job">Hapus</button>
                         </td>
                     </tr>
                 `;
             }).join('');
 
+            tbody.querySelectorAll('textarea').forEach(ta => {
+                ta.style.height = 'auto';
+                ta.style.height = ta.scrollHeight + 'px';
+            });
             safeCreateIcons();
+            requestAnimationFrame(() => {
+                syncTopSectionsToTableWidth();
+            });
         }
 
         // --- MODAL DETAIL KETERANGAN ---
@@ -2174,7 +2447,8 @@
             if (!job) return;
 
             const code = job.jobCode || generateJobCode(jobIndex);
-            document.getElementById('detailKetMeta').innerText = `${code} • OP: ${job.op || '-'} • Status: ${job.status || '-'}`;
+            const masukFmt = `${formatDisplayDateDDMMYYYY(job.tglMasuk || job.createdAt)} ${formatDisplayTimeHMS(job.jamMasuk, job.createdAt)}`;
+            document.getElementById('detailKetMeta').innerText = `${code} • OP: ${job.op || '-'} • Masuk: ${masukFmt}`;
             document.getElementById('detailKetFullText').innerText = job.keterangan || '(Tidak ada keterangan)';
 
             const modal = document.getElementById('detailKetModal');
@@ -2320,8 +2594,8 @@
             document.getElementById('printJobKet').innerText = job.keterangan || '-';
             document.getElementById('printJobOp').innerText = job.op || '-';
             document.getElementById('printJobStatus').innerText = job.status || '-';
-            document.getElementById('printJobMasuk').innerText = `${job.tglMasuk || '-'} ${job.jamMasuk ? '(' + job.jamMasuk + ')' : ''}`;
-            document.getElementById('printJobSelesai').innerText = job.tglSelesai ? `${job.tglSelesai} ${job.jamSelesai ? '(' + job.jamSelesai + ')' : ''}` : '-';
+            document.getElementById('printJobMasuk').innerText = `${formatDisplayDateDDMMYYYY(job.tglMasuk || job.createdAt)} (${formatDisplayTimeHMS(job.jamMasuk, job.createdAt)})`;
+            document.getElementById('printJobSelesai').innerText = job.tglSelesai ? `${formatDisplayDateDDMMYYYY(job.tglSelesai)} ${job.jamSelesai ? '(' + formatDisplayTimeHMS(job.jamSelesai) + ')' : ''}` : '-';
             document.getElementById('printJobNote').innerText = lastChat && lastChat.text ? `${lastChat.sender}: ${lastChat.text}` : '-';
 
             setTimeout(() => window.print(), 100);
@@ -2355,10 +2629,12 @@
             const op = document.getElementById('inputOp').value;
             const status = normalizeStatusValue(document.getElementById('inputStatus').value);
             const todayPlan = Boolean(document.getElementById('inputTodayPlan')?.checked);
-            const today = getFormattedDate();
-            const nowTime = getFormattedTime();
-            const nowTs = Date.now();
-            const shouldSetJamMasuk = status === 'IN PROGRESS' || status === 'SELESAI';
+
+            const nowObj = new Date();
+            const today = getFormattedDate(nowObj);
+            const nowTime = getFormattedTimeHMS(nowObj);
+            const nowTs = nowObj.getTime();
+            const startsInProgress = status === 'IN PROGRESS';
 
             const newJobData = {
                 jobCode: generateJobCode(allJobs.length),
@@ -2367,7 +2643,9 @@
                 status,
                 todayPlan,
                 tglMasuk: today,
-                jamMasuk: shouldSetJamMasuk ? nowTime : '',
+                jamMasuk: nowTime,
+                tglInProgress: startsInProgress ? today : '',
+                jamInProgress: startsInProgress ? nowTime : '',
                 tglSelesai: status === 'SELESAI' ? today : '',
                 jamSelesai: status === 'SELESAI' ? nowTime : '',
                 sentToPrint: false,
@@ -2389,7 +2667,7 @@
             }
 
             closeModal();
-            showToast('Antrian desain baru berhasil ditambahkan!');
+            showToast(`Antrian baru dibuat (${formatDisplayDateDDMMYYYY(today)} • ${nowTime})!`);
         }
 
         function updateField(key, field, value) {
@@ -2414,19 +2692,26 @@
             const job = allJobs.find(j => j.key === key);
             if (!job) return;
             const normalized = normalizeStatusValue(newStatus);
-            const nowTs = Date.now();
+            const nowObj = new Date();
+            const nowTs = nowObj.getTime();
+            const nowTime = getFormattedTimeHMS(nowObj);
+            const todayStr = getFormattedDate(nowObj);
+
             const updates = { status: normalized, updatedAt: nowTs };
 
+            if (!job.tglMasuk && !job.createdAt) updates.tglMasuk = todayStr;
+            if (!job.jamMasuk && !job.createdAt) updates.jamMasuk = nowTime;
+
             if (normalized === 'IN PROGRESS') {
-                if (!job.tglMasuk) updates.tglMasuk = getFormattedDate();
-                if (!job.jamMasuk) updates.jamMasuk = getFormattedTime();
+                updates.tglInProgress = todayStr;
+                updates.jamInProgress = nowTime;
             }
 
             if (normalized === 'SELESAI') {
-                if (!job.tglMasuk) updates.tglMasuk = getFormattedDate();
-                if (!job.jamMasuk) updates.jamMasuk = getFormattedTime();
-                if (!job.tglSelesai) updates.tglSelesai = getFormattedDate();
-                if (!job.jamSelesai) updates.jamSelesai = getFormattedTime();
+                if (!job.tglMasuk) updates.tglMasuk = todayStr;
+                if (!job.jamMasuk) updates.jamMasuk = nowTime;
+                if (!job.tglSelesai) updates.tglSelesai = todayStr;
+                if (!job.jamSelesai) updates.jamSelesai = nowTime;
             }
 
             Object.assign(job, updates);
@@ -2438,46 +2723,22 @@
                 saveLocalCache();
                 renderData();
             }
-            showToast(
-                normalized === 'IN PROGRESS' && updates.jamMasuk
-                    ? `Status diubah ke IN PROGRESS • Jam masuk: ${updates.jamMasuk}`
-                    : `Status diubah ke ${normalized}`
-            );
-        }
-
-        function toggleTimeField(key, field) {
-            const job = allJobs.find(j => j.key === key);
-            if (!job) return;
-            const nextVal = job[field] ? '' : getFormattedTime();
-            const nowTs = Date.now();
-            const updates = { [field]: nextVal, updatedAt: nowTs };
-            if (field === 'jamSelesai' && nextVal && !job.tglSelesai) {
-                updates.tglSelesai = getFormattedDate();
-            }
-            Object.assign(job, updates);
-
-            if (window.isFirebaseActive && window.db && window.firebaseRefs) {
-                const { ref, update } = window.firebaseRefs;
-                update(ref(window.db, `antrian_desain/${key}`), updates).catch((err) => console.error(err));
-            } else {
-                saveLocalCache();
-                renderData();
-            }
-            showToast('Waktu diperbarui!');
+            showToast(`Status diubah ke ${normalized}`);
         }
 
         function duplicateJob(key) {
             const orig = allJobs.find(j => j.key === key);
             if (!orig) return;
-            const nowTs = Date.now();
+            const nowObj = new Date();
+            const nowTs = nowObj.getTime();
             const copyData = {
                 jobCode: generateJobCode(allJobs.length),
                 keterangan: `${orig.keterangan} (Copy)`,
                 op: orig.op,
                 status: 'ANTRIAN',
                 todayPlan: false,
-                tglMasuk: getFormattedDate(),
-                jamMasuk: '',
+                tglMasuk: getFormattedDate(nowObj),
+                jamMasuk: getFormattedTimeHMS(nowObj),
                 tglSelesai: '',
                 jamSelesai: '',
                 sentToPrint: false,
@@ -2497,7 +2758,7 @@
                 populateBulanTahunOptions();
                 renderData();
             }
-            showToast('Antrian berhasil diduplikasi!');
+            showToast('Antrian berhasil diduplikasi dengan waktu masuk baru!');
         }
 
         function deleteJob(key) {
@@ -2699,13 +2960,14 @@
             const job = allJobs.find(j => j.key === activeChatJobKey);
             if (!job) return;
 
+            const nowObj = new Date();
             const userObj = getCurrentUserObj();
             const msg = {
                 sender: userObj.name,
                 role: userObj.role,
                 text,
                 attachment: pendingAttachment || null,
-                time: `${getFormattedDate()} ${getFormattedTime()}`
+                time: `${formatDisplayDateDDMMYYYY(nowObj)} ${getFormattedTimeHMS(nowObj)}`
             };
 
             if (!Array.isArray(job.chats)) job.chats = [];
@@ -2850,10 +3112,10 @@
                     `"${(j.keterangan || '').replace(/"/g, '""')}"`,
                     `"${(j.op || '').replace(/"/g, '""')}"`,
                     `"${(j.status || '').replace(/"/g, '""')}"`,
-                    `"${(j.tglMasuk || '').replace(/"/g, '""')}"`,
-                    `"${(j.jamMasuk || '').replace(/"/g, '""')}"`,
-                    `"${(j.tglSelesai || '').replace(/"/g, '""')}"`,
-                    `"${(j.jamSelesai || '').replace(/"/g, '""')}"`
+                    `"${formatDisplayDateDDMMYYYY(j.tglMasuk || j.createdAt).replace(/"/g, '""')}"`,
+                    `"${formatDisplayTimeHMS(j.jamMasuk, j.createdAt).replace(/"/g, '""')}"`,
+                    `"${(j.tglSelesai ? formatDisplayDateDDMMYYYY(j.tglSelesai) : '').replace(/"/g, '""')}"`,
+                    `"${(j.jamSelesai ? formatDisplayTimeHMS(j.jamSelesai) : '').replace(/"/g, '""')}"`
                 ].join(",") + "\n";
             });
 
@@ -2883,7 +3145,7 @@
                 return;
             }
 
-            const rangeLabel = `${startDate || 'awal'} s/d ${endDate || 'akhir'}`;
+            const rangeLabel = `${startDate ? formatDisplayDateDDMMYYYY(startDate) : 'awal'} s/d ${endDate ? formatDisplayDateDDMMYYYY(endDate) : 'akhir'}`;
             if (!confirm(`Hapus permanen ${matched.length} laporan berstatus SELESAI pada rentang ${rangeLabel} dari Firebase & cache lokal?`)) {
                 return;
             }
@@ -2920,10 +3182,10 @@
                     `"${(j.op || '').replace(/"/g, '""')}"`,
                     `"${(j.status || '').replace(/"/g, '""')}"`,
                     `"${j.todayPlan ? 'YA' : 'TIDAK'}"`,
-                    `"${(j.tglMasuk || '').replace(/"/g, '""')}"`,
-                    `"${(j.jamMasuk || '').replace(/"/g, '""')}"`,
-                    `"${(j.tglSelesai || '').replace(/"/g, '""')}"`,
-                    `"${(j.jamSelesai || '').replace(/"/g, '""')}"`
+                    `"${formatDisplayDateDDMMYYYY(j.tglMasuk || j.createdAt).replace(/"/g, '""')}"`,
+                    `"${formatDisplayTimeHMS(j.jamMasuk, j.createdAt).replace(/"/g, '""')}"`,
+                    `"${(j.tglSelesai ? formatDisplayDateDDMMYYYY(j.tglSelesai) : '').replace(/"/g, '""')}"`,
+                    `"${(j.jamSelesai ? formatDisplayTimeHMS(j.jamSelesai) : '').replace(/"/g, '""')}"`
                 ].join(",") + "\n";
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2936,18 +3198,18 @@
             showToast('File CSV berhasil diunduh!');
         }
 
-        function getFormattedDate() {
-            const now = new Date();
+        function getFormattedDate(dateObj = new Date()) {
+            const now = dateObj instanceof Date ? dateObj : new Date(dateObj);
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
-        function getFormattedTime() {
-            const now = new Date();
-            let hours = now.getHours();
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            hours = hours % 12 || 12;
-            return `${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+        function getFormattedTimeHMS(dateObj = new Date()) {
+            const now = dateObj instanceof Date ? dateObj : new Date(dateObj);
+            return [
+                String(now.getHours()).padStart(2, '0'),
+                String(now.getMinutes()).padStart(2, '0'),
+                String(now.getSeconds()).padStart(2, '0')
+            ].join(':');
         }
 
         function showToast(message, type = 'success') {
