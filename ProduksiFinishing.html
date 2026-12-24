@@ -353,6 +353,14 @@
                         <i data-lucide="user-check" class="w-4 h-4"></i>
                         <span id="activeUserBadgeLabel">Operator</span>
                     </button>
+                    <button id="proxyActorBtn" type="button" onclick="promptGantiPelakuSticky()" class="hidden items-center gap-1.5 px-3 py-2 bg-sky-600/15 hover:bg-sky-600/25 text-sky-700 dark:text-sky-300 border border-sky-500/40 rounded-xl text-xs font-semibold transition cursor-pointer" title="Titip update atas nama rekan tanpa logout">
+                        <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                        <span id="proxyActorLabel">Titip Update</span>
+                    </button>
+                    <button id="proxyBackSelfBtn" type="button" onclick="setProxyActorName(null)" class="hidden items-center gap-1.5 px-3 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 rounded-xl text-xs font-semibold transition cursor-pointer" title="Kembali ke akun operator yang login">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Balik ke Saya</span>
+                    </button>
                     <span id="adminPreviewBadge" class="hidden items-center gap-1.5 px-3 py-2 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 rounded-xl text-xs font-semibold">
                         <i data-lucide="eye" class="w-4 h-4"></i> Mode Admin (Preview)
                     </span>
@@ -494,6 +502,39 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- MODAL TITIP UPDATE / PILIH PELAKU CEPAT (1-TAP) -->
+    <div id="modalProxyActor" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[80] hidden items-center justify-center p-4" onclick="if(event.target===this) tutupModalProxyActor()">
+        <div class="bg-slate-900 surface-card border border-sky-500/40 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/50 surface-muted">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
+                        <i data-lucide="repeat" class="w-4 h-4 text-sky-400"></i> Pilih Operator (Titip Update)
+                    </h3>
+                    <p id="proxyModalSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Tap nama rekan — tanpa logout</p>
+                </div>
+                <button type="button" onclick="tutupModalProxyActor()" class="text-slate-400 hover:text-rose-500 cursor-pointer p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-3 text-xs">
+                <button id="btnProxyBackToSelf" type="button" onclick="setProxyActorName(null); tutupModalProxyActor();" class="w-full py-2.5 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span id="btnProxyBackToSelfLabel">Kembali ke Akun Saya</span>
+                </button>
+
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-2">Tap Nama Operator</div>
+                    <div id="proxyActorChipsList" class="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5"></div>
+                </div>
+
+                <form onsubmit="simpanProxyActorCustom(event)" class="pt-2 border-t border-slate-800 flex items-center gap-2">
+                    <input type="text" id="proxyActorCustomInput" placeholder="Nama operator baru..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                    <button type="submit" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold cursor-pointer shrink-0">Pakai</button>
+                </form>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL LOG AKTIVITAS PER JOB ORDER -->
@@ -768,6 +809,10 @@
         const MODE_STORAGE_KEY = 'flowvyn_pf_access_mode_v1';
         const USERS_CACHE_KEY = 'flowvyn_pf_users_cache_v1';
         const ACTIVE_SESSIONS_CACHE_KEY = 'flowvyn_pf_active_sessions_v1';
+        const PROXY_ACTOR_STORAGE_KEY = 'flowvyn_pf_proxy_actor_v1';
+        const PROXY_OPS_STORAGE_KEY = 'flowvyn_pf_proxy_ops_v1';
+        let proxyOperatorList = loadProxyOperatorList();
+        let activeProxyActorName = loadProxyActorName();
 
         let stageDefinitions = loadStageDefinitions();
         let operatorList = loadOperatorList();
@@ -802,20 +847,27 @@
             if (!job) return [];
             const existing = Array.isArray(job.activityLogs) ? job.activityLogs.slice() : [];
             const now = Date.now();
-            const actorName = (activeSession && activeSession.displayName)
-                ? activeSession.displayName
-                : (isAdminPreviewMode() ? 'Admin (Preview)' : 'Sistem');
+            const actorName = entry.operator || entry.actor || getEffectiveActorName();
+            const recordedBy = entry.recordedBy || getDeviceOwnerName();
             const newEntry = {
                 id: 'LOG-' + now + '-' + Math.random().toString(36).slice(2, 6),
                 timestamp: now,
                 timeLabel: getNowTimeLabel(now),
                 dateLabel: toLocalIsoDate(now),
-                actor: entry.actor || actorName,
+                actor: actorName,
+                operator: actorName,
+                recordedBy,
+                stageName: entry.stageName || '',
                 action: entry.action || 'Update',
+                startTime: entry.startTime || null,
+                endTime: entry.endTime || null,
+                startLabel: entry.startLabel || '',
+                endLabel: entry.endLabel || '',
+                durationMs: typeof entry.durationMs === 'number' ? Math.max(0, entry.durationMs) : 0,
                 detail: entry.detail || ''
             };
             existing.unshift(newEntry);
-            return existing.slice(0, 80);
+            return existing.slice(0, 120);
         }
 
         function bukaModalJobActivityLog(jobId) {
@@ -832,20 +884,56 @@
 
             const logs = getJobActivityLogs(job);
             if (bodyEl) {
-                if (!logs.length) {
-                    bodyEl.innerHTML = `<div class="bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-5 text-center text-slate-400 italic">Belum ada riwayat aktivitas tercatat untuk job order ini. Perubahan tahap, progres, catatan, atau status selesai akan otomatis terekam di sini.</div>`;
-                } else {
-                    bodyEl.innerHTML = logs.map(item => `
-                        <div class="bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-3 space-y-1">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="font-bold text-sky-600 dark:text-sky-300">${escapeHtml(item.action || 'Aktivitas')}</span>
-                                <span class="text-[10px] font-mono text-slate-400">${escapeHtml(item.dateLabel || '')} • ${escapeHtml(item.timeLabel || '')}</span>
-                            </div>
-                            ${item.detail ? `<p class="text-slate-200 leading-relaxed">${escapeHtml(item.detail)}</p>` : ''}
-                            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Oleh: ${escapeHtml(item.actor || '-')}</div>
+                const totalAktivitas = logs.length;
+                const totalDurationMs = logs.reduce((acc, it) => acc + (Number(it.durationMs) || 0), 0);
+                const uniqueOps = Array.from(new Set(
+                    logs.flatMap(it => String(it.operator || it.actor || '').split(',').map(s => s.trim()).filter(Boolean))
+                ));
+
+                const summaryHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pb-2 border-b border-slate-800/80">
+                        <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-400 uppercase">Total Aktivitas</div>
+                            <div class="text-base font-bold text-white modal-title tabular-nums">${totalAktivitas} entri</div>
                         </div>
-                    `).join('');
-                }
+                        <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-400 uppercase">Total Durasi</div>
+                            <div class="text-base font-bold text-amber-600 dark:text-amber-300 tabular-nums">${escapeHtml(formatDurationMs(totalDurationMs))}</div>
+                        </div>
+                        <div class="bg-slate-950/70 surface-muted border border-slate-800 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-400 uppercase">Operator Terlibat</div>
+                            <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 leading-snug">${uniqueOps.length ? escapeHtml(uniqueOps.join(', ')) : '-'}</div>
+                        </div>
+                    </div>
+                `;
+
+                const listHtml = !logs.length
+                    ? `<div class="bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-5 text-center text-slate-400 italic">Belum ada riwayat aktivitas tercatat untuk job order ini. Perubahan tahap, progres, catatan, atau status selesai akan otomatis terekam di sini.</div>`
+                    : logs.map(item => {
+                        const opName = item.operator || item.actor || '-';
+                        const isProxy = item.recordedBy && item.recordedBy !== opName && item.recordedBy !== 'Sistem';
+                        const timeRange = (item.startLabel || item.endLabel)
+                            ? `${item.startLabel || '-'} – ${item.endLabel || 'Berjalan'}`
+                            : `${item.timeLabel || ''}`;
+                        return `
+                            <div class="bg-slate-950/60 surface-muted border border-slate-800 rounded-xl p-3 space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-bold text-sky-600 dark:text-sky-300">${escapeHtml(item.action || 'Aktivitas')}</span>
+                                        ${item.stageName ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 surface-muted text-[10px] text-slate-200 font-semibold">${escapeHtml(item.stageName)}</span>` : ''}
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-400">${escapeHtml(item.dateLabel || '')} • ${escapeHtml(timeRange)}${item.durationMs > 0 ? ` • ${escapeHtml(formatDurationMs(item.durationMs))}` : ''}</span>
+                                </div>
+                                ${item.detail ? `<p class="text-slate-200 leading-relaxed">${escapeHtml(item.detail)}</p>` : ''}
+                                <div class="flex flex-wrap items-center gap-2 text-[10px]">
+                                    <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Operator: ${escapeHtml(opName)}</span>
+                                    ${isProxy ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">via HP ${escapeHtml(item.recordedBy)}</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                bodyEl.innerHTML = summaryHtml + listHtml;
             }
 
             modal.classList.remove('hidden');
@@ -991,10 +1079,28 @@
             const isAdminMode = isAdminPreviewMode();
             document.body.classList.toggle('admin-readonly-mode', isAdminMode);
 
+            const proxyBtn = document.getElementById('proxyActorBtn');
+            const proxyLabel = document.getElementById('proxyActorLabel');
             if (activeSession && activeSession.displayName) {
                 badge?.classList.remove('hidden');
                 badge?.classList.add('flex');
-                if (label) label.innerText = activeSession.displayName;
+                proxyBtn?.classList.remove('hidden');
+                proxyBtn?.classList.add('flex');
+                const proxyBackBtn = document.getElementById('proxyBackSelfBtn');
+                if (proxyBackBtn) {
+                    proxyBackBtn.classList.toggle('hidden', !activeProxyActorName);
+                    proxyBackBtn.classList.toggle('flex', Boolean(activeProxyActorName));
+                }
+                if (proxyLabel) {
+                    proxyLabel.innerText = activeProxyActorName
+                        ? `Ganti (${activeProxyActorName})`
+                        : 'Titip Update';
+                }
+                if (label) {
+                    label.innerText = activeProxyActorName
+                        ? `${activeProxyActorName} (via ${activeSession.displayName})`
+                        : activeSession.displayName;
+                }
                 adminBadge?.classList.add('hidden');
                 adminBadge?.classList.remove('flex');
                 loginOpBtn?.classList.add('hidden');
@@ -1006,6 +1112,11 @@
             } else {
                 badge?.classList.add('hidden');
                 badge?.classList.remove('flex');
+                proxyBtn?.classList.add('hidden');
+                proxyBtn?.classList.remove('flex');
+                const proxyBackBtn = document.getElementById('proxyBackSelfBtn');
+                proxyBackBtn?.classList.add('hidden');
+                proxyBackBtn?.classList.remove('flex');
                 adminBadge?.classList.remove('hidden');
                 adminBadge?.classList.add('flex');
                 loginOpBtn?.classList.remove('hidden');
@@ -1263,6 +1374,8 @@
         function logoutOperator() {
             if (!confirm('Keluar dari akun operator ini? Anda bisa masuk Mode Admin atau login ulang.')) return;
             tutupModalAkunSaya();
+            localStorage.removeItem(PROXY_ACTOR_STORAGE_KEY);
+            activeProxyActorName = null;
             saveAuthSession(null);
             showLoginModal();
         }
@@ -1278,9 +1391,139 @@
             return Boolean(activeSession && activeSession.displayName);
         }
 
+        function loadProxyActorName() {
+            try {
+                const val = localStorage.getItem(PROXY_ACTOR_STORAGE_KEY);
+                return val && val.trim() ? val.trim() : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setProxyActorName(name) {
+            const clean = String(name || '').trim();
+            const selfName = (activeSession && activeSession.displayName) ? activeSession.displayName : null;
+            if (!clean || (selfName && clean === selfName)) {
+                activeProxyActorName = null;
+                localStorage.removeItem(PROXY_ACTOR_STORAGE_KEY);
+            } else {
+                activeProxyActorName = clean;
+                localStorage.setItem(PROXY_ACTOR_STORAGE_KEY, clean);
+            }
+            updateActiveUserUI();
+            renderTable();
+        }
+
+        function getEffectiveActorName() {
+            if (activeSession && activeSession.displayName) {
+                return activeProxyActorName || activeSession.displayName;
+            }
+            return isAdminPreviewMode() ? 'Admin (Preview)' : 'Sistem';
+        }
+
+        function getDeviceOwnerName() {
+            if (activeSession && activeSession.displayName) return activeSession.displayName;
+            return isAdminPreviewMode() ? 'Admin (Preview)' : 'Sistem';
+        }
+
+        function loadProxyOperatorList() {
+            try {
+                const raw = localStorage.getItem(PROXY_OPS_STORAGE_KEY);
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function saveProxyOperatorList() {
+            try {
+                localStorage.setItem(PROXY_OPS_STORAGE_KEY, JSON.stringify(proxyOperatorList));
+            } catch (e) {}
+        }
+
+        function removeProxyOperatorName(name) {
+            proxyOperatorList = proxyOperatorList.filter(n => n !== name);
+            saveProxyOperatorList();
+            if (activeProxyActorName === name) {
+                setProxyActorName(null);
+            }
+            promptGantiPelakuSticky();
+        }
+
+        function promptGantiPelakuSticky() {
+            if (!activeSession || !activeSession.displayName) return;
+            const modal = document.getElementById('modalProxyActor');
+            const listEl = document.getElementById('proxyActorChipsList');
+            const selfBtn = document.getElementById('btnProxyBackToSelf');
+            const selfLabel = document.getElementById('btnProxyBackToSelfLabel');
+            const customInput = document.getElementById('proxyActorCustomInput');
+            if (!modal || !listEl) return;
+
+            const selfName = activeSession.displayName;
+            const pool = Array.from(new Set(proxyOperatorList)).filter(n => n && n !== selfName);
+
+            if (selfLabel) {
+                selfLabel.innerText = activeProxyActorName
+                    ? `Kembali ke Saya (${selfName})`
+                    : `Sedang Aktif: ${selfName} (Saya)`;
+            }
+            if (selfBtn) {
+                selfBtn.className = activeProxyActorName
+                    ? 'w-full py-2.5 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer transition'
+                    : 'w-full py-2.5 px-3 bg-emerald-600 text-white border border-emerald-400 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer shadow transition';
+            }
+
+            listEl.innerHTML = pool.length
+                ? pool.map(name => {
+                    const isSelected = activeProxyActorName === name;
+                    const cls = isSelected
+                        ? 'bg-sky-600 text-white border-sky-400 shadow'
+                        : 'bg-slate-950/70 surface-muted hover:bg-sky-500/15 text-slate-200 border-slate-800 hover:border-sky-500/40';
+                    return `<div class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl border text-xs font-semibold transition ${cls}">
+                        <button type="button" onclick="setProxyActorName('${escapeAttr(name)}'); tutupModalProxyActor();" class="flex-1 min-w-0 text-left truncate cursor-pointer">${isSelected ? '✓ ' : ''}${escapeHtml(name)}</button>
+                        <button type="button" onclick="event.stopPropagation(); removeProxyOperatorName('${escapeAttr(name)}');" class="text-slate-400 hover:text-rose-400 px-1 leading-none cursor-pointer shrink-0" title="Hapus ${escapeAttr(name)}">&times;</button>
+                    </div>`;
+                }).join('')
+                : `<div class="col-span-2 text-center text-[11px] text-slate-500 italic py-3 border border-dashed border-slate-800 rounded-xl">Belum ada nama operator. Tambahkan di bawah.</div>`;
+
+            if (customInput) customInput.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function tutupModalProxyActor() {
+            const modal = document.getElementById('modalProxyActor');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function simpanProxyActorCustom(e) {
+            e.preventDefault();
+            const val = String(document.getElementById('proxyActorCustomInput')?.value || '').trim();
+            if (!val) return;
+            if (!proxyOperatorList.includes(val)) {
+                proxyOperatorList.push(val);
+                saveProxyOperatorList();
+            }
+            setProxyActorName(val);
+            tutupModalProxyActor();
+        }
+
+        function formatDurationMs(ms) {
+            const val = Math.max(0, Number(ms) || 0);
+            if (!val) return '-';
+            const totalMins = Math.max(1, Math.round(val / 60000));
+            return formatMinutesHuman(totalMins);
+        }
+
         function getActorOperatorsForStage(job) {
             if (activeSession && activeSession.displayName) {
-                return [activeSession.displayName];
+                return [getEffectiveActorName()];
             }
             return getJobOperatorsArray(job);
         }
@@ -2954,12 +3197,42 @@
 
             const stageDef = stageDefinitions.find(s => s.key === stageKey);
             const stageLabel = stageDef ? (stageKey === 'laminasi' ? `${stageDef.label} (${job.laminasiType || 'Dof'})` : stageDef.label) : stageKey;
-            const actionLabel = next === 'proses' ? `Mulai ${stageLabel}` : (next === 'selesai' ? `Selesai ${stageLabel}` : `Reset ${stageLabel}`);
-            const durText = next === 'selesai' ? formatStageDuration(prevMeta.startedAt, prevMeta.finishedAt) : '';
+            const prevSnapshot = { ...((job.stageMeta && job.stageMeta[stageKey]) || {}) };
+            let startTime = null, endTime = null, startLabel = '', endLabel = '', durationMs = 0, actionType = 'Reset';
+
+            if (next === 'proses') {
+                actionType = 'Mulai';
+                startTime = prevMeta.startedAt;
+                startLabel = prevMeta.startLabel;
+            } else if (next === 'selesai') {
+                actionType = 'Selesai';
+                startTime = prevMeta.startedAt;
+                endTime = prevMeta.finishedAt;
+                startLabel = prevMeta.startLabel;
+                endLabel = prevMeta.finishLabel;
+                durationMs = (startTime && endTime && endTime >= startTime) ? (endTime - startTime) : 0;
+            } else {
+                actionType = 'Reset';
+                startTime = prevSnapshot.startedAt || null;
+                endTime = now;
+                startLabel = prevSnapshot.startLabel || '';
+                endLabel = timeLabel;
+                durationMs = (startTime && endTime >= startTime) ? (endTime - startTime) : 0;
+            }
+
             const nextLogs = appendJobActivityLog(job, {
-                action: actionLabel,
-                detail: durText ? `Durasi: ${durText}` : `Status tahap diubah ke ${next}.`,
-                actor: actorOps.length ? actorOps.join(', ') : undefined
+                operator: actorOps.length ? actorOps.join(', ') : getEffectiveActorName(),
+                recordedBy: getDeviceOwnerName(),
+                stageName: stageLabel,
+                action: actionType,
+                startTime,
+                endTime,
+                startLabel,
+                endLabel,
+                durationMs,
+                detail: durationMs > 0
+                    ? `${stageLabel} (${startLabel || '-'} - ${endLabel || '-'} • ${formatDurationMs(durationMs)})`
+                    : `${stageLabel} diubah ke ${next}.`
             });
 
             applyJobUpdate(id, {
