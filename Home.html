@@ -342,10 +342,13 @@
         }
 
         function logoutSistem() {
-            if (confirm('Yakin ingin keluar dari sesi sistem?')) {
+            if (confirm('Yakin ingin keluar dari sesi sistem di perangkat ini?')) {
+                localStorage.removeItem('rgi_is_logged');
+                localStorage.removeItem('rgi_user_name');
+                localStorage.removeItem('rgi_login_at');
                 sessionStorage.removeItem('rgi_is_logged');
                 sessionStorage.removeItem('rgi_user_name');
-                window.location.href = 'index.html';
+                window.location.href = 'index.html?stay=1&login=1';
             }
         }
 
@@ -461,7 +464,6 @@
                 }));
             }
 
-            // Terapkan urutan tersimpan saat load
             const savedOrder = readJSON(ORDER_KEY, null);
             if (Array.isArray(savedOrder) && savedOrder.length) {
                 const map = new Map(Array.from(grid.children).map(el => [el.dataset.moduleId, el]));
@@ -499,7 +501,6 @@
                 });
             }
 
-            // Pintasan keyboard 1–5 (abaikan saat sedang mengetik di input)
             window.addEventListener('keydown', (e) => {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
                 const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -516,7 +517,6 @@
                 }
             });
 
-            // Aksi tombol Pin / Sembunyikan & Drag-and-Drop Pointer
             let candidateCard = null;
             let draggingCard = null;
             let longPressTimer = null;
@@ -551,7 +551,7 @@
                     e.stopPropagation();
                     const id = card.dataset.moduleId;
                     const visibleCount = Array.from(grid.children).filter(el => !el.classList.contains('is-hidden-card')).length;
-                    if (visibleCount <= 1) return; // Sisakan minimal 1 modul tampil
+                    if (visibleCount <= 1) return;
                     if (!hiddenIds.includes(id)) hiddenIds.push(id);
                     pinnedIds = pinnedIds.filter(x => x !== id);
                     savePrefs();
@@ -687,12 +687,12 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             applyThemeUI();
-            const isLogged = sessionStorage.getItem('rgi_is_logged');
-            if (isLogged === 'false') {
-                window.location.href = 'index.html';
+            const isLogged = localStorage.getItem('rgi_is_logged');
+            if (isLogged !== 'true') {
+                window.location.replace('index.html?stay=1&login=1');
                 return;
             }
-            const activeUser = sessionStorage.getItem('rgi_user_name');
+            const activeUser = localStorage.getItem('rgi_user_name');
             if (activeUser && activeUser.trim()) {
                 const el = document.getElementById('activeSessionUser');
                 if (el) el.innerText = `, ${activeUser.trim()}`;
