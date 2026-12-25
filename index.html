@@ -403,7 +403,7 @@
             applyThemeUI();
         }
 
-        /* ==================== LOGIN MODAL ==================== */
+        /* ==================== LOGIN MODAL (PERSISTENT LOCALSTORAGE) ==================== */
         function getCredentials() {
             try {
                 const raw = localStorage.getItem('flowvyn_rgi_auth_creds');
@@ -420,8 +420,12 @@
             return { ...DEFAULT_CREDS };
         }
 
+        function isPersistentLoggedIn() {
+            return localStorage.getItem('rgi_is_logged') === 'true';
+        }
+
         function openLoginModal() {
-            if (sessionStorage.getItem('rgi_is_logged') === 'true') {
+            if (isPersistentLoggedIn()) {
                 window.location.href = 'Home.html';
                 return;
             }
@@ -477,8 +481,9 @@
 
                 if (isUserMatch && isPassMatch) {
                     errorMsg.classList.add('hidden');
-                    sessionStorage.setItem('rgi_is_logged', 'true');
-                    sessionStorage.setItem('rgi_user_name', userInput.toUpperCase());
+                    localStorage.setItem('rgi_is_logged', 'true');
+                    localStorage.setItem('rgi_user_name', userInput.toUpperCase());
+                    localStorage.setItem('rgi_login_at', String(Date.now()));
                     window.location.href = 'Home.html';
                 } else {
                     errorMsg.classList.remove('hidden');
@@ -654,6 +659,12 @@
         window.addEventListener('DOMContentLoaded', () => {
             if (window.location.hash === '#admin-panel') {
                 window.location.href = 'admin.html';
+                return;
+            }
+
+            const stayOnPortal = window.location.search.includes('stay=1');
+            if (isPersistentLoggedIn() && !stayOnPortal) {
+                window.location.replace('Home.html');
                 return;
             }
 
