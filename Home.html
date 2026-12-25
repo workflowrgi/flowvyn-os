@@ -58,24 +58,21 @@
     <!-- HEADER NAVIGATION -->
     <header class="border-b border-slate-900 bg-slate-950/85 backdrop-blur-md px-6 py-4">
         <div class="max-w-7xl mx-auto w-full flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
+            <a href="index.html" class="flex items-center gap-3 group" title="Kembali ke Portal Index">
                 <div class="w-9 h-9 bg-slate-900 border border-purple-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
                     <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
                 </div>
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white modal-title">Ruang Grafis Indonesia &bull; RGI GROUP</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-white modal-title group-hover:text-purple-300 transition">Ruang Grafis Indonesia &bull; RGI GROUP</span>
                     <p class="text-[10px] text-slate-400">Flowvyn™ OS &bull; System Workflow</p>
                 </div>
-            </div>
+            </a>
             <div class="flex flex-wrap items-center gap-2.5">
                 <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                     <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                     <span id="themeLabel">Mode Terang</span>
                 </button>
                 <a href="ExecutiveOverview.html" class="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 rounded-xl text-xs font-semibold flex items-center gap-2 transition"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Executive Overview</a>
-                <a href="landing.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> Halaman Tim
-                </a>
                 <a href="admin.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4 text-purple-400"></i> Admin
                 </a>
@@ -348,7 +345,7 @@
                 localStorage.removeItem('rgi_login_at');
                 sessionStorage.removeItem('rgi_is_logged');
                 sessionStorage.removeItem('rgi_user_name');
-                window.location.href = 'index.html?stay=1&login=1';
+                window.location.href = 'index.html?login=1';
             }
         }
 
@@ -689,7 +686,7 @@
             applyThemeUI();
             const isLogged = localStorage.getItem('rgi_is_logged');
             if (isLogged !== 'true') {
-                window.location.replace('index.html?stay=1&login=1');
+                window.location.replace('index.html?login=1');
                 return;
             }
             const activeUser = localStorage.getItem('rgi_user_name');
