@@ -21,10 +21,37 @@
         html:not(.dark) .surface-card { background-color: #ffffff; border-color: #e2e8f0; color: #0f172a; }
         html:not(.dark) .modal-title { color: #0f172a; }
         html:not(.dark) .text-slate-400 { color: #475569; }
+
+        .module-card {
+            -webkit-user-drag: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .drag-handle {
+            touch-action: none;
+        }
+        .module-card.is-dragging {
+            opacity: 0.9;
+            transform: scale(1.02) !important;
+            z-index: 40;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+            cursor: grabbing !important;
+        }
+        .module-card.drag-over {
+            outline: 2px dashed rgba(168, 85, 247, 0.85);
+            outline-offset: 4px;
+        }
+        .module-card.is-pinned {
+            border-color: rgba(168, 85, 247, 0.55);
+            box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.2), 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+        .module-card.is-hidden-card {
+            display: none !important;
+        }
     </style>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <meta name="theme-color" content="#020617">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#020617">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between transition-colors font-sans selection:bg-purple-500 selection:text-white">
 
@@ -60,10 +87,10 @@
     </header>
 
     <!-- MAIN DASHBOARD CONTENT -->
-    <main class="flex-1 flex flex-col items-center justify-center p-6 max-w-7xl mx-auto w-full text-center space-y-8 my-auto">
+    <main class="flex-1 flex flex-col items-center justify-center p-6 max-w-7xl mx-auto w-full text-center space-y-6 my-auto">
 
         <!-- LOGO & BRANDING -->
-        <div class="space-y-3 flex flex-col items-center">
+        <div class="space-y-3 flex flex-col items-center w-full">
             <div class="w-20 h-20 bg-slate-900/90 border border-purple-500/40 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-purple-500/10">
                 <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
             </div>
@@ -75,18 +102,70 @@
                     Sistem Alur Kerja Terpadu &bull; Ruang Grafis Indonesia (RGI Group)
                 </p>
             </div>
+
+            <!-- AKSES CEPAT: LANJUTKAN MODUL TERAKHIR -->
+            <div id="lastModuleBanner" class="hidden w-full max-w-md pt-1">
+                <a id="lastModuleLink" href="#" class="group flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-left transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] uppercase tracking-wider font-bold text-purple-300">Lanjutkan Terakhir</p>
+                            <p id="lastModuleTitle" class="text-xs font-semibold text-white modal-title truncate">-</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-purple-300 flex items-center gap-1 shrink-0">
+                        Buka <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition"></i>
+                    </span>
+                </a>
+            </div>
+
+            <!-- TOOLBAR KONTROL KARTU -->
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] text-slate-400">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5 text-purple-400"></i>
+                    Tahan &amp; geser kartu
+                </span>
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800">
+                    <i data-lucide="keyboard" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    Tekan 1–5 untuk buka cepat
+                </span>
+                <button id="showHiddenBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition cursor-pointer">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span id="showHiddenLabel">Tampilkan Semua</span>
+                </button>
+                <button id="resetOrderBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800 transition cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Tampilan
+                </button>
+            </div>
         </div>
 
-        <!-- KARTU PILIHAN MODUL (6 MODUL TERSELARAS) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full pt-2">
+        <!-- KARTU PILIHAN MODUL (5 MODUL AKTIF) -->
+        <div id="moduleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full pt-2">
 
             <!-- Modul 1: Antrian Desain -->
-            <a href="antriandesain.html" class="group bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-purple-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
-                <div class="flex justify-between items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-purple-950/80 border border-purple-800/80 flex items-center justify-center text-purple-400 group-hover:scale-110 transition">
-                        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <a href="antriandesain.html" data-module-id="antriandesain.html" data-module-title="Antrian Desain & Setting" class="module-card group relative bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-purple-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-950/80 border border-purple-800/80 flex items-center justify-center text-purple-400 group-hover:scale-110 transition">
+                            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                        </div>
+                        <span class="shortcut-badge hidden md:inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-slate-300">1</span>
                     </div>
-                    <span class="text-[10px] font-bold px-2.5 py-1 bg-purple-950/60 text-purple-400 border border-purple-800/60 rounded-full">Kreatif</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold px-2.5 py-1 bg-purple-950/60 text-purple-400 border border-purple-800/60 rounded-full mr-1">Kreatif</span>
+                        <button type="button" class="card-action-btn pin-btn p-1.5 rounded-lg text-slate-500 hover:text-purple-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sematkan ke paling atas" aria-label="Sematkan Antrian Desain">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn hide-btn p-1.5 rounded-lg text-slate-500 hover:text-amber-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sembunyikan di perangkat ini" aria-label="Sembunyikan Antrian Desain">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn drag-handle p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 cursor-grab active:cursor-grabbing" title="Tahan &amp; geser kartu" aria-label="Geser kartu Antrian Desain">
+                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-white modal-title group-hover:text-purple-400 transition">Antrian Desain &amp; Setting</h3>
@@ -99,12 +178,26 @@
             </a>
 
             <!-- Modul 2: Pracetak -->
-            <a href="Pracetak.html" class="group bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
-                <div class="flex justify-between items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-950/80 border border-cyan-800/80 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition">
-                        <i data-lucide="layers" class="w-5 h-5"></i>
+            <a href="Pracetak.html" data-module-id="Pracetak.html" data-module-title="Pracetak & Imposisi" class="module-card group relative bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-11 h-11 rounded-2xl bg-cyan-950/80 border border-cyan-800/80 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <span class="shortcut-badge hidden md:inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-slate-300">2</span>
                     </div>
-                    <span class="text-[10px] font-bold px-2.5 py-1 bg-cyan-950/60 text-cyan-400 border border-cyan-800/60 rounded-full">Pracetak</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold px-2.5 py-1 bg-cyan-950/60 text-cyan-400 border border-cyan-800/60 rounded-full mr-1">Pracetak</span>
+                        <button type="button" class="card-action-btn pin-btn p-1.5 rounded-lg text-slate-500 hover:text-purple-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sematkan ke paling atas" aria-label="Sematkan Pracetak">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn hide-btn p-1.5 rounded-lg text-slate-500 hover:text-amber-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sembunyikan di perangkat ini" aria-label="Sembunyikan Pracetak">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn drag-handle p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 cursor-grab active:cursor-grabbing" title="Tahan &amp; geser kartu" aria-label="Geser kartu Pracetak">
+                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-white modal-title group-hover:text-cyan-400 transition">Pracetak &amp; Imposisi</h3>
@@ -117,12 +210,26 @@
             </a>
 
             <!-- Modul 3: Job Print -->
-            <a href="Jobprint.html" class="group bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-blue-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
-                <div class="flex justify-between items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-950/80 border border-blue-800/80 flex items-center justify-center text-blue-400 group-hover:scale-110 transition">
-                        <i data-lucide="printer" class="w-5 h-5"></i>
+            <a href="Jobprint.html" data-module-id="Jobprint.html" data-module-title="Job Print & Cetak" class="module-card group relative bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-blue-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-11 h-11 rounded-2xl bg-blue-950/80 border border-blue-800/80 flex items-center justify-center text-blue-400 group-hover:scale-110 transition">
+                            <i data-lucide="printer" class="w-5 h-5"></i>
+                        </div>
+                        <span class="shortcut-badge hidden md:inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-slate-300">3</span>
                     </div>
-                    <span class="text-[10px] font-bold px-2.5 py-1 bg-blue-950/60 text-blue-400 border border-blue-800/60 rounded-full">Cetak</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold px-2.5 py-1 bg-blue-950/60 text-blue-400 border border-blue-800/60 rounded-full mr-1">Cetak</span>
+                        <button type="button" class="card-action-btn pin-btn p-1.5 rounded-lg text-slate-500 hover:text-purple-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sematkan ke paling atas" aria-label="Sematkan Job Print">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn hide-btn p-1.5 rounded-lg text-slate-500 hover:text-amber-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sembunyikan di perangkat ini" aria-label="Sembunyikan Job Print">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn drag-handle p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 cursor-grab active:cursor-grabbing" title="Tahan &amp; geser kartu" aria-label="Geser kartu Job Print">
+                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-white modal-title group-hover:text-blue-400 transition">Job Print &amp; Cetak</h3>
@@ -134,13 +241,27 @@
                 </div>
             </a>
 
-            <!-- Modul 5: Produksi & Finishing -->
-            <a href="ProduksiFinishing.html" class="group bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-rose-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
-                <div class="flex justify-between items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-rose-950/80 border border-rose-800/80 flex items-center justify-center text-rose-400 group-hover:scale-110 transition">
-                        <i data-lucide="package-check" class="w-5 h-5"></i>
+            <!-- Modul 4: Produksi & Finishing -->
+            <a href="ProduksiFinishing.html" data-module-id="ProduksiFinishing.html" data-module-title="Produksi & Finishing" class="module-card group relative bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-rose-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-950/80 border border-rose-800/80 flex items-center justify-center text-rose-400 group-hover:scale-110 transition">
+                            <i data-lucide="package-check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="shortcut-badge hidden md:inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-slate-300">4</span>
                     </div>
-                    <span class="text-[10px] font-bold px-2.5 py-1 bg-rose-950/60 text-rose-400 border border-rose-800/60 rounded-full">Finishing</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold px-2.5 py-1 bg-rose-950/60 text-rose-400 border border-rose-800/60 rounded-full mr-1">Finishing</span>
+                        <button type="button" class="card-action-btn pin-btn p-1.5 rounded-lg text-slate-500 hover:text-purple-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sematkan ke paling atas" aria-label="Sematkan Produksi dan Finishing">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn hide-btn p-1.5 rounded-lg text-slate-500 hover:text-amber-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sembunyikan di perangkat ini" aria-label="Sembunyikan Produksi dan Finishing">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn drag-handle p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 cursor-grab active:cursor-grabbing" title="Tahan &amp; geser kartu" aria-label="Geser kartu Produksi dan Finishing">
+                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-white modal-title group-hover:text-rose-400 transition">Produksi &amp; Finishing</h3>
@@ -152,13 +273,27 @@
                 </div>
             </a>
 
-            <!-- Modul 6: Status Produksi -->
-            <a href="Statusproduksi.html" class="group bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
-                <div class="flex justify-between items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-amber-950/80 border border-amber-800/80 flex items-center justify-center text-amber-400 group-hover:scale-110 transition">
-                        <i data-lucide="activity" class="w-5 h-5"></i>
+            <!-- Modul 5: Status Produksi -->
+            <a href="Statusproduksi.html" data-module-id="Statusproduksi.html" data-module-title="Status Produksi" class="module-card group relative bg-slate-900/50 surface-card hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-6 rounded-3xl text-left space-y-4 transition-all transform hover:-translate-y-1 shadow-xl">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-950/80 border border-amber-800/80 flex items-center justify-center text-amber-400 group-hover:scale-110 transition">
+                            <i data-lucide="activity" class="w-5 h-5"></i>
+                        </div>
+                        <span class="shortcut-badge hidden md:inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-slate-300">5</span>
                     </div>
-                    <span class="text-[10px] font-bold px-2.5 py-1 bg-amber-950/60 text-amber-400 border border-amber-800/60 rounded-full">Produksi</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold px-2.5 py-1 bg-amber-950/60 text-amber-400 border border-amber-800/60 rounded-full mr-1">Produksi</span>
+                        <button type="button" class="card-action-btn pin-btn p-1.5 rounded-lg text-slate-500 hover:text-purple-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sematkan ke paling atas" aria-label="Sematkan Status Produksi">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn hide-btn p-1.5 rounded-lg text-slate-500 hover:text-amber-400 hover:bg-slate-800/80 transition cursor-pointer" title="Sembunyikan di perangkat ini" aria-label="Sembunyikan Status Produksi">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" class="card-action-btn drag-handle p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 cursor-grab active:cursor-grabbing" title="Tahan &amp; geser kartu" aria-label="Geser kartu Status Produksi">
+                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-white modal-title group-hover:text-amber-400 transition">Status Produksi</h3>
@@ -213,6 +348,342 @@
                 window.location.href = 'index.html';
             }
         }
+
+        (function initHomeModuleControls() {
+            const ORDER_KEY = 'flowvyn_home_card_order_v1';
+            const PIN_KEY = 'flowvyn_home_pinned_modules_v1';
+            const HIDE_KEY = 'flowvyn_home_hidden_modules_v1';
+            const LAST_KEY = 'flowvyn_last_module_v1';
+
+            const grid = document.getElementById('moduleGrid');
+            const resetBtn = document.getElementById('resetOrderBtn');
+            const showHiddenBtn = document.getElementById('showHiddenBtn');
+            const showHiddenLabel = document.getElementById('showHiddenLabel');
+            const lastBanner = document.getElementById('lastModuleBanner');
+            const lastLink = document.getElementById('lastModuleLink');
+            const lastTitle = document.getElementById('lastModuleTitle');
+            if (!grid) return;
+
+            const allCards = Array.from(grid.querySelectorAll('.module-card'));
+            const defaultOrder = allCards.map(el => el.dataset.moduleId);
+
+            allCards.forEach(card => {
+                card.setAttribute('draggable', 'false');
+                card.addEventListener('dragstart', e => e.preventDefault());
+            });
+
+            function readJSON(key, fallback) {
+                try {
+                    const val = JSON.parse(localStorage.getItem(key) || 'null');
+                    return val ?? fallback;
+                } catch (_) {
+                    return fallback;
+                }
+            }
+
+            let pinnedIds = Array.isArray(readJSON(PIN_KEY, [])) ? readJSON(PIN_KEY, []) : [];
+            let hiddenIds = Array.isArray(readJSON(HIDE_KEY, [])) ? readJSON(HIDE_KEY, []) : [];
+
+            function saveOrder() {
+                const order = Array.from(grid.children).map(el => el.dataset.moduleId);
+                localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+            }
+
+            function savePrefs() {
+                localStorage.setItem(PIN_KEY, JSON.stringify(pinnedIds));
+                localStorage.setItem(HIDE_KEY, JSON.stringify(hiddenIds));
+            }
+
+            function updateShortcutBadges() {
+                const visibleCards = Array.from(grid.children).filter(el => !el.classList.contains('is-hidden-card'));
+                Array.from(grid.children).forEach(el => {
+                    const badge = el.querySelector('.shortcut-badge');
+                    if (badge) badge.textContent = '';
+                });
+                visibleCards.forEach((el, idx) => {
+                    const badge = el.querySelector('.shortcut-badge');
+                    if (badge) badge.textContent = String(idx + 1);
+                });
+            }
+
+            function syncCardStates() {
+                const currentOrder = Array.from(grid.children).map(el => el.dataset.moduleId);
+                const pinnedOrdered = currentOrder.filter(id => pinnedIds.includes(id));
+                const unpinnedOrdered = currentOrder.filter(id => !pinnedIds.includes(id));
+                const map = new Map(Array.from(grid.children).map(el => [el.dataset.moduleId, el]));
+
+                [...pinnedOrdered, ...unpinnedOrdered].forEach(id => {
+                    const card = map.get(id);
+                    if (card) grid.appendChild(card);
+                });
+
+                let hiddenCount = 0;
+                Array.from(grid.children).forEach(card => {
+                    const id = card.dataset.moduleId;
+                    const isPinned = pinnedIds.includes(id);
+                    const isHidden = hiddenIds.includes(id);
+                    const pinBtn = card.querySelector('.pin-btn');
+
+                    card.classList.toggle('is-pinned', isPinned);
+                    card.classList.toggle('is-hidden-card', isHidden);
+                    if (isHidden) hiddenCount++;
+
+                    if (pinBtn) {
+                        pinBtn.classList.toggle('text-purple-400', isPinned);
+                        pinBtn.classList.toggle('bg-purple-500/15', isPinned);
+                        pinBtn.classList.toggle('text-slate-500', !isPinned);
+                        pinBtn.title = isPinned ? 'Lepas sematan favorit' : 'Sematkan ke paling atas';
+                    }
+                });
+
+                if (showHiddenBtn && showHiddenLabel) {
+                    showHiddenBtn.classList.toggle('hidden', hiddenCount === 0);
+                    showHiddenLabel.textContent = `Tampilkan Semua (${hiddenCount} tersembunyi)`;
+                }
+
+                updateShortcutBadges();
+            }
+
+            function renderLastModule() {
+                const last = readJSON(LAST_KEY, null);
+                if (!last || !last.href || !lastBanner || !lastLink || !lastTitle) return;
+                lastLink.setAttribute('href', last.href);
+                lastTitle.textContent = last.title || last.href;
+                lastBanner.classList.remove('hidden');
+            }
+
+            function recordLastModule(card) {
+                if (!card) return;
+                localStorage.setItem(LAST_KEY, JSON.stringify({
+                    href: card.getAttribute('href'),
+                    title: card.dataset.moduleTitle || card.getAttribute('href'),
+                    ts: Date.now()
+                }));
+            }
+
+            // Terapkan urutan tersimpan saat load
+            const savedOrder = readJSON(ORDER_KEY, null);
+            if (Array.isArray(savedOrder) && savedOrder.length) {
+                const map = new Map(Array.from(grid.children).map(el => [el.dataset.moduleId, el]));
+                const merged = [...savedOrder, ...defaultOrder.filter(id => !savedOrder.includes(id))];
+                merged.forEach(id => {
+                    const card = map.get(id);
+                    if (card) grid.appendChild(card);
+                });
+            }
+
+            syncCardStates();
+            renderLastModule();
+
+            if (showHiddenBtn) {
+                showHiddenBtn.addEventListener('click', () => {
+                    hiddenIds = [];
+                    savePrefs();
+                    syncCardStates();
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    pinnedIds = [];
+                    hiddenIds = [];
+                    localStorage.removeItem(ORDER_KEY);
+                    localStorage.removeItem(PIN_KEY);
+                    localStorage.removeItem(HIDE_KEY);
+                    const map = new Map(Array.from(grid.children).map(el => [el.dataset.moduleId, el]));
+                    defaultOrder.forEach(id => {
+                        const card = map.get(id);
+                        if (card) grid.appendChild(card);
+                    });
+                    syncCardStates();
+                });
+            }
+
+            // Pintasan keyboard 1–5 (abaikan saat sedang mengetik di input)
+            window.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+
+                if (/^[1-9]$/.test(e.key)) {
+                    const index = parseInt(e.key, 10) - 1;
+                    const visibleCards = Array.from(grid.children).filter(el => !el.classList.contains('is-hidden-card'));
+                    const targetCard = visibleCards[index];
+                    if (targetCard) {
+                        recordLastModule(targetCard);
+                        window.location.href = targetCard.getAttribute('href');
+                    }
+                }
+            });
+
+            // Aksi tombol Pin / Sembunyikan & Drag-and-Drop Pointer
+            let candidateCard = null;
+            let draggingCard = null;
+            let longPressTimer = null;
+            let activePointerId = null;
+            let pointerType = 'mouse';
+            let armed = false;
+            let startX = 0;
+            let startY = 0;
+            let suppressClickUntil = 0;
+
+            grid.addEventListener('click', (e) => {
+                const pinBtn = e.target.closest('.pin-btn');
+                const hideBtn = e.target.closest('.hide-btn');
+                const handle = e.target.closest('.drag-handle');
+                const card = e.target.closest('.module-card');
+
+                if (pinBtn && card) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = card.dataset.moduleId;
+                    pinnedIds = pinnedIds.includes(id)
+                        ? pinnedIds.filter(x => x !== id)
+                        : [...pinnedIds, id];
+                    savePrefs();
+                    syncCardStates();
+                    saveOrder();
+                    return;
+                }
+
+                if (hideBtn && card) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = card.dataset.moduleId;
+                    const visibleCount = Array.from(grid.children).filter(el => !el.classList.contains('is-hidden-card')).length;
+                    if (visibleCount <= 1) return; // Sisakan minimal 1 modul tampil
+                    if (!hiddenIds.includes(id)) hiddenIds.push(id);
+                    pinnedIds = pinnedIds.filter(x => x !== id);
+                    savePrefs();
+                    syncCardStates();
+                    return;
+                }
+
+                if (handle || Date.now() < suppressClickUntil) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+
+                if (card) {
+                    recordLastModule(card);
+                }
+            }, true);
+
+            function startDragging(card) {
+                if (!card || armed) return;
+                armed = true;
+                draggingCard = card;
+                card.classList.add('is-dragging');
+                document.body.classList.add('select-none');
+            }
+
+            function moveCardUnderPointer(clientX, clientY) {
+                if (!draggingCard) return;
+
+                const siblings = Array.from(grid.querySelectorAll('.module-card'))
+                    .filter(el => el !== draggingCard && !el.classList.contains('is-hidden-card'));
+                grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+                let bestCard = null;
+                let bestDist = Infinity;
+
+                for (const el of siblings) {
+                    const rect = el.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const dist = Math.hypot(clientX - cx, clientY - cy);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestCard = el;
+                    }
+                }
+
+                if (bestCard) {
+                    const rect = bestCard.getBoundingClientRect();
+                    const before = clientY < rect.top + rect.height / 2 ||
+                        (Math.abs(clientY - (rect.top + rect.height / 2)) < rect.height * 0.35 && clientX < rect.left + rect.width / 2);
+
+                    bestCard.classList.add('drag-over');
+                    if (before) {
+                        grid.insertBefore(draggingCard, bestCard);
+                    } else {
+                        grid.insertBefore(draggingCard, bestCard.nextSibling);
+                    }
+                }
+            }
+
+            grid.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('.pin-btn, .hide-btn')) return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+                const card = e.target.closest('.module-card');
+                if (!card) return;
+
+                const handle = e.target.closest('.drag-handle');
+                candidateCard = card;
+                activePointerId = e.pointerId;
+                pointerType = e.pointerType || 'mouse';
+                startX = e.clientX;
+                startY = e.clientY;
+                armed = false;
+
+                clearTimeout(longPressTimer);
+                if (pointerType === 'touch' && handle) {
+                    startDragging(card);
+                } else if (pointerType === 'touch') {
+                    longPressTimer = setTimeout(() => startDragging(card), 220);
+                }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!candidateCard || e.pointerId !== activePointerId) return;
+
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const moved = Math.hypot(dx, dy);
+
+                if (!armed) {
+                    if (pointerType === 'mouse' && moved > 8) {
+                        startDragging(candidateCard);
+                    } else if (pointerType === 'touch' && Math.abs(dy) > 14 && !e.target?.closest?.('.drag-handle')) {
+                        clearTimeout(longPressTimer);
+                        candidateCard = null;
+                        return;
+                    }
+                }
+
+                if (armed && draggingCard) {
+                    e.preventDefault();
+                    suppressClickUntil = Date.now() + 350;
+                    moveCardUnderPointer(e.clientX, e.clientY);
+                }
+            }, { passive: false });
+
+            function finishPointer(e) {
+                if (activePointerId !== null && e && e.pointerId !== activePointerId) return;
+
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+                grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+                if (armed && draggingCard) {
+                    draggingCard.classList.remove('is-dragging');
+                    suppressClickUntil = Date.now() + 350;
+                    saveOrder();
+                    syncCardStates();
+                }
+
+                document.body.classList.remove('select-none');
+                candidateCard = null;
+                draggingCard = null;
+                activePointerId = null;
+                armed = false;
+            }
+
+            window.addEventListener('pointerup', finishPointer);
+            window.addEventListener('pointercancel', finishPointer);
+        })();
 
         window.addEventListener('DOMContentLoaded', () => {
             applyThemeUI();
