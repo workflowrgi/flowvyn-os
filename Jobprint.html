@@ -1733,9 +1733,7 @@
             const shouldLightUp = Boolean(mesinVal) && (hasConfirmedMachine || isActiveCutting);
             const cuttingMachines = [MACHINE_BADGE_LIST[0], MACHINE_BADGE_LIST[1], MACHINE_BADGE_LIST[2]]; // M1, M2, M3
 
-            const hintHtml = !shouldLightUp
-                ? `<span class="text-[9px] font-mono text-amber-400/80 ml-1">${cStatus === 'ANTRIAN' ? 'Antrian • Pilih mesin' : 'Belum set mesin'}</span>`
-                : '';
+            const hintHtml = '';
 
             return `
                 <div class="inline-flex items-center gap-1 flex-wrap">
