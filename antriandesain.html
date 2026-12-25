@@ -23,6 +23,11 @@
             --wallpaper-speed: 18s;
         }
 
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
         /* Layer Wallpaper & Animasi */
         #bgWallpaperLayer {
             position: fixed;
@@ -145,7 +150,8 @@
         .masuk-badge-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            flex-wrap: wrap;
+            gap: 0.35rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
             font-size: 11px;
             line-height: 1.2;
@@ -181,6 +187,63 @@
             background-color: #10b981;
             box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
             flex-shrink: 0;
+        }
+
+        .mobile-touch-btn {
+            min-height: 40px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        .mobile-chip-btn {
+            min-height: 34px;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+
+        .mobile-job-card {
+            scroll-margin-top: 118px;
+        }
+
+        /* Simulasi layar HP saat Mobile Preview aktif di PC */
+        body.force-mobile-preview #appWorkspace {
+            max-width: 414px;
+            margin-top: 16px;
+            margin-bottom: 24px;
+            border: 8px solid #1e293b;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+        }
+        html:not(.dark) body.force-mobile-preview #appWorkspace {
+            border-color: #cbd5e1;
+        }
+        body.force-mobile-preview .mp-mobile-only {
+            display: block !important;
+        }
+        body.force-mobile-preview .mp-desktop-only {
+            display: none !important;
+        }
+        body.force-mobile-preview main {
+            width: 100% !important;
+            padding: 12px !important;
+        }
+        body.force-mobile-preview #syncedSectionStack {
+            width: 100% !important;
+            gap: 14px !important;
+        }
+        body.force-mobile-preview .mp-grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        body.force-mobile-preview .mp-col-span-2 {
+            grid-column: span 2 / span 2 !important;
+        }
+        body.force-mobile-preview .mp-full-w {
+            width: 100% !important;
+        }
+        body.force-mobile-preview .mp-filter-row {
+            flex-direction: column !important;
+            align-items: stretch !important;
         }
 
         body {
@@ -252,7 +315,7 @@
     <link rel="icon" type="image/png" href="icon-192.png">
     <meta name="theme-color" content="#020617">
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col transition-colors relative">
+<body class="text-slate-100 min-h-screen flex flex-col transition-colors relative overflow-x-hidden">
 
     <!-- Layer Wallpaper, Video MP4 & Overlay -->
     <div id="bgWallpaperLayer" aria-hidden="true"></div>
@@ -288,170 +351,226 @@
         </div>
     </div>
 
-    <header class="border-b border-slate-800 bg-slate-900/65 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md">
-                <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
-            </div>
-            <div>
-                <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" title="Menghubungkan ke Firebase..."></span>
-                    ANTRIAN DESAIN &amp; SETTING
-                </h1>
-                <p id="firebaseStatusText" class="text-xs text-slate-400">Flowvyn™ OS &bull; Ruang Grafis Indonesia (RGI Group)</p>
-            </div>
-        </div>
-        <div class="flex items-center flex-wrap gap-2">
-            <div class="flex items-center gap-1.5 bg-slate-900 surface-muted border border-slate-800 px-3 py-1.5 rounded-xl">
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">USER:</span>
-                <select id="currentUserSelect" onchange="switchUser(this.value)" class="bg-transparent text-xs font-semibold text-emerald-400 focus:outline-none cursor-pointer"></select>
-                <button type="button" onclick="openUserManageModal()" class="text-slate-400 hover:text-emerald-400 p-1 rounded-lg hover:bg-slate-800/60 transition cursor-pointer" title="Kelola User & Posisi">
-                    <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-                </button>
-            </div>
+    <div id="appWorkspace" class="min-h-screen flex flex-col w-full mx-auto transition-all overflow-x-hidden">
 
-            <button type="button" onclick="openBriefingModal()" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 dark:text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Ringkasan Briefing Pagi Tim">
-                <i data-lucide="sunrise" class="w-4 h-4"></i>
-                <span>Briefing</span>
-            </button>
-
-            <button type="button" onclick="openPerformanceModal()" class="px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Rekap Kinerja Operator Bulanan">
-                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-                <span>Kinerja</span>
-            </button>
-
-            <button type="button" onclick="openAppearanceModal()" class="px-3 py-2 bg-fuchsia-600/20 hover:bg-fuchsia-600/30 text-fuchsia-400 dark:text-fuchsia-300 border border-fuchsia-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Color Picker, Wallpaper & Live Wallpaper MP4">
-                <i data-lucide="palette" class="w-4 h-4"></i>
-                <span>Tampilan</span>
-            </button>
-
-            <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
-                <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
-                <span id="themeLabel">Mode Terang</span>
-            </button>
-
-            <button type="button" onclick="openModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg shadow-emerald-600/20 transition cursor-pointer flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Antrian Baru
-            </button>
-
-            <button type="button" onclick="openClearCompletedModal()" class="px-3 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 dark:text-rose-300 border border-rose-500/40 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Hapus data laporan selesai per rentang tanggal">
-                <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Selesai
-            </button>
-
-            <button type="button" onclick="exportToCSV()" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-200 transition cursor-pointer flex items-center gap-1.5">
-                <i data-lucide="download" class="w-4 h-4"></i> Ekspor
-            </button>
-
-            <a href="Home.html" class="px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-300 transition flex items-center gap-1.5">
-                &larr; Menu Utama
-            </a>
-        </div>
-    </header>
-
-    <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
-    <nav class="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold">
-        <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
-        <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
-        <a href="antriandesain.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Antrian Desain</a>
-        <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
-        <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
-        <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
-        <a href="index.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
-    </nav>
-
-    <main class="flex-1 p-4 sm:p-6 mx-auto w-fit max-w-full space-y-6">
-        <div id="syncedSectionStack" class="flex flex-col gap-6 w-full">
-
-        <!-- Kartu Statistik KPI -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div id="kpi-ALL" onclick="filterByStatus('ALL')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-emerald-500/40 shadow-sm cursor-pointer transition backdrop-blur-sm">
-                <p class="text-xs text-slate-400">Total Job</p>
-                <h3 id="statTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
-            </div>
-            <div id="kpi-ANTRIAN" onclick="filterByStatus('ANTRIAN')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
-                <p class="text-xs text-sky-400">Antrian</p>
-                <h3 id="statAntrian" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
-            </div>
-            <div id="kpi-IN PROGRESS" onclick="filterByStatus('IN PROGRESS')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
-                <p class="text-xs text-amber-400">In Progress</p>
-                <h3 id="statInProgress" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
-            </div>
-            <div id="kpi-CONFIRM" onclick="filterByStatus('CONFIRM')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
-                <p class="text-xs text-purple-400">Confirm</p>
-                <h3 id="statConfirm" class="text-2xl font-bold text-purple-400 mt-1 tabular-nums">0</h3>
-            </div>
-            <div id="kpi-SELESAI" onclick="filterByStatus('SELESAI')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition col-span-2 sm:col-span-1 backdrop-blur-sm">
-                <p class="text-xs text-emerald-400">Selesai</p>
-                <h3 id="statSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
-            </div>
-        </div>
-
-        <!-- Tabs Per Operator / Laporan Selesai + Baris Filter & Pencarian -->
-        <div class="bg-slate-900/55 surface-card p-4 rounded-2xl border border-slate-800 space-y-3.5 backdrop-blur-sm">
-            <!-- Tab Navigasi -->
-            <div id="tabContainer" class="flex items-center space-x-2 text-xs font-semibold overflow-x-auto pb-2.5 border-b border-slate-800"></div>
-
-            <div class="flex flex-wrap gap-3 items-center justify-between">
-                <div class="flex flex-wrap gap-3 items-center flex-1">
-                    <input type="text" id="searchInput" oninput="renderData()" placeholder="Cari keterangan job atau kode..." class="w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-
-                    <select id="filterBulanTahun" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
-                        <option value="ALL">Semua Bulan &amp; Tahun</option>
-                    </select>
-
-                    <select id="filterStatus" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
-                        <option value="ALL">Semua Status</option>
-                        <option value="ANTRIAN">ANTRIAN</option>
-                        <option value="IN PROGRESS">IN PROGRESS</option>
-                        <option value="CONFIRM">CONFIRM</option>
-                        <option value="SELESAI">SELESAI</option>
-                    </select>
-
-                    <select id="filterOp" onchange="renderData()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
-                        <option value="ALL">Semua OP Desain</option>
-                    </select>
-
-                    <button type="button" id="filterPriorityBtn" onclick="togglePriorityFilter()" class="px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1" title="Filter Hanya Target Hari Ini">
-                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span>Target Hari Ini</span>
-                    </button>
-
-                    <button type="button" id="inlineClearCompletedBtn" onclick="openClearCompletedModal()" class="hidden px-2.5 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 dark:text-rose-300 border border-rose-500/40 rounded-xl text-[11px] font-semibold cursor-pointer transition items-center gap-1" title="Hapus laporan selesai per rentang tanggal">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        <span>Clear Rentang Tanggal</span>
-                    </button>
-
-                    <button type="button" onclick="resetAllFilters()" class="px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 rounded-xl cursor-pointer transition" title="Reset Semua Filter">Reset Filter</button>
+        <header class="border-b border-slate-800 bg-slate-900/65 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-6 py-3 sm:py-3.5 flex flex-wrap justify-between items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 bg-slate-900 border border-emerald-500/30 rounded-xl p-1.5 flex items-center justify-center shadow-md shrink-0">
+                    <img src="logo-rgi.png" alt="Logo RGI" class="w-full h-full object-contain" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='LOGO RGI 2023.png';}else{this.style.display='none';}">
                 </div>
-                <div id="resultCount" class="text-xs text-slate-400">Menampilkan 0 data</div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold text-white flex items-center gap-2 truncate">
+                        <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" title="Menghubungkan ke Firebase..."></span>
+                        <span class="truncate">ANTRIAN DESAIN &amp; SETTING</span>
+                    </h1>
+                    <p id="firebaseStatusText" class="text-[11px] sm:text-xs text-slate-400 truncate">Flowvyn™ OS &bull; Ruang Grafis Indonesia (RGI Group)</p>
+                </div>
             </div>
-        </div>
+            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto">
+                <div class="flex items-center gap-1.5 bg-slate-900 surface-muted border border-slate-800 px-2.5 sm:px-3 py-1.5 rounded-xl max-w-full">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">USER:</span>
+                    <select id="currentUserSelect" onchange="switchUser(this.value)" class="bg-transparent text-xs font-semibold text-emerald-400 focus:outline-none cursor-pointer max-w-[130px] sm:max-w-none"></select>
+                    <button type="button" onclick="openUserManageModal()" class="text-slate-400 hover:text-emerald-400 p-1 rounded-lg hover:bg-slate-800/60 transition cursor-pointer" title="Kelola User & Posisi">
+                        <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
 
-        <!-- Tabel Utama (Lebar Mengikuti Teks Keterangan Terpanjang) -->
-        <div id="mainTableCard" class="overflow-x-auto w-full bg-slate-900/55 surface-card rounded-2xl border border-slate-800/80 shadow-xl backdrop-blur-sm">
-            <table class="w-auto text-xs text-left text-slate-300">
-                <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                    <tr>
-                        <th class="py-3 pl-2.5 pr-1.5 w-px whitespace-nowrap">No</th>
-                        <th class="py-3 px-2">Keterangan / Job &amp; Waktu Masuk</th>
-                        <th class="py-3 px-1.5 w-px whitespace-nowrap">OP Desain</th>
-                        <th class="py-3 px-1.5 w-px whitespace-nowrap">Status &amp; Waktu Proses</th>
-                        <th class="py-3 px-1.5 text-center w-px whitespace-nowrap">Chat</th>
-                        <th class="py-3 pl-1 pr-2.5 text-center w-px whitespace-nowrap">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody" class="divide-y divide-slate-800/60"></tbody>
-            </table>
-        </div>
-        </div>
-    </main>
+                <button type="button" onclick="openBriefingModal()" class="px-2.5 sm:px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 dark:text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Ringkasan Briefing Pagi Tim">
+                    <i data-lucide="sunrise" class="w-4 h-4"></i>
+                    <span>Briefing</span>
+                </button>
+
+                <button type="button" onclick="openPerformanceModal()" class="px-2.5 sm:px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Rekap Kinerja Operator Bulanan">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                    <span>Kinerja</span>
+                </button>
+
+                <button type="button" onclick="openAppearanceModal()" class="px-2.5 sm:px-3 py-2 bg-fuchsia-600/20 hover:bg-fuchsia-600/30 text-fuchsia-400 dark:text-fuchsia-300 border border-fuchsia-500/30 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Color Picker, Wallpaper & Live Wallpaper MP4">
+                    <i data-lucide="palette" class="w-4 h-4"></i>
+                    <span>Tampilan</span>
+                </button>
+
+                <button id="mobilePreviewBtn" type="button" onclick="toggleMobilePreview()" class="hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Pratinjau tampilan layar HP di PC">
+                    <i id="mobilePreviewIcon" data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span id="mobilePreviewLabel">Mobile Preview</span>
+                </button>
+
+                <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
+                    <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                    <span id="themeLabel">Mode Terang</span>
+                </button>
+
+                <button type="button" onclick="openModal()" class="px-3 sm:px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white rounded-xl shadow-lg shadow-emerald-600/20 transition cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Antrian
+                </button>
+
+                <button type="button" onclick="openClearCompletedModal()" class="px-2.5 sm:px-3 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 dark:text-rose-300 border border-rose-500/40 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5" title="Hapus data laporan selesai per rentang tanggal">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Selesai
+                </button>
+
+                <button type="button" onclick="exportToCSV()" class="px-2.5 sm:px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-200 transition cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor
+                </button>
+
+                <a href="Home.html" class="px-2.5 sm:px-3 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 text-slate-300 transition flex items-center gap-1.5">
+                    &larr; Menu Utama
+                </a>
+            </div>
+        </header>
+
+        <!-- SUB NAVBAR ANTAR MODUL (SELARAS) -->
+        <nav class="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center space-x-5 overflow-x-auto text-xs font-semibold w-full">
+            <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
+            <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
+            <a href="antriandesain.html" class="text-emerald-400 border-b-2 border-emerald-500 pb-1 transition whitespace-nowrap">Antrian Desain</a>
+            <a href="Pracetak.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Pracetak</a>
+            <a href="Jobprint.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Job Print</a>
+            <a href="ProduksiFinishing.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Produksi &amp; Finishing</a>
+            <a href="index.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Halaman Tim</a>
+        </nav>
+
+        <main class="flex-1 p-3 sm:p-6 mx-auto w-full md:w-fit max-w-full space-y-4 sm:space-y-6">
+            <div id="syncedSectionStack" class="flex flex-col gap-4 sm:gap-6 w-full max-w-full">
+
+                <!-- Kartu Statistik KPI -->
+                <div class="mp-grid-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 w-full">
+                    <div id="kpi-ALL" onclick="filterByStatus('ALL')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-emerald-500/40 shadow-sm cursor-pointer transition backdrop-blur-sm">
+                        <p class="text-[11px] sm:text-xs text-slate-400">Total Job</p>
+                        <h3 id="statTotal" class="text-xl sm:text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
+                    </div>
+                    <div id="kpi-ANTRIAN" onclick="filterByStatus('ANTRIAN')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
+                        <p class="text-[11px] sm:text-xs text-sky-400">Antrian</p>
+                        <h3 id="statAntrian" class="text-xl sm:text-2xl font-bold text-sky-400 mt-1 tabular-nums">0</h3>
+                    </div>
+                    <div id="kpi-IN PROGRESS" onclick="filterByStatus('IN PROGRESS')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
+                        <p class="text-[11px] sm:text-xs text-amber-400">In Progress</p>
+                        <h3 id="statInProgress" class="text-xl sm:text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
+                    </div>
+                    <div id="kpi-CONFIRM" onclick="filterByStatus('CONFIRM')" class="bg-slate-900/65 surface-card hover:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition backdrop-blur-sm">
+                        <p class="text-[11px] sm:text-xs text-purple-400">Confirm</p>
+                        <h3 id="statConfirm" class="text-xl sm:text-2xl font-bold text-purple-400 mt-1 tabular-nums">0</h3>
+                    </div>
+                    <div id="kpi-SELESAI" onclick="filterByStatus('SELESAI')" class="mp-col-span-2 bg-slate-900/65 surface-card hover:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-800 shadow-sm cursor-pointer transition col-span-2 sm:col-span-1 backdrop-blur-sm">
+                        <p class="text-[11px] sm:text-xs text-emerald-400">Selesai</p>
+                        <h3 id="statSelesai" class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
+                    </div>
+                </div>
+
+                <!-- Tabs Per Operator / Laporan Selesai + Baris Filter & Pencarian -->
+                <div class="bg-slate-900/55 surface-card p-3 sm:p-4 rounded-2xl border border-slate-800 space-y-3 backdrop-blur-sm w-full overflow-hidden">
+                    <!-- Tab Navigasi -->
+                    <div id="tabContainer" class="flex items-center space-x-2 text-xs font-semibold overflow-x-auto pb-2.5 border-b border-slate-800 w-full"></div>
+
+                    <div class="mp-filter-row flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch md:items-center justify-between w-full">
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 items-center flex-1 w-full">
+                            <input type="text" id="searchInput" oninput="renderData()" placeholder="Cari keterangan job atau kode..." class="col-span-2 mp-col-span-2 mp-full-w w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+
+                            <select id="filterBulanTahun" onchange="renderData()" class="w-full sm:w-auto min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 sm:px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
+                                <option value="ALL">Semua Bulan &amp; Tahun</option>
+                            </select>
+
+                            <select id="filterStatus" onchange="renderData()" class="w-full sm:w-auto min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 sm:px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
+                                <option value="ALL">Semua Status</option>
+                                <option value="ANTRIAN">ANTRIAN</option>
+                                <option value="IN PROGRESS">IN PROGRESS</option>
+                                <option value="CONFIRM">CONFIRM</option>
+                                <option value="SELESAI">SELESAI</option>
+                            </select>
+
+                            <select id="filterOp" onchange="renderData()" class="w-full sm:w-auto min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 sm:px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
+                                <option value="ALL">Semua OP Desain</option>
+                            </select>
+
+                            <button type="button" id="filterPriorityBtn" onclick="togglePriorityFilter()" class="w-full sm:w-auto justify-center px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1" title="Filter Hanya Target Hari Ini">
+                                <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                                <span class="truncate">Target Hari Ini</span>
+                            </button>
+
+                            <button type="button" id="inlineClearCompletedBtn" onclick="openClearCompletedModal()" class="hidden col-span-2 sm:col-span-1 w-full sm:w-auto justify-center px-2.5 py-2 bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 dark:text-rose-300 border border-rose-500/40 rounded-xl text-[11px] font-semibold cursor-pointer transition items-center gap-1" title="Hapus laporan selesai per rentang tanggal">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Clear Rentang Tanggal</span>
+                            </button>
+
+                            <button type="button" onclick="resetAllFilters()" class="col-span-2 sm:col-span-1 w-full sm:w-auto px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 rounded-xl cursor-pointer transition" title="Reset Semua Filter">Reset Filter</button>
+                        </div>
+                        <div id="resultCount" class="text-[11px] sm:text-xs text-slate-400 text-right md:text-left shrink-0">Menampilkan 0 data</div>
+                    </div>
+                </div>
+
+                <!-- 1. TAMPILAN KARTU KHUSUS HP & MOBILE PREVIEW -->
+                <div id="mobileCardsDesain" class="mp-mobile-only space-y-2.5 md:hidden w-full"></div>
+
+                <!-- 2. TAMPILAN TABEL KHUSUS TABLET / DESKTOP -->
+                <div id="mainTableCard" class="mp-desktop-only hidden md:block overflow-x-auto w-full bg-slate-900/55 surface-card rounded-2xl border border-slate-800/80 shadow-xl backdrop-blur-sm">
+                    <table class="w-auto text-xs text-left text-slate-300">
+                        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="py-3 pl-2.5 pr-1.5 w-px whitespace-nowrap">No</th>
+                                <th class="py-3 px-2">Keterangan / Job &amp; Waktu Masuk</th>
+                                <th class="py-3 px-1.5 w-px whitespace-nowrap">OP Desain</th>
+                                <th class="py-3 px-1.5 w-px whitespace-nowrap">Status &amp; Waktu Proses</th>
+                                <th class="py-3 px-1.5 text-center w-px whitespace-nowrap">Chat</th>
+                                <th class="py-3 pl-1 pr-2.5 text-center w-px whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
 
     <script>
+        let isMobilePreviewActive = false;
+        let focusedMobileJobKey = null;
+
+        function applyMobilePreviewUI() {
+            document.body.classList.toggle('force-mobile-preview', isMobilePreviewActive);
+            const btn = document.getElementById('mobilePreviewBtn');
+            const icon = document.getElementById('mobilePreviewIcon');
+            const label = document.getElementById('mobilePreviewLabel');
+            if (btn) {
+                btn.className = isMobilePreviewActive
+                    ? 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white border border-indigo-400 rounded-xl text-xs font-semibold shadow transition cursor-pointer'
+                    : 'hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 dark:text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold transition cursor-pointer';
+            }
+            if (icon) icon.setAttribute('data-lucide', isMobilePreviewActive ? 'monitor' : 'smartphone');
+            if (label) label.innerText = isMobilePreviewActive ? 'Tampilan PC' : 'Mobile Preview';
+            safeCreateIcons();
+        }
+
+        function toggleMobilePreview() {
+            if (window.innerWidth < 768) return;
+            isMobilePreviewActive = !isMobilePreviewActive;
+            applyMobilePreviewUI();
+            syncTopSectionsToTableWidth();
+            renderData();
+        }
+
+        function toggleFocusMobileJob(key) {
+            focusedMobileJobKey = focusedMobileJobKey === key ? null : key;
+            renderData();
+            if (focusedMobileJobKey) {
+                requestAnimationFrame(() => {
+                    const container = document.getElementById('mobileCardsDesain');
+                    if (!container) return;
+                    const target = Array.from(container.querySelectorAll('.mobile-job-card'))
+                        .find(el => el.getAttribute('data-job-key') === key);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+        }
+
         function syncTopSectionsToTableWidth() {
             const stack = document.getElementById('syncedSectionStack');
             const tableCard = document.getElementById('mainTableCard');
             const table = tableCard ? tableCard.querySelector('table') : null;
-            if (!stack || !table) return;
+            if (!stack) return;
+
+            if (window.innerWidth < 768 || document.body.classList.contains('force-mobile-preview') || !table) {
+                stack.style.width = '100%';
+                return;
+            }
             stack.style.width = 'auto';
             const tableWidth = Math.ceil(table.getBoundingClientRect().width);
             if (tableWidth > 0) {
@@ -637,7 +756,7 @@
             <div id="briefingContentList" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
 
             <div class="flex justify-between items-center border-t border-slate-800 pt-3 text-[11px] text-slate-400">
-                <span>Tip: Klik ikon <strong class="text-amber-400">api (Target)</strong> pada baris tabel untuk menandai job fokus hari ini.</span>
+                <span>Tip: Klik ikon <strong class="text-amber-400">api (Target)</strong> pada baris tabel/kartu untuk menandai job fokus hari ini.</span>
                 <button type="button" onclick="closeBriefingModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
             </div>
         </div>
@@ -712,13 +831,13 @@
     <div id="chatModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-slate-900 surface-card border border-slate-800 rounded-2xl w-full max-w-lg flex flex-col max-h-[85vh] shadow-2xl text-slate-100">
             <div class="flex justify-between items-center p-4 border-b border-slate-800">
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-sm font-bold text-white modal-title flex items-center gap-2">
                         <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i> Diskusi &amp; Catatan Job
                     </h3>
-                    <p id="chatModalSubtitle" class="text-[11px] text-slate-400 truncate max-w-sm mt-0.5">-</p>
+                    <p id="chatModalSubtitle" class="text-[11px] text-slate-400 truncate max-w-[220px] sm:max-w-sm mt-0.5">-</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="clearJobChat()" class="px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg text-[10px] font-semibold transition cursor-pointer" title="Hapus semua chat pada job ini">Clear Chat</button>
                     <button type="button" onclick="closeChatModal()" class="text-slate-400 hover:text-red-400 text-xl font-bold cursor-pointer px-1">&times;</button>
                 </div>
@@ -733,8 +852,8 @@
                     <i data-lucide="paperclip" class="w-4 h-4"></i>
                     <input type="file" id="chatFileInput" onchange="handleChatFileUpload(event)" class="hidden" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip">
                 </label>
-                <input type="text" id="inputChatText" placeholder="Tulis pesan atau tempel (Ctrl+V) screenshot..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition cursor-pointer shrink-0 flex items-center gap-1">
+                <input type="text" id="inputChatText" placeholder="Tulis pesan atau tempel (Ctrl+V) screenshot..." class="flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <button type="submit" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition cursor-pointer shrink-0 flex items-center gap-1">
                     <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim
                 </button>
             </form>
@@ -793,7 +912,7 @@
             <form onsubmit="saveNewUserManage(event)" class="space-y-3 bg-slate-950 surface-muted p-3 rounded-xl border border-slate-800">
                 <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Tambah User Baru</p>
                 <div class="flex gap-2">
-                    <input type="text" id="manageNewUserName" required placeholder="Nama user..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 uppercase">
+                    <input type="text" id="manageNewUserName" required placeholder="Nama user..." class="flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 uppercase">
                     <select id="manageNewUserRole" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-emerald-400 focus:outline-none">
                         <option value="OPERATOR">OPERATOR</option>
                         <option value="KASIR">KASIR</option>
@@ -897,9 +1016,9 @@
         ];
 
         const OP_KNOWN_ACTIVE_STYLES = {
-            'ANDIKA': OP_ACTIVE_BADGE_PALETTE[0], // Emerald (Hijau)
-            'OKA': OP_ACTIVE_BADGE_PALETTE[1],    // Sky (Biru Muda)
-            'AZAT': OP_ACTIVE_BADGE_PALETTE[2]    // Amber (Kuning/Emas)
+            'ANDIKA': OP_ACTIVE_BADGE_PALETTE[0],
+            'OKA': OP_ACTIVE_BADGE_PALETTE[1],
+            'AZAT': OP_ACTIVE_BADGE_PALETTE[2]
         };
 
         function getOperatorActiveBadgeClass(opName, fallbackIdx = 0) {
@@ -944,7 +1063,6 @@
 
         let activeSessionVideoUrl = '';
 
-        // --- PENYIMPANAN LOKAL (LOCALSTORAGE + INDEXEDDB) KHUSUS TAMPILAN / LIVE WALLPAPER (TIDAK KE FIREBASE) ---
         const MEDIA_DB_NAME = 'FlowvynAppearanceMediaDB';
         const MEDIA_STORE_NAME = 'media_blobs';
 
@@ -1342,7 +1460,6 @@
             return 'ANTRIAN';
         }
 
-        // --- ISOLASI USER KHUSUS ANTRIAN DESAIN ---
         const DESAIN_USERS_FB_PATH = 'flowvyn_desain_users';
         const DESAIN_USERS_LS_KEY = 'antrian_desain_only_users';
         const DESAIN_CURRENT_USER_LS_KEY = 'antrian_desain_only_current_user';
@@ -1399,21 +1516,15 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // --- FORMAT TANGGAL DD/MM/YYYY & JAM HH:MM:SS OTOMATIS SAAT ORDER DIBUAT ---
         function formatDisplayDateDDMMYYYY(dateInput) {
             if (!dateInput) return '--/--/----';
             const str = String(dateInput).trim();
-
-            // Jika sudah DD/MM/YYYY
             const dmy = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
             if (dmy) return str;
-
-            // Jika YYYY-MM-DD (atau awalan YYYY-MM-DD)
             const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
             if (iso) {
                 return `${iso[3]}/${iso[2]}/${iso[1]}`;
             }
-
             const d = new Date(dateInput);
             if (Number.isNaN(d.getTime())) return str;
             const dd = String(d.getDate()).padStart(2, '0');
@@ -1425,12 +1536,10 @@
         function formatDisplayTimeHMS(timeInput, fallbackTimestamp = null) {
             if (timeInput) {
                 const tStr = String(timeInput).trim();
-                // Sudah HH:mm:ss (24 jam)
                 const hms24 = tStr.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
                 if (hms24) {
                     return `${hms24[1].padStart(2, '0')}:${hms24[2].padStart(2, '0')}:${hms24[3].padStart(2, '0')}`;
                 }
-                // Format AM/PM (misal 08:41 AM) -> konversi ke 24 jam
                 const ampm = tStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
                 if (ampm) {
                     let h = parseInt(ampm[1], 10);
@@ -1441,13 +1550,11 @@
                     if (mer === 'AM' && h === 12) h = 0;
                     return `${String(h).padStart(2, '0')}:${m}:${s}`;
                 }
-                // Format HH:mm -> tambah :00
                 const hm24 = tStr.match(/^(\d{1,2}):(\d{2})$/);
                 if (hm24) {
                     return `${hm24[1].padStart(2, '0')}:${hm24[2].padStart(2, '0')}:00`;
                 }
             }
-
             if (fallbackTimestamp) {
                 const d = new Date(fallbackTimestamp);
                 if (!Number.isNaN(d.getTime())) {
@@ -1458,7 +1565,6 @@
                     ].join(':');
                 }
             }
-
             return '--:--:--';
         }
 
@@ -1478,7 +1584,6 @@
             `;
         }
 
-        // --- HELPER WAKTU & DURASI AKTUAL ---
         function parseDateTimeToMs(dateStr, timeStr) {
             if (!dateStr || !timeStr) return null;
             const dMatch = String(dateStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -1489,9 +1594,7 @@
 
             const tClean = String(timeStr).trim();
             const ampmMatch = tClean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
-            let hours = 0;
-            let minutes = 0;
-            let seconds = 0;
+            let hours = 0, minutes = 0, seconds = 0;
 
             if (ampmMatch) {
                 hours = parseInt(ampmMatch[1], 10);
@@ -1603,7 +1706,7 @@
             const dot = document.getElementById('firebaseStatusDot');
             const text = document.getElementById('firebaseStatusText');
             if (dot) {
-                dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`;
+                dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'} shrink-0`;
             }
             if (text) {
                 text.innerText = `Flowvyn™ OS • ${label}`;
@@ -1651,8 +1754,8 @@
             }
 
             const tabClass = (isActive) => isActive
-                ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm whitespace-nowrap cursor-pointer transition'
-                : 'px-3.5 py-1.5 rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white whitespace-nowrap cursor-pointer transition';
+                ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm whitespace-nowrap cursor-pointer transition shrink-0'
+                : 'px-3.5 py-1.5 rounded-xl bg-slate-800 surface-muted text-slate-400 hover:text-white whitespace-nowrap cursor-pointer transition shrink-0';
 
             let html = `
                 <button type="button" onclick="setTab('ALL')" class="${tabClass(activeTab === 'ALL')}">Semua Antrian</button>
@@ -1686,9 +1789,9 @@
             const btn = document.getElementById('filterPriorityBtn');
             if (btn) {
                 if (onlyPriorityFilter) {
-                    btn.className = 'px-2.5 py-2 bg-amber-500/20 text-amber-300 border border-amber-400/60 rounded-xl text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1';
+                    btn.className = 'w-full sm:w-auto justify-center px-2.5 py-2 bg-amber-500/20 text-amber-300 border border-amber-400/60 rounded-xl text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1';
                 } else {
-                    btn.className = 'px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1';
+                    btn.className = 'w-full sm:w-auto justify-center px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1';
                 }
             }
             renderData();
@@ -1961,6 +2064,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             applyThemeUI();
+            applyMobilePreviewUI();
             await restoreSavedVideoFromDB();
 
             dailyBriefingNotes = loadBriefingCache();
@@ -1983,7 +2087,6 @@
             }, 600);
         });
 
-        // --- PENANDA PRIORITAS / TARGET HARI INI ---
         function toggleTodayPlan(key) {
             const job = allJobs.find(j => j.key === key);
             if (!job) return;
@@ -2003,7 +2106,6 @@
             showToast(nextVal ? 'Ditandai sebagai Target Hari Ini!' : 'Penanda Target Hari Ini dilepas', 'info');
         }
 
-        // --- LOGIKA RINGKASAN BRIEFING PAGI ---
         function getYesterdayDateStr(dateStr) {
             const parts = String(dateStr || getFormattedDate()).split('-');
             if (parts.length !== 3) return getFormattedDate();
@@ -2235,6 +2337,156 @@
             }
         }
 
+        function renderMobileCards(filtered) {
+            const container = document.getElementById('mobileCardsDesain');
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-slate-900/65 surface-card border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Tidak ada data antrian desain yang sesuai filter.</div>`;
+                return;
+            }
+
+            const operatorNames = getOperatorCandidates();
+
+            container.innerHTML = filtered.map((job, idx) => {
+                const safeKey = escapeHtml(job.key);
+                const safeKet = escapeHtml(job.keterangan || '-');
+                const codeLabel = escapeHtml(job.jobCode || generateJobCode(idx));
+                const isPlan = Boolean(job.todayPlan);
+                const isOpen = focusedMobileJobKey === job.key;
+                const chatCount = Array.isArray(job.chats) ? job.chats.length : 0;
+
+                const statusObj = STATUS_BADGES.find(st => st.value === job.status) || STATUS_BADGES[0];
+                const opBadgeList = operatorNames.includes(job.op)
+                    ? operatorNames
+                    : (job.op ? [job.op, ...operatorNames] : operatorNames);
+
+                const opBadgesHtml = opBadgeList.map((op, opIdx) => {
+                    const isSelectedOp = job.op === op;
+                    const activeOpCls = getOperatorActiveBadgeClass(op, opIdx);
+                    const opBadgeCls = isSelectedOp
+                        ? activeOpCls
+                        : 'bg-slate-900/60 text-slate-400 border-slate-800/80 opacity-65 hover:opacity-100';
+                    return `
+                        <button
+                            type="button"
+                            onclick="updateField('${safeKey}', 'op', '${escapeHtml(op)}')"
+                            aria-pressed="${isSelectedOp}"
+                            class="mobile-chip-btn px-2.5 rounded-lg border text-[11px] leading-tight transition cursor-pointer ${opBadgeCls}"
+                        >${escapeHtml(op)}</button>
+                    `;
+                }).join('');
+
+                const statusBadgesHtml = STATUS_BADGES.map(st => {
+                    const isActive = job.status === st.value;
+                    return `
+                        <button
+                            type="button"
+                            onclick="handleStatusChange('${safeKey}', '${st.value}')"
+                            aria-pressed="${isActive}"
+                            class="mobile-chip-btn px-2.5 rounded-lg border text-[11px] leading-tight transition cursor-pointer ${isActive ? st.active : st.inactive}"
+                        >${st.label}</button>
+                    `;
+                }).join('');
+
+                const mulaiLabel = job.jamInProgress ? escapeHtml(formatDisplayTimeHMS(job.jamInProgress, null)) : '--:--:--';
+                const selesaiLabel = job.jamSelesai ? escapeHtml(formatDisplayTimeHMS(job.jamSelesai)) : '--:--:--';
+                const durasiInfo = getJobDurationInfo(job);
+
+                const priorityBtnCls = isPlan
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/60 ring-1 ring-amber-400/30'
+                    : 'bg-slate-800/80 surface-muted text-slate-500 border-slate-700/80';
+
+                const eyeBtnCls = isOpen
+                    ? 'bg-sky-600 text-white border-sky-400 shadow'
+                    : 'bg-slate-800 surface-muted text-slate-300 border-slate-700';
+
+                return `
+                    <div data-job-key="${safeKey}" class="mobile-job-card bg-slate-900/70 surface-card border ${isOpen ? 'border-emerald-500/60 ring-1 ring-emerald-500/25' : (isPlan ? 'border-amber-500/45' : 'border-slate-800')} rounded-2xl p-3 space-y-2 shadow backdrop-blur-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center flex-wrap gap-1.5 text-[10px] font-mono">
+                                    <span class="text-slate-400 font-semibold">#${idx + 1}</span>
+                                    <span class="text-emerald-400 font-bold">${codeLabel}</span>
+                                    <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-sans font-semibold ${statusObj.active}">${statusObj.label}</span>
+                                    <span class="px-1.5 py-0.5 rounded-md bg-slate-800 surface-muted text-slate-200 font-sans font-semibold">${escapeHtml(job.op || '-')}</span>
+                                    ${isPlan ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 font-sans font-bold">TARGET</span>` : ''}
+                                </div>
+                                <p class="text-xs font-semibold text-white modal-title mt-1.5 leading-snug break-words">${safeKet}</p>
+                                <div class="mt-1.5">${renderMasukBadge(job)}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                <button
+                                    type="button"
+                                    onclick="toggleFocusMobileJob('${safeKey}')"
+                                    aria-expanded="${isOpen}"
+                                    class="mobile-chip-btn px-2.5 rounded-lg border text-xs font-semibold leading-none transition cursor-pointer ${eyeBtnCls}"
+                                    title="${isOpen ? 'Tutup detail' : 'Buka kontrol job'}"
+                                >${isOpen ? 'Tutup' : 'Atur'}</button>
+                                <button
+                                    type="button"
+                                    onclick="openChatModal('${safeKey}')"
+                                    class="px-2 py-1 rounded-lg bg-slate-800 surface-muted text-emerald-400 border border-slate-700 text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1"
+                                >
+                                    <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                                    <span>${chatCount}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${isOpen ? `
+                            <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Edit Keterangan</span>
+                                    <textarea
+                                        rows="2"
+                                        onchange="updateField('${safeKey}', 'keterangan', this.value)"
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 break-words"
+                                    >${safeKet}</textarea>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">OP Desain</span>
+                                    <div class="flex flex-wrap gap-1.5">${opBadgesHtml}</div>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Status Job</span>
+                                    <div class="flex flex-wrap gap-1.5">${statusBadgesHtml}</div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-1.5 bg-slate-950/75 surface-muted border border-slate-800/90 rounded-xl p-2 text-[10px] font-mono text-center">
+                                    <div>
+                                        <span class="block text-slate-500">Mulai</span>
+                                        <span class="${job.jamInProgress ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">${mulaiLabel}</span>
+                                    </div>
+                                    <div>
+                                        <span class="block text-slate-500">Selesai</span>
+                                        <span class="${job.jamSelesai ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">${selesaiLabel}</span>
+                                    </div>
+                                    <div>
+                                        <span class="block text-slate-500">Aktual</span>
+                                        <span class="${durasiInfo.isLive ? 'text-amber-300 font-semibold' : 'text-slate-200 font-semibold'}">${escapeHtml(durasiInfo.label)}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="toggleTodayPlan('${safeKey}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1 ${priorityBtnCls}">
+                                            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                                            <span>${isPlan ? 'Target Aktif' : 'Target'}</span>
+                                        </button>
+                                        <button type="button" onclick="openDetailKetModal('${safeKey}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 surface-muted text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer">Detail</button>
+                                    </div>
+                                    <button type="button" onclick="deleteJob('${safeKey}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-[11px] font-semibold cursor-pointer">Hapus</button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
         function renderData() {
             const tbody = document.getElementById('tableBody');
             if (!tbody) return;
@@ -2298,8 +2550,12 @@
 
             document.getElementById('resultCount').innerText = `Menampilkan ${filtered.length} dari ${allJobs.length} data`;
 
+            renderMobileCards(filtered);
+
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="text-center py-12 text-slate-500">Tidak ada data antrian desain yang sesuai filter.</td></tr>`;
+                safeCreateIcons();
+                requestAnimationFrame(() => syncTopSectionsToTableWidth());
                 return;
             }
 
@@ -2350,20 +2606,15 @@
                     : 'bg-slate-800/80 surface-muted hover:bg-slate-700 text-slate-500 hover:text-amber-300 border-slate-700/80';
 
                 const mulaiLabel = job.jamInProgress ? escapeHtml(formatDisplayTimeHMS(job.jamInProgress, null)) : '--:--:--';
-                const selesaiLabel = job.jamSelesai
-                    ? escapeHtml(formatDisplayTimeHMS(job.jamSelesai))
-                    : '--:--:--';
+                const selesaiLabel = job.jamSelesai ? escapeHtml(formatDisplayTimeHMS(job.jamSelesai)) : '--:--:--';
                 const durasiInfo = getJobDurationInfo(job);
 
                 return `
                     <tr class="hover:bg-slate-900/60 transition ${isPlan ? 'bg-amber-500/[0.03]' : ''}">
-                        <!-- 1. No & Kode -->
                         <td class="pl-2.5 pr-1.5 py-2.5 font-mono text-slate-500 align-top w-px whitespace-nowrap">
                             <div class="text-slate-300 font-semibold">${idx + 1}</div>
                             <div class="text-[10px] text-emerald-400/85">${codeLabel}</div>
                         </td>
-
-                        <!-- 2. Keterangan / Job & Waktu Masuk (Lebar mengikuti teks terpanjang) -->
                         <td class="px-2 py-2.5 align-top whitespace-nowrap">
                             <div class="inline-flex items-start gap-1.5 w-full">
                                 <button type="button" onclick="toggleTodayPlan('${safeKey}')" class="shrink-0 p-1.5 border rounded-lg transition cursor-pointer mt-0.5 ${priorityBtnCls}" title="${isPlan ? 'Target Hari Ini (Klik untuk lepas)' : 'Tandai sebagai Target Hari Ini'}">
@@ -2381,15 +2632,11 @@
                                 ${renderMasukBadge(job)}
                             </div>
                         </td>
-
-                        <!-- 3. OP Desain (Rapat / Pas sesuai isi) -->
                         <td class="px-1.5 py-2.5 align-top w-px whitespace-nowrap">
                             <div class="inline-flex flex-nowrap items-center gap-1">
                                 ${opBadgesHtml}
                             </div>
                         </td>
-
-                        <!-- 4. Status (Satu Baris) & Waktu Proses (1 Baris di Bawah Badges Status) -->
                         <td class="px-1.5 py-2.5 align-top w-px whitespace-nowrap">
                             <div class="flex flex-col items-start gap-1.5">
                                 <div class="flex flex-nowrap items-center gap-1">
@@ -2413,16 +2660,12 @@
                                 </div>
                             </div>
                         </td>
-
-                        <!-- 5. Chat (Rapat ke Status) -->
                         <td class="px-1.5 py-2.5 text-center align-top w-px whitespace-nowrap">
                             <button type="button" onclick="openChatModal('${safeKey}')" class="relative px-2 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1 transition">
                                 <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
                                 <span>${chatCount}</span>
                             </button>
                         </td>
-
-                        <!-- 6. Aksi (Rapat ke Chat) -->
                         <td class="pl-1 pr-2.5 py-2.5 text-center align-top w-px whitespace-nowrap">
                             <button type="button" onclick="deleteJob('${safeKey}')" class="px-2 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 text-[11px] cursor-pointer transition" title="Hapus Job">Hapus</button>
                         </td>
@@ -2440,7 +2683,6 @@
             });
         }
 
-        // --- MODAL DETAIL KETERANGAN ---
         function openDetailKetModal(key) {
             const jobIndex = allJobs.findIndex(j => j.key === key);
             const job = allJobs[jobIndex];
@@ -2503,14 +2745,13 @@
             onlyPriorityFilter = false;
             const pBtn = document.getElementById('filterPriorityBtn');
             if (pBtn) {
-                pBtn.className = 'px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1';
+                pBtn.className = 'w-full sm:w-auto justify-center px-2.5 py-2 bg-slate-800 surface-muted hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 rounded-xl cursor-pointer transition inline-flex items-center gap-1';
             }
             activeTab = 'ALL';
             renderTabs();
             renderData();
         }
 
-        // --- MODAL KINERJA OPERATOR BULANAN ---
         function openPerformanceModal() {
             const modal = document.getElementById('performanceModal');
             if (!modal) return;
@@ -2578,7 +2819,6 @@
             }).join('');
         }
 
-        // --- CETAK LEMBAR KERJA ---
         function printJobTicket(key) {
             const jobIndex = allJobs.findIndex(j => j.key === key);
             const job = allJobs[jobIndex];
@@ -2763,6 +3003,7 @@
 
         function deleteJob(key) {
             if (!confirm('Yakin ingin menghapus antrian desain ini?')) return;
+            if (focusedMobileJobKey === key) focusedMobileJobKey = null;
             if (window.isFirebaseActive && window.db && window.firebaseRefs) {
                 const { ref, remove } = window.firebaseRefs;
                 remove(ref(window.db, `antrian_desain/${key}`)).catch((err) => console.error(err));
@@ -3004,7 +3245,6 @@
             showToast('Riwayat chat dihapus!', 'info');
         }
 
-        // --- HAPUS DATA LAPORAN SELESAI PER RENTANG TANGGAL ---
         function normalizeIsoDateString(val) {
             if (!val) return '';
             if (typeof val === 'number') {
