@@ -179,22 +179,34 @@
     <!-- 1 LAYAR TERPADU FULL WIDTH (TANPA SPACE KOSONG KANAN-KIRI) -->
     <main class="flex-1 px-3 sm:px-4 py-4 w-full max-w-none space-y-4">
 
-        <!-- BARIS 1: STATISTIK RINGKAS PRINT -->
+        <!-- BARIS 1: STATISTIK RINGKAS PRINT & CUTTING -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
-                <p class="text-xs text-slate-400">Total Job Print</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs text-slate-400">Total Job Print</p>
+                    <span class="text-[10px] font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-1.5 py-0.5 rounded-md">Cut: <strong id="cutStatTotal">0</strong></span>
+                </div>
                 <h3 id="printStatTotal" class="text-2xl font-bold text-white modal-title mt-1 tabular-nums">0</h3>
             </div>
             <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
-                <p class="text-xs text-amber-400">Antrian Print</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs text-amber-400">Antrian Print</p>
+                    <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 px-1.5 py-0.5 rounded-md">Cut: <strong id="cutStatAntrian">0</strong></span>
+                </div>
                 <h3 id="printStatAntrian" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0</h3>
             </div>
             <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
-                <p class="text-xs text-blue-400">Sedang Dicetak</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs text-blue-400">Sedang Dicetak</p>
+                    <span class="text-[10px] font-mono text-sky-300 bg-sky-500/10 border border-sky-500/25 px-1.5 py-0.5 rounded-md">Cut: <strong id="cutStatProses">0</strong></span>
+                </div>
                 <h3 id="printStatProses" class="text-2xl font-bold text-blue-400 mt-1 tabular-nums">0</h3>
             </div>
             <div class="bg-slate-900/60 surface-card p-3.5 rounded-2xl border border-slate-800 shadow-sm">
-                <p class="text-xs text-emerald-400">Print Selesai</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs text-emerald-400">Print Selesai</p>
+                    <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.5 rounded-md">Cut: <strong id="cutStatSelesai">0</strong></span>
+                </div>
                 <h3 id="printStatSelesai" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</h3>
             </div>
         </div>
@@ -1419,8 +1431,71 @@
             return newCut;
         }
 
+        function getJobPauseMs(job, now = Date.now()) {
+            if (!job) return 0;
+            let total = Number(job.pausedMs || 0);
+            if (job.isPaused && typeof job.pauseStartedAt === 'number') {
+                total += Math.max(0, now - job.pauseStartedAt);
+            }
+            return total;
+        }
+
+        function formatDurationMs(ms) {
+            const mins = Math.floor(Math.max(0, ms) / 60000);
+            if (mins < 1) return '< 1 menit';
+            const jam = Math.floor(mins / 60);
+            const menit = mins % 60;
+            return jam > 0 ? `${jam}j ${menit}m` : `${menit} menit`;
+        }
+
+        function toggleJobPause(domain, key) {
+            const isCut = domain === 'cutting';
+            const job = isCut
+                ? ensureLinkedCuttingJob(key)
+                : state.printJobs.find(j => String(j.key) === String(key));
+            if (!job) return;
+
+            const now = Date.now();
+            if (!job.isPaused) {
+                if (!job.timestampMulai) job.timestampMulai = now;
+                if (!job.jamMulai) job.jamMulai = getFormattedTime();
+                job.isPaused = true;
+                job.pauseStartedAt = now;
+                if (job.status !== 'PROSES') {
+                    job.status = 'PROSES';
+                    if (isCut) job.statusConfirmed = true;
+                }
+                showToast(isCut ? 'Cutting dijeda — waktu jeda tidak dihitung ke aktual.' : 'Print dijeda — waktu jeda tidak dihitung ke aktual.', 'info');
+            } else {
+                const delta = typeof job.pauseStartedAt === 'number' ? Math.max(0, now - job.pauseStartedAt) : 0;
+                job.pausedMs = Number(job.pausedMs || 0) + delta;
+                job.isPaused = false;
+                job.pauseStartedAt = null;
+                showToast(isCut ? 'Cutting dilanjutkan kembali.' : 'Print dilanjutkan kembali.');
+            }
+
+            if (isCut) saveCuttingJobToCloud(job);
+            else savePrintJobToCloud(job);
+            renderUnifiedTable();
+        }
+
+        function closeActivePauseIfAny(job) {
+            if (job && job.isPaused && typeof job.pauseStartedAt === 'number') {
+                job.pausedMs = Number(job.pausedMs || 0) + Math.max(0, Date.now() - job.pauseStartedAt);
+                job.isPaused = false;
+                job.pauseStartedAt = null;
+            }
+        }
+
         function hitungDurasiCuttingAktual(job) {
             if (!job) return '-';
+            const now = Date.now();
+            const pauseMs = getJobPauseMs(job, now);
+            if (job.timestampMulai) {
+                const end = job.timestampSelesai || now;
+                const activeMs = Math.max(0, (end - job.timestampMulai) - pauseMs);
+                return formatDurationMs(activeMs);
+            }
             if (job.jamMulai && job.jamSelesai) {
                 try {
                     const parseTime = (timeStr) => {
@@ -1435,19 +1510,9 @@
                     };
                     let diffMins = parseTime(job.jamSelesai) - parseTime(job.jamMulai);
                     if (diffMins < 0) diffMins += 24 * 60;
-                    if (diffMins < 1) return '< 1 menit';
-                    const jam = Math.floor(diffMins / 60);
-                    const menit = diffMins % 60;
-                    return jam > 0 ? `${jam}j ${menit}m` : `${menit} menit`;
+                    const activeMs = Math.max(0, (diffMins * 60000) - pauseMs);
+                    return formatDurationMs(activeMs);
                 } catch (e) {}
-            }
-            if (job.timestampMulai) {
-                const end = job.timestampSelesai || Date.now();
-                const diffMins = Math.floor((end - job.timestampMulai) / 60000);
-                if (diffMins < 1) return '< 1 menit';
-                const jam = Math.floor(diffMins / 60);
-                const menit = diffMins % 60;
-                return jam > 0 ? `${jam}j ${menit}m` : `${menit} menit`;
             }
             return '-';
         }
@@ -1501,10 +1566,24 @@
             if (!isMesinAssigned(row, keyword)) return false;
             const pStatus = row.printJob && row.printJob.status ? String(row.printJob.status).toUpperCase() : '';
             const cStatus = row.cuttingJob && row.cuttingJob.status ? String(row.cuttingJob.status).toUpperCase() : '';
+            const pPaused = Boolean(row.printJob && row.printJob.isPaused);
+            const cPaused = Boolean(row.cuttingJob && row.cuttingJob.isPaused);
             if (keyword === 'Revoria') {
-                return pStatus === 'PROSES';
+                return pStatus === 'PROSES' && !pPaused;
             }
-            return Boolean(pStatus === 'PROSES' || cStatus === 'PROSES');
+            return Boolean((pStatus === 'PROSES' && !pPaused) || (cStatus === 'PROSES' && !cPaused));
+        }
+
+        function isRowPausedOnMesin(row, keyword) {
+            if (!isMesinAssigned(row, keyword)) return false;
+            const pStatus = row.printJob && row.printJob.status ? String(row.printJob.status).toUpperCase() : '';
+            const cStatus = row.cuttingJob && row.cuttingJob.status ? String(row.cuttingJob.status).toUpperCase() : '';
+            const pPaused = Boolean(row.printJob && row.printJob.isPaused);
+            const cPaused = Boolean(row.cuttingJob && row.cuttingJob.isPaused);
+            if (keyword === 'Revoria') {
+                return pStatus === 'PROSES' && pPaused;
+            }
+            return Boolean((pStatus === 'PROSES' && pPaused) || (cStatus === 'PROSES' && cPaused));
         }
 
         function updateMesinBadgesAndSummary() {
@@ -1513,8 +1592,12 @@
             const active2 = rows.find(r => isRowRunningOnMesin(r, 'Mesin Cutting 2'));
             const active3 = rows.find(r => isRowRunningOnMesin(r, 'Mesin Cutting 3'));
             const active4 = rows.find(r => isRowRunningOnMesin(r, 'Revoria'));
+            const paused1 = !active1 ? rows.find(r => isRowPausedOnMesin(r, 'Innovatec')) : null;
+            const paused2 = !active2 ? rows.find(r => isRowPausedOnMesin(r, 'Mesin Cutting 2')) : null;
+            const paused3 = !active3 ? rows.find(r => isRowPausedOnMesin(r, 'Mesin Cutting 3')) : null;
+            const paused4 = !active4 ? rows.find(r => isRowPausedOnMesin(r, 'Revoria')) : null;
 
-            const setCard = (idx, activeRow) => {
+            const setCard = (idx, activeRow, pausedRow) => {
                 const badge = document.getElementById(`badgeMesin${idx}`);
                 const card = document.getElementById(`cardMesin${idx}`);
                 const bar = document.getElementById(`barMesin${idx}`);
@@ -1542,6 +1625,12 @@
                     card.className = theme.cardActive;
                     bar.className = theme.barActive;
                     info.innerText = activeRow.keterangan || (idx === 4 ? 'Sedang mencetak' : 'Sedang memotong');
+                } else if (pausedRow) {
+                    badge.innerText = 'PAUSED';
+                    badge.className = 'px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded-full text-[10px] font-bold';
+                    card.className = 'bg-amber-950/20 surface-muted hover:bg-amber-950/30 border border-amber-500/60 p-3 rounded-xl relative overflow-hidden transition-all cursor-pointer group';
+                    bar.className = 'absolute top-0 right-0 w-2 h-full bg-amber-500';
+                    info.innerText = `Jeda: ${pausedRow.keterangan || 'Proses tertahan'}`;
                 } else {
                     badge.innerText = 'Standby';
                     badge.className = 'px-2 py-0.5 bg-slate-800 text-slate-300 rounded-full text-[10px] font-semibold';
@@ -1551,10 +1640,10 @@
                 }
             };
 
-            setCard(1, active1);
-            setCard(2, active2);
-            setCard(3, active3);
-            setCard(4, active4);
+            setCard(1, active1, paused1);
+            setCard(2, active2, paused2);
+            setCard(3, active3, paused3);
+            setCard(4, active4, paused4);
 
             const todayStats = hitungStatistikCuttingHariIni();
             const statLembarEl = document.getElementById('cuttingLembarHariIni');
@@ -1807,6 +1896,7 @@
                 if (!cutJob.jamMulai) cutJob.jamMulai = getFormattedTime();
                 cutJob.timestampMulai = Date.now();
             } else if (nextStatus === 'SELESAI') {
+                closeActivePauseIfAny(cutJob);
                 if (!cutJob.jamMulai) cutJob.jamMulai = getFormattedTime();
                 cutJob.jamSelesai = getFormattedTime();
                 cutJob.timestampSelesai = Date.now();
@@ -1836,6 +1926,7 @@
                     }
                 }
                 if (field === 'jamSelesai') {
+                    closeActivePauseIfAny(cutJob);
                     cutJob.timestampSelesai = Date.now();
                     cutJob.waktuSelesai = getFormattedDate();
                     cutJob.status = 'SELESAI';
@@ -2237,6 +2328,7 @@
                     }
                 }
                 if (field === 'jamSelesai') {
+                    closeActivePauseIfAny(job);
                     job.timestampSelesai = Date.now();
                     job.waktuSelesai = getFormattedDate();
                     job.status = 'SELESAI';
@@ -2487,6 +2579,7 @@
             if (!job) return;
             job[field] = value;
             if (field === 'status' && value === 'SELESAI') {
+                closeActivePauseIfAny(job);
                 if (!job.jamMulai) {
                     job.jamMulai = getFormattedTime();
                     job.timestampMulai = Date.now();
@@ -2737,6 +2830,15 @@
             document.getElementById('printStatProses').innerText = state.printJobs.filter(j => j.status === 'PROSES').length;
             document.getElementById('printStatSelesai').innerText = state.printJobs.filter(j => j.status === 'SELESAI').length;
 
+            const cutTotalEl = document.getElementById('cutStatTotal');
+            const cutAntrianEl = document.getElementById('cutStatAntrian');
+            const cutProsesEl = document.getElementById('cutStatProses');
+            const cutSelesaiEl = document.getElementById('cutStatSelesai');
+            if (cutTotalEl) cutTotalEl.innerText = state.cuttingJobs.length;
+            if (cutAntrianEl) cutAntrianEl.innerText = state.cuttingJobs.filter(j => normalizeStatusValue(j.status) === 'ANTRIAN').length;
+            if (cutProsesEl) cutProsesEl.innerText = state.cuttingJobs.filter(j => normalizeStatusValue(j.status) === 'PROSES').length;
+            if (cutSelesaiEl) cutSelesaiEl.innerText = state.cuttingJobs.filter(j => normalizeStatusValue(j.status) === 'SELESAI').length;
+
             updatePrintAccumulations();
             updateMesinBadgesAndSummary();
             renderDailyOrderSummary();
@@ -2887,7 +2989,10 @@
                                 <div class="flex flex-col justify-center gap-0.5 text-[10px] font-mono bg-slate-950/60 surface-muted border border-slate-800/80 rounded-lg px-2 py-1 leading-tight">
                                     <span class="text-blue-400 cursor-pointer hover:underline" onclick="togglePrintTime('${safePrintKey}', 'jamMulai')">Mulai: <strong>${escapeHtml(pJamMulai)}</strong></span>
                                     <span class="text-emerald-400 cursor-pointer hover:underline" onclick="togglePrintTime('${safePrintKey}', 'jamSelesai')">Selesai: <strong>${escapeHtml(pJamSelesai)}</strong></span>
-                                    <span class="text-slate-400">Aktual: <strong class="text-amber-300">${escapeHtml(pDurasi)}</strong></span>
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <span class="text-slate-400">Aktual: <strong class="text-amber-300">${escapeHtml(pDurasi)}</strong></span>
+                                        <button type="button" onclick="toggleJobPause('print', '${safePrintKey}')" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition cursor-pointer ${pj.isPaused ? 'bg-amber-500/25 text-amber-200 border-amber-400/60' : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/50'}">${pj.isPaused ? 'Lanjut' : 'Jeda'}</button>
+                                    </div>
                                 </div>
                             </div>
                         </td>
@@ -2900,7 +3005,10 @@
                                 <div class="flex flex-col justify-center gap-0.5 text-[10px] font-mono bg-slate-950/60 surface-muted border border-slate-800/80 rounded-lg px-2 py-1 leading-tight">
                                     <span class="text-indigo-400 cursor-pointer hover:underline" onclick="toggleRowCuttingTime('${safeRowId}', 'jamMulai')">Mulai: <strong>${escapeHtml(cJamMulai)}</strong></span>
                                     <span class="text-emerald-400 cursor-pointer hover:underline" onclick="toggleRowCuttingTime('${safeRowId}', 'jamSelesai')">Selesai: <strong>${escapeHtml(cJamSelesai)}</strong></span>
-                                    <span class="text-slate-400">Aktual: <strong class="text-amber-300">${escapeHtml(cDurasi)}</strong></span>
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <span class="text-slate-400">Aktual: <strong class="text-amber-300">${escapeHtml(cDurasi)}</strong></span>
+                                        <button type="button" onclick="toggleJobPause('cutting', '${safeRowId}')" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition cursor-pointer ${(cj && cj.isPaused) ? 'bg-amber-500/25 text-amber-200 border-amber-400/60' : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/50'}">${(cj && cj.isPaused) ? 'Lanjut' : 'Jeda'}</button>
+                                    </div>
                                 </div>
                             </div>
                         </td>
@@ -3173,6 +3281,7 @@
             toggleOperatorRoleAssign,
             selectRowCuttingStatus,
             toggleRowCuttingTime,
+            toggleJobPause,
             toggleCuttingOutputEye,
             togglePrintAccumEye
         });
