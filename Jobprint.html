@@ -76,6 +76,117 @@
             color: #0f172a !important;
             border-color: #94a3b8 !important;
         }
+
+        /* ================= MOBILE RESPONSIVENESS & FLOATING PREVIEW MODE ================= */
+        .mobile-touch-scroll {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+        }
+        /* Scrollbar halus untuk area tabel & navbar */
+        #tableScrollContainer::-webkit-scrollbar,
+        nav::-webkit-scrollbar {
+            height: 6px;
+        }
+        #tableScrollContainer::-webkit-scrollbar-track,
+        nav::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+            border-radius: 999px;
+        }
+        #tableScrollContainer::-webkit-scrollbar-thumb,
+        nav::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.45);
+            border-radius: 999px;
+        }
+        html:not(.dark) #tableScrollContainer::-webkit-scrollbar-track,
+        html:not(.dark) nav::-webkit-scrollbar-track {
+            background: rgba(203, 213, 225, 0.6);
+        }
+        html:not(.dark) #tableScrollContainer::-webkit-scrollbar-thumb,
+        html:not(.dark) nav::-webkit-scrollbar-thumb {
+            background: rgba(5, 150, 105, 0.45);
+        }
+
+        /* Responsivitas khusus layar HP (<= 640px) */
+        @media (max-width: 640px) {
+            header {
+                padding: 0.625rem 0.75rem !important;
+            }
+            header h1 {
+                font-size: 0.9rem !important;
+                line-height: 1.25rem !important;
+            }
+            header p {
+                font-size: 10px !important;
+            }
+            header > div:last-child {
+                width: 100%;
+                gap: 0.375rem !important;
+            }
+            header button,
+            header a {
+                padding: 0.4rem 0.6rem !important;
+                font-size: 11px !important;
+            }
+            nav {
+                padding: 0.5rem 0.75rem !important;
+                gap: 1rem !important;
+            }
+            nav a {
+                margin-left: 0 !important;
+            }
+            main {
+                padding: 0.75rem !important;
+                gap: 0.75rem !important;
+            }
+            #floatingChatPanel {
+                width: calc(100vw - 1.5rem) !important;
+                right: 0.75rem !important;
+                bottom: 5rem !important;
+            }
+            #ketRowPopover {
+                width: calc(100vw - 1.5rem) !important;
+                left: 0.75rem !important;
+                right: 0.75rem !important;
+            }
+            #handToolIndicator {
+                width: calc(100vw - 2rem);
+                font-size: 11px;
+                text-align: center;
+                padding: 0.5rem 0.75rem;
+            }
+            .mobile-only-scroll-hint {
+                display: flex !important;
+            }
+        }
+
+        /* Sembunyikan tombol Preview Mobile jika dibuka langsung di layar HP asli */
+        @media (max-width: 767px) {
+            #mobilePreviewToggleBtn {
+                display: none !important;
+            }
+        }
+
+        /* Floating Mobile Preview Overlay */
+        #mobilePreviewOverlay {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        #mobilePreviewFrameWrap {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(148, 163, 184, 0.2);
+            transition: width 0.25s ease, height 0.25s ease;
+        }
+        #mobilePreviewFrame {
+            border: 0;
+            background: #020617;
+        }
+        html:not(.dark) #mobilePreviewFrame {
+            background: #f1f5f9;
+        }
+        /* Saat halaman dirender di dalam iframe preview mobile */
+        body.is-mobile-preview-embedded #mobilePreviewToggleBtn,
+        body.is-mobile-preview-embedded #mobilePreviewOverlay {
+            display: none !important;
+        }
     </style>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -136,6 +247,11 @@
                 <span>Hand (H)</span>
             </button>
 
+            <button id="mobilePreviewToggleBtn" type="button" onclick="openMobilePreview()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 dark:text-indigo-300 border border-indigo-500/35 rounded-xl text-xs font-semibold transition cursor-pointer" title="Preview Tampilan Layar HP (Floating Mobile Mode)">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                <span>Preview HP</span>
+            </button>
+
             <button id="themeToggleBtn" type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-600/15 hover:bg-amber-600/25 text-amber-500 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition cursor-pointer" title="Ganti Mode Terang / Gelap">
                 <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
                 <span id="themeLabel">Mode Terang</span>
@@ -166,7 +282,7 @@
     </header>
 
     <!-- SUB NAVBAR ANTAR MODUL -->
-    <nav class="bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex items-center space-x-6 overflow-x-auto text-xs font-semibold w-full">
+    <nav class="bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex items-center space-x-6 overflow-x-auto mobile-touch-scroll text-xs font-semibold w-full">
         <a href="Home.html" class="text-slate-400 hover:text-white transition whitespace-nowrap">Menu Utama</a>
         <a href="Statusproduksi.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Status Produksi</a>
         <a href="antriandesain.html" class="text-slate-400 hover:text-emerald-400 transition whitespace-nowrap">Antrian Desain</a>
@@ -428,8 +544,16 @@
             </div>
         </div>
 
+        <!-- HINT GESER TABEL KHUSUS LAYAR HP -->
+        <div class="mobile-only-scroll-hint hidden items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-400 font-medium">
+            <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
+                Geser tabel ke kanan/kiri untuk melihat semua kolom Print &amp; Cutting
+            </span>
+        </div>
+
         <!-- BARIS 5: SATU TABEL TERPADU FULL-WIDTH (PRINT + CUTTING TANPA KOLOM DOBEL) -->
-        <div id="tableScrollContainer" class="overflow-x-auto bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl w-full">
+        <div id="tableScrollContainer" class="overflow-x-auto mobile-touch-scroll bg-slate-900/40 surface-card rounded-2xl border border-slate-800/80 shadow-xl w-full">
             <table class="w-full text-xs text-left text-slate-300">
                 <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
@@ -643,6 +767,41 @@
 
             <div class="flex justify-end border-t border-slate-800 pt-3">
                 <button type="button" onclick="closeUserManageModal()" class="px-4 py-1.5 bg-slate-800 surface-muted hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING MOBILE PREVIEW MODE (INSPEKSI LAYAR HP DARI DESKTOP) -->
+    <div id="mobilePreviewOverlay" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/80 p-3 sm:p-5">
+        <div class="flex flex-col items-center gap-2.5 max-h-full w-full">
+            <!-- Toolbar Preview HP -->
+            <div class="flex flex-wrap items-center justify-between gap-2 w-full max-w-[460px] bg-slate-900/95 surface-card border border-slate-700/80 rounded-2xl px-3.5 py-2 shadow-xl text-xs">
+                <div class="flex items-center gap-2 text-indigo-300 font-bold">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Mode Preview Mobile</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="setMobilePreviewSize(375, 720, 'iPhone')" id="mpBtn375" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-mono font-semibold cursor-pointer transition">375px</button>
+                    <button type="button" onclick="setMobilePreviewSize(390, 780, 'HP Standar')" id="mpBtn390" class="px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-mono font-semibold cursor-pointer transition">390px</button>
+                    <button type="button" onclick="setMobilePreviewSize(430, 820, 'HP Besar')" id="mpBtn430" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-mono font-semibold cursor-pointer transition">430px</button>
+                    <button type="button" onclick="reloadMobilePreviewFrame()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 cursor-pointer transition" title="Muat Ulang Preview">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="closeMobilePreview()" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-bold cursor-pointer transition" title="Tutup Preview Mobile">&times; Tutup</button>
+                </div>
+            </div>
+
+            <!-- Bingkai HP -->
+            <div id="mobilePreviewFrameWrap" style="width: 390px; height: min(780px, calc(100vh - 96px));" class="relative rounded-[2.25rem] border-[8px] border-slate-800 bg-slate-950 overflow-hidden flex flex-col">
+                <div class="h-5 bg-slate-900 border-b border-slate-800/80 flex items-center justify-center shrink-0">
+                    <div class="w-20 h-3 bg-slate-950 rounded-full flex items-center justify-end pr-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+                    </div>
+                </div>
+                <iframe id="mobilePreviewFrame" title="Preview Mobile Jobprint" class="w-full flex-1 bg-slate-950"></iframe>
+                <div class="h-4 bg-slate-900 border-t border-slate-800/80 flex items-center justify-center shrink-0">
+                    <div class="w-24 h-1 bg-slate-700 rounded-full"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -3230,6 +3389,73 @@
             });
         }
 
+        /* ================= FLOATING MOBILE PREVIEW MODE ================= */
+        function openMobilePreview() {
+            const overlay = document.getElementById('mobilePreviewOverlay');
+            const frame = document.getElementById('mobilePreviewFrame');
+            if (!overlay || !frame) return;
+
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('mobile_preview', '1');
+            if (!frame.dataset.loaded || frame.src !== currentUrl.toString()) {
+                frame.src = currentUrl.toString();
+                frame.dataset.loaded = '1';
+            }
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeMobilePreview() {
+            const overlay = document.getElementById('mobilePreviewOverlay');
+            if (!overlay) return;
+            overlay.classList.remove('flex');
+            overlay.classList.add('hidden');
+        }
+
+        function setMobilePreviewSize(widthPx, heightPx) {
+            const wrap = document.getElementById('mobilePreviewFrameWrap');
+            if (!wrap) return;
+            wrap.style.width = `${widthPx}px`;
+            wrap.style.height = `min(${heightPx}px, calc(100vh - 96px))`;
+
+            [375, 390, 430].forEach(sz => {
+                const btn = document.getElementById(`mpBtn${sz}`);
+                if (!btn) return;
+                btn.className = sz === widthPx
+                    ? 'px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-mono font-semibold cursor-pointer transition'
+                    : 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-mono font-semibold cursor-pointer transition';
+            });
+        }
+
+        function reloadMobilePreviewFrame() {
+            const frame = document.getElementById('mobilePreviewFrame');
+            if (!frame) return;
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('mobile_preview', '1');
+            currentUrl.searchParams.set('_t', String(Date.now()));
+            frame.src = currentUrl.toString();
+            showToast('Preview mobile dimuat ulang!', 'info');
+        }
+
+        // Deteksi jika halaman sedang dibuka di dalam iframe Preview Mobile
+        if (window.location.search.includes('mobile_preview=1') || window.self !== window.top) {
+            document.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('is-mobile-preview-embedded');
+            });
+        }
+
+        // Tutup overlay preview dengan tombol Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('mobilePreviewOverlay');
+                if (overlay && !overlay.classList.contains('hidden')) {
+                    closeMobilePreview();
+                }
+            }
+        });
+
         Object.assign(window, {
             switchUser,
             toggleThemeMode,
@@ -3281,7 +3507,11 @@
             toggleRowCuttingTime,
             toggleJobPause,
             toggleCuttingOutputEye,
-            togglePrintAccumEye
+            togglePrintAccumEye,
+            openMobilePreview,
+            closeMobilePreview,
+            setMobilePreviewSize,
+            reloadMobilePreviewFrame
         });
     })();
     </script>
