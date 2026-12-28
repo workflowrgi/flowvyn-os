@@ -106,6 +106,129 @@
             background: rgba(5, 150, 105, 0.45);
         }
 
+        /* Sembunyikan elemen khusus mobile saat di layar desktop */
+        .mobile-card-only {
+            display: none !important;
+        }
+
+        /* ================= RESPONSIVITAS LAYAR HP: MODEL KARTU ACCORDION (SEPERTI ANTRIAN DESAIN) ================= */
+        @media (max-width: 767px) {
+            #tableScrollContainer {
+                overflow-x: hidden !important;
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            #tableScrollContainer table,
+            #tableScrollContainer tbody {
+                display: block !important;
+                width: 100% !important;
+            }
+            #tableScrollContainer thead {
+                display: none !important;
+            }
+            #tableScrollContainer tbody tr {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 0.4rem !important;
+                width: 100% !important;
+                margin-bottom: 0.75rem !important;
+                padding: 0.875rem !important;
+                border-radius: 1rem !important;
+                background-color: rgba(15, 23, 42, 0.88) !important;
+                border: 1px solid rgba(51, 65, 85, 0.9) !important;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+                box-sizing: border-box !important;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+            #tableScrollContainer tbody tr.mobile-card-expanded {
+                border-color: rgba(16, 185, 129, 0.55) !important;
+                box-shadow: 0 6px 20px rgba(16, 185, 129, 0.12) !important;
+            }
+            html:not(.dark) #tableScrollContainer tbody tr {
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+            }
+            html:not(.dark) #tableScrollContainer tbody tr.mobile-card-expanded {
+                border-color: #10b981 !important;
+            }
+            #tableScrollContainer tbody tr td {
+                display: block !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                padding: 0.35rem 0 !important;
+                white-space: normal !important;
+                border: none !important;
+                text-align: left !important;
+                box-sizing: border-box !important;
+            }
+            /* Sembunyikan kolom No (td 1) di HP karena sudah ada di header kartu mobile */
+            #tableScrollContainer tbody tr td:nth-child(1) {
+                display: none !important;
+            }
+            /* Tampilkan header ringkas & tombol Atur/Tutup di HP */
+            .mobile-card-only {
+                display: flex !important;
+            }
+            /* Default: sembunyikan detail (td 3..7) saat kartu belum dibuka */
+            #tableScrollContainer tbody tr:not(.mobile-card-expanded) td:nth-child(3),
+            #tableScrollContainer tbody tr:not(.mobile-card-expanded) td:nth-child(4),
+            #tableScrollContainer tbody tr:not(.mobile-card-expanded) td:nth-child(5),
+            #tableScrollContainer tbody tr:not(.mobile-card-expanded) td:nth-child(6),
+            #tableScrollContainer tbody tr:not(.mobile-card-expanded) td:nth-child(7) {
+                display: none !important;
+            }
+            /* Label bagian pada kartu HP saat dibuka */
+            #tableScrollContainer tbody tr.mobile-card-expanded td:nth-child(3) {
+                border-top: 1px dashed rgba(100, 116, 139, 0.35) !important;
+                margin-top: 0.25rem !important;
+                padding-top: 0.6rem !important;
+            }
+            #tableScrollContainer tbody tr td:nth-child(3)::before,
+            #tableScrollContainer tbody tr td:nth-child(4)::before,
+            #tableScrollContainer tbody tr td:nth-child(5)::before,
+            #tableScrollContainer tbody tr td:nth-child(6)::before,
+            #tableScrollContainer tbody tr td:nth-child(7)::before {
+                display: block;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                color: #94a3b8;
+                margin-bottom: 0.3rem;
+            }
+            #tableScrollContainer tbody tr td:nth-child(3)::before { content: "Operator"; }
+            #tableScrollContainer tbody tr td:nth-child(4)::before { content: "Alur Print"; color: #34d399; }
+            #tableScrollContainer tbody tr td:nth-child(5)::before { content: "Alur Cutting"; color: #818cf8; }
+            #tableScrollContainer tbody tr td:nth-child(6)::before { content: "Diskusi"; }
+            #tableScrollContainer tbody tr td:nth-child(7)::before { content: "Aksi"; }
+
+            /* Biar flex isi Alur Print & Alur Cutting otomatis turun ke bawah di HP */
+            #tableScrollContainer tbody tr td:nth-child(4) > div,
+            #tableScrollContainer tbody tr td:nth-child(5) > div {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.5rem !important;
+                width: 100% !important;
+            }
+            #tableScrollContainer tbody tr td .inline-flex {
+                flex-wrap: wrap !important;
+            }
+            /* Area tombol Diskusi & Aksi full-width rapi */
+            #tableScrollContainer tbody tr td:nth-child(6),
+            #tableScrollContainer tbody tr td:nth-child(7) {
+                border-top: 1px dashed rgba(100, 116, 139, 0.25) !important;
+                padding-top: 0.5rem !important;
+            }
+            .mobile-only-scroll-hint {
+                display: none !important;
+            }
+        }
+
         /* Responsivitas khusus layar HP (<= 640px) */
         @media (max-width: 640px) {
             header {
@@ -155,7 +278,7 @@
                 padding: 0.5rem 0.75rem;
             }
             .mobile-only-scroll-hint {
-                display: flex !important;
+                display: none !important;
             }
         }
 
@@ -942,7 +1065,8 @@
             isCuttingOutputOpen: false,
             isPrintAccumOpen: false,
             activeMesinFilter: null,
-            isHandPanMode: false
+            isHandPanMode: false,
+            expandedMobileRows: new Set()
         };
 
         function normalizeUsers(raw) {
@@ -2974,6 +3098,16 @@
             showToast('Catatan briefing pagi disimpan & dibagikan!');
         }
 
+        function toggleMobileCardExpand(rowId) {
+            const id = String(rowId);
+            if (state.expandedMobileRows.has(id)) {
+                state.expandedMobileRows.delete(id);
+            } else {
+                state.expandedMobileRows.add(id);
+            }
+            renderUnifiedTable();
+        }
+
         function renderUnifiedTable() {
             const tbody = document.getElementById('unifiedTableBody');
             if (!tbody) return;
@@ -3103,10 +3237,30 @@
                 const cDurasi = hitungDurasiCuttingAktual(cj);
                 const masukInfo = formatWaktuMasukRealtime(row, pj, cj);
 
+                const isExpanded = state.expandedMobileRows.has(String(row.rowId));
+                const pStatusUpper = String(pj.status || 'ANTRIAN').toUpperCase();
+                const statusBadgeLabel = pStatusUpper === 'PROSES' ? 'In Progress' : (pStatusUpper === 'SELESAI' ? 'Selesai' : 'Antrian');
+                const statusBadgeCls = pStatusUpper === 'PROSES'
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                    : (pStatusUpper === 'SELESAI' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-sky-500/20 text-sky-300 border-sky-400/50');
+                const opBadgeText = (pj.operator || cOpVal || '').trim();
+
                 return `
-                    <tr class="hover:bg-slate-900/60 transition align-top">
+                    <tr class="hover:bg-slate-900/60 transition align-top ${isExpanded ? 'mobile-card-expanded' : ''}">
                         <td class="px-2.5 py-3 font-mono text-slate-500">${index + 1}</td>
                         <td class="px-2.5 py-3 min-w-[200px] max-w-[260px] font-medium text-white modal-title">
+                            <div class="mobile-card-only items-start justify-between gap-2 mb-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                    <span class="text-[11px] font-mono text-slate-400 font-semibold">#${index + 1}</span>
+                                    <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${statusBadgeCls}">${statusBadgeLabel}</span>
+                                    ${opBadgeText ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700 text-[10px] font-semibold">${escapeHtml(opBadgeText)}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="toggleMobileCardExpand('${safeRowId}')" class="px-3 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${isExpanded ? 'bg-sky-600 text-white border-sky-400 shadow-md' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600'}">
+                                        ${isExpanded ? 'Tutup' : 'Atur'}
+                                    </button>
+                                </div>
+                            </div>
                             <div class="flex items-center gap-1.5">
                                 <input
                                     type="text"
@@ -3508,6 +3662,7 @@
             toggleJobPause,
             toggleCuttingOutputEye,
             togglePrintAccumEye,
+            toggleMobileCardExpand,
             openMobilePreview,
             closeMobilePreview,
             setMobilePreviewSize,
